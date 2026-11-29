@@ -1,0 +1,62 @@
+{
+  "date_utc": "2026-11-29",
+  "scope": "Local Lean kernel checks and official prooflen measurements of dated replacement proofs against the merged declarations. Each proposed replacement has the same Git blob in the submitting fork and in the original research commit.",
+  "research_source": "026b6deb55d333a4b5df024d4ad55f1e105fb588",
+  "parent": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": 12291,
+    "merge_commit": "e213b58f55a505ee3b6416322957d845ffa03051",
+    "path": "reductions/mse-2615963.R1.lean",
+    "blob": "68d1e259588b4d440c9491012cb82eeeca2b7d1e"
+  },
+  "pins": {
+    "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "lean": "v4.33.1",
+    "prooflen_blob": "989a33b2cd9cbda33b76a0ce6d33d7b39129a264"
+  },
+  "first_solve_credit": "@luciusacarr for both steps",
+  "attribution": "Pedja posed the congruence. For H1, mathlove proved the prime direction and G. Kós identified the monic-polynomial argument. @seanm27lol with Codex supplied the dated Lean files checked here.",
+  "results": [
+    {
+      "step": "H1",
+      "branch": "oma/mse-2615963.R1.H1-shorter-proof",
+      "commit": "bd1f8e5151ba64833adb6bae9e51efd3884daf43",
+      "blob": "2d18f85eae976ef079768538511f2e2db18abf60",
+      "incumbent_blob": "4f9c7851407c8d4c990a8bbcecb92ab5c8086bf5",
+      "candidate_length": 2519,
+      "incumbent_length": 2820,
+      "first_proof_pr": 14855,
+      "file": "proofs/mse-2615963.R1.H1.lean",
+      "research_file": "lean/submissions/proofs/mse-2615963.R1.H1.lean",
+      "declaration": "OMA.R_mse_2615963_R1.H1",
+      "definition": "∀ p : ℕ, p.Prime →\n  Int.ModEq (p : ℤ)\n    (∑ k ∈ Finset.range p, (Polynomial.Chebyshev.C ℤ ((p : ℤ) - 1)).eval (k : ℤ)) (-1)",
+      "type_check": "example : _root_.OMA.R_mse_2615963_R1.H1 := _root_.OMA.solution",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "step": "H2",
+      "branch": "oma/mse-2615963.R1.H2-shorter-proof-v2",
+      "commit": "21e4c24350231f1227a50df63709b7f1e3387662",
+      "blob": "ad71a8a0f572ad4630c3f68ea6ee420cc998c808",
+      "incumbent_blob": "76973b17dc955e9cbb965f93a9641dd7ac608d17",
+      "candidate_length": 2893,
+      "incumbent_length": 11085,
+      "first_proof_pr": 14883,
+      "file": "proofs/mse-2615963.R1.H2.lean",
+      "research_file": "lean/submissions/proofs/mse-2615963.R1.H2.lean",
+      "declaration": "OMA.R_mse_2615963_R1.H2",
+      "definition": "∀ n : ℕ, 1 < n →\n  Int.ModEq (n : ℤ)\n    (∑ k ∈ Finset.range n, (Polynomial.Chebyshev.C ℤ ((n : ℤ) - 1)).eval (k : ℤ)) (-1) →\n  n = 2 ∨ Odd n ∧ Squarefree n",
+      "type_check": "example : _root_.OMA.R_mse_2615963_R1.H2 := _root_.OMA.solution",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ]
+}
