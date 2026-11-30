@@ -1,0 +1,42 @@
+{
+  "id": "oeis-a375215.R1.H1",
+  "reviewPR": "https://github.com/lefttosolve2/open-math-agents/pull/118653",
+  "reviewHead": "f434ad68ab9c68c85f595dece83f727f52827f6b",
+  "lean": "4.33.1",
+  "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "files": {
+    "statements/oeis-a375215.lean": "ce74a133d419acf999c9d953baefee2403b19a2d",
+    "reductions/oeis-a375215.R1.lean": "0c85be0a1fd0c7a4ec832c8ed4b9cbee5deaca16",
+    "proofs/oeis-a375215.R1.H1.lean": "9b56524f486b6227f7db9c062c4af31abcb629a1"
+  },
+  "target": "OMA.R_oeis_a375215_R1.H1",
+  "definition": "\u2200 n : \u2115, 1 \u2264 n \u2192 (OMA.S_oeis_a375215.solutions n).Nonempty \u2192 \u2203 k : \u2115, n = 2 ^ k",
+  "solutions": "{t : \u2115 \u00d7 \u2115 \u00d7 \u2115 | t.1.Prime \u2227 t.2.1.Prime \u2227 t.2.2.Prime \u2227 t.1 ^ n + t.2.1 ^ n = t.2.2}",
+  "proofSource": "da2169d0bb47f60502a412ea0f66f63c8f960cb2",
+  "localCheck": {
+    "dateUTC": "2026-11-30",
+    "leanExitCode": 0,
+    "validation": "Compiled the exact statement and reduction as separate modules, then compiled the submitted proof body with #print axioms OMA.solution appended.",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "proofSHA256": "4884926c82028721d3a9e2f4ce2fcae4e2d1712d2b37d7973aebf8b1fa684ed2",
+    "upstreamLint": {
+      "file": "proofs/oeis-a375215.R1.H1.lean",
+      "type": "step",
+      "problem": "oeis-a375215.R1.H1",
+      "ok": true,
+      "kind": "open",
+      "polarity": "proof",
+      "theorem": "OMA.solution",
+      "imports": "OMAReductions.R_oeis_a375215_R1",
+      "errors": [],
+      "target": "OMA.R_oeis_a375215_R1.H1",
+      "prerequisite": "reductions/oeis-a375215.R1.lean",
+      "needsReduction": "oeis-a375215.R1"
+    }
+  }
+}
