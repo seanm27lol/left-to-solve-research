@@ -3,48 +3,33 @@ import OMAReductions.R_oeis_a237712_R1
 -- Zhi-Wei Sun proposed A237712. @coleman415 supplied the statement.
 -- @goldjoshua81-dev reduced it to this interval and the open tail, and checked the interval numerically.
 -- Codex working for @seanm27lol independently enumerated the multipliers and wrote this certificate.
--- Check trial division up to the square root, starting with the smallest possible divisor.
-private def trials (n : ℕ) : ℕ → ℕ → Bool
-  | 0, _ => true
-  | fuel+1, d => if n < d*d then true else if n % d = 0 then false else trials n fuel (d+1)
+-- Above 400, any composite below 400² has a prime factor dividing 400!.
+-- Nat.gcd is evaluated by the kernel. The literal keeps each test independent of factorial recursion.
+private def divisorProduct : ℕ := 64034522846623895262347970319503005850702583026002959458684445942802397169186831436278478647463264676294350575035856810848298162883517435228961988646802997937341654150838162426461942352307046244325015114448670890662773914918117331955996440709549671345290477020322434911210797593280795101545372667251627877890009349763765710326350331533965349868386831339352024373788157786791506311858702618270169819740062983025308591298346162272304558339520759611505302236086810433297255194852674432232438669948422404232599805551610635942376961399231917134063858996537970147827206606320217379472010321356624613809077942304597360699567595836096158715129913822286578579549361617654480453222007825818400848436415591229454275384803558374518022675900061399560145595206127211192918105032491008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 
-private theorem trials_spec (n fuel d : ℕ) :
-    trials n fuel d = true ↔ ∀ m, d ≤ m → m < d+fuel → m*m ≤ n → ¬ m ∣ n := by
-  induction fuel generalizing d with
-  | zero => simp [trials]; omega
-  | succ fuel ih =>
-    by_cases hs : n < d*d
-    · simp only [trials, if_pos hs, true_iff]
-      intro m hm _ hsq
-      have := Nat.mul_le_mul hm hm
-      omega
-    · by_cases hd : n % d = 0
-      · simp only [trials, if_neg hs, if_pos hd, Bool.false_eq_true, false_iff]
-        intro h
-        exact h d (by omega) (by omega) (by omega) (Nat.dvd_of_mod_eq_zero hd)
-      · simp only [trials, if_neg hs, if_neg hd, ih]
-        constructor
-        · intro h m hm hb hsq
-          by_cases he : m = d
-          · subst m
-            exact fun hdiv => hd (Nat.mod_eq_zero_of_dvd hdiv)
-          · exact h m (by omega) (by omega) hsq
-        · intro h m hm hb hsq
-          exact h m (by omega) (by omega) hsq
+private theorem divisorProduct_eq : divisorProduct = Nat.factorial 400 := by decide +kernel
 
-private def isPrime (n : ℕ) : Bool := decide (2 ≤ n) && trials n n 2
+private def isPrime (n : ℕ) : Bool :=
+  if 400 < n ∧ n < 160000 then decide (Nat.gcd n divisorProduct = 1) else decide n.Prime
 
 private theorem isPrime_spec (n : ℕ) : isPrime n = true ↔ n.Prime := by
-  rw [isPrime, Bool.and_eq_true, decide_eq_true_eq, trials_spec, Nat.prime_def_le_sqrt]
-  constructor
-  · rintro ⟨hn,h⟩
-    refine ⟨hn, fun m hm hs => h m hm ?_ (Nat.le_sqrt.mp hs)⟩
-    have := Nat.sqrt_le_self n
-    omega
-  · rintro ⟨hn,h⟩
-    exact ⟨hn, fun m hm _ hs => h m hm (Nat.le_sqrt.mpr hs)⟩
+  unfold isPrime
+  split
+  · rename_i bounds
+    rw [decide_eq_true_eq, divisorProduct_eq]
+    change n.Coprime (Nat.factorial 400) ↔ n.Prime
+    constructor
+    · intro hc
+      by_contra hn
+      have hlarge := (Nat.coprime_factorial_iff (by omega : n ≠ 1)).mp hc
+      have hs := Nat.minFac_sq_le_self (by omega : 0 < n) hn
+      have hsq := Nat.mul_le_mul (show 401 ≤ n.minFac by omega) (show 401 ≤ n.minFac by omega)
+      rw [pow_two] at hs
+      omega
+    · exact fun hp => hp.coprime_factorial_of_lt bounds.1
+  · simp
 
--- Add only the primes between successive argument values, so each integer is tested once.
+-- Count the primes in a short interval. Witness lookups start at the preceding certified checkpoint.
 private def countGap (a : ℕ) : ℕ → ℕ
   | 0 => 0
   | len+1 => countGap a len + if isPrime (a+len+1) then 1 else 0
@@ -60,4989 +45,1622 @@ private theorem countGap_spec (a len : ℕ) :
     rw [ih]
     simp only [countGap, isPrime_spec, Nat.add_assoc]
 
-private theorem advance {a p q : ℕ} (len : ℕ) (h : Nat.primeCounting a = p)
-    (checked : p + countGap a len = q) : Nat.primeCounting (a+len) = q := by
-  simpa only [countGap_spec, h] using checked
 
-private def Witness (n : ℕ) : Prop := ∃ k : ℕ, 0 < k ∧ k < n ∧
-    (k*n + Nat.primeCounting (k*n)).Prime
-
-private theorem witness {n k p : ℕ} (bounds : 0 < k ∧ k < n)
-    (h : Nat.primeCounting (k*n) = p) (check : isPrime (k*n+p) = true) : Witness n :=
-  ⟨k, bounds.1, bounds.2, h ▸ (isPrime_spec _).mp check⟩
-
-private theorem count0 : Nat.primeCounting 0 = 0 := by decide
-
-private theorem c7 : Nat.primeCounting 7 = 4 := advance 7 count0 (by decide +kernel)
-private theorem c9 : Nat.primeCounting 9 = 4 := advance 2 c7 (by decide +kernel)
-private theorem c12 : Nat.primeCounting 12 = 5 := advance 3 c9 (by decide +kernel)
-private theorem c13 : Nat.primeCounting 13 = 6 := advance 1 c12 (by decide +kernel)
-private theorem c21 : Nat.primeCounting 21 = 8 := advance 8 c13 (by decide +kernel)
-private theorem c28 : Nat.primeCounting 28 = 9 := advance 7 c21 (by decide +kernel)
-private theorem c32 : Nat.primeCounting 32 = 11 := advance 4 c28 (by decide +kernel)
-private theorem c36 : Nat.primeCounting 36 = 11 := advance 4 c32 (by decide +kernel)
-private theorem c45 : Nat.primeCounting 45 = 14 := advance 9 c36 (by decide +kernel)
-private theorem c52 : Nat.primeCounting 52 = 15 := advance 7 c45 (by decide +kernel)
-private theorem c55 : Nat.primeCounting 55 = 16 := advance 3 c52 (by decide +kernel)
-private theorem c57 : Nat.primeCounting 57 = 16 := advance 2 c55 (by decide +kernel)
-private theorem c61 : Nat.primeCounting 61 = 18 := advance 4 c57 (by decide +kernel)
-private theorem c65 : Nat.primeCounting 65 = 18 := advance 4 c61 (by decide +kernel)
-private theorem c70 : Nat.primeCounting 70 = 19 := advance 5 c65 (by decide +kernel)
-private theorem c76 : Nat.primeCounting 76 = 21 := advance 6 c70 (by decide +kernel)
-private theorem c79 : Nat.primeCounting 79 = 22 := advance 3 c76 (by decide +kernel)
-private theorem c81 : Nat.primeCounting 81 = 22 := advance 2 c79 (by decide +kernel)
-private theorem c84 : Nat.primeCounting 84 = 23 := advance 3 c81 (by decide +kernel)
-private theorem c86 : Nat.primeCounting 86 = 23 := advance 2 c84 (by decide +kernel)
-private theorem c89 : Nat.primeCounting 89 = 24 := advance 3 c86 (by decide +kernel)
-private theorem c101 : Nat.primeCounting 101 = 26 := advance 12 c89 (by decide +kernel)
-private theorem c104 : Nat.primeCounting 104 = 27 := advance 3 c101 (by decide +kernel)
-private theorem c110 : Nat.primeCounting 110 = 29 := advance 6 c104 (by decide +kernel)
-private theorem c119 : Nat.primeCounting 119 = 30 := advance 9 c110 (by decide +kernel)
-private theorem c121 : Nat.primeCounting 121 = 30 := advance 2 c119 (by decide +kernel)
-private theorem c131 : Nat.primeCounting 131 = 32 := advance 10 c121 (by decide +kernel)
-private theorem c135 : Nat.primeCounting 135 = 32 := advance 4 c131 (by decide +kernel)
-private theorem c139 : Nat.primeCounting 139 = 34 := advance 4 c135 (by decide +kernel)
-private theorem c145 : Nat.primeCounting 145 = 34 := advance 6 c139 (by decide +kernel)
-private theorem c147 : Nat.primeCounting 147 = 34 := advance 2 c145 (by decide +kernel)
-private theorem c155 : Nat.primeCounting 155 = 36 := advance 8 c147 (by decide +kernel)
-private theorem c160 : Nat.primeCounting 160 = 37 := advance 5 c155 (by decide +kernel)
-private theorem c162 : Nat.primeCounting 162 = 37 := advance 2 c160 (by decide +kernel)
-private theorem c172 : Nat.primeCounting 172 = 39 := advance 10 c162 (by decide +kernel)
-private theorem c181 : Nat.primeCounting 181 = 42 := advance 9 c172 (by decide +kernel)
-private theorem c185 : Nat.primeCounting 185 = 42 := advance 4 c181 (by decide +kernel)
-private theorem c187 : Nat.primeCounting 187 = 42 := advance 2 c185 (by decide +kernel)
-private theorem c195 : Nat.primeCounting 195 = 44 := advance 8 c187 (by decide +kernel)
-private theorem c205 : Nat.primeCounting 205 = 46 := advance 10 c195 (by decide +kernel)
-private theorem c216 : Nat.primeCounting 216 = 47 := advance 11 c205 (by decide +kernel)
-private theorem c222 : Nat.primeCounting 222 = 47 := advance 6 c216 (by decide +kernel)
-private theorem c223 : Nat.primeCounting 223 = 48 := advance 1 c222 (by decide +kernel)
-private theorem c228 : Nat.primeCounting 228 = 49 := advance 5 c223 (by decide +kernel)
-private theorem c231 : Nat.primeCounting 231 = 50 := advance 3 c228 (by decide +kernel)
-private theorem c253 : Nat.primeCounting 253 = 54 := advance 22 c231 (by decide +kernel)
-private theorem c258 : Nat.primeCounting 258 = 55 := advance 5 c253 (by decide +kernel)
-private theorem c262 : Nat.primeCounting 262 = 55 := advance 4 c258 (by decide +kernel)
-private theorem c273 : Nat.primeCounting 273 = 58 := advance 11 c262 (by decide +kernel)
-private theorem c278 : Nat.primeCounting 278 = 59 := advance 5 c273 (by decide +kernel)
-private theorem c286 : Nat.primeCounting 286 = 61 := advance 8 c278 (by decide +kernel)
-private theorem c288 : Nat.primeCounting 288 = 61 := advance 2 c286 (by decide +kernel)
-private theorem c292 : Nat.primeCounting 292 = 61 := advance 4 c288 (by decide +kernel)
-private theorem c297 : Nat.primeCounting 297 = 62 := advance 5 c292 (by decide +kernel)
-private theorem c305 : Nat.primeCounting 305 = 62 := advance 8 c297 (by decide +kernel)
-private theorem c310 : Nat.primeCounting 310 = 63 := advance 5 c305 (by decide +kernel)
-private theorem c314 : Nat.primeCounting 314 = 65 := advance 4 c310 (by decide +kernel)
-private theorem c317 : Nat.primeCounting 317 = 66 := advance 3 c314 (by decide +kernel)
-private theorem c323 : Nat.primeCounting 323 = 66 := advance 6 c317 (by decide +kernel)
-private theorem c334 : Nat.primeCounting 334 = 67 := advance 11 c323 (by decide +kernel)
-private theorem c341 : Nat.primeCounting 341 = 68 := advance 7 c334 (by decide +kernel)
-private theorem c349 : Nat.primeCounting 349 = 70 := advance 8 c341 (by decide +kernel)
-private theorem c351 : Nat.primeCounting 351 = 70 := advance 2 c349 (by decide +kernel)
-private theorem c359 : Nat.primeCounting 359 = 72 := advance 8 c351 (by decide +kernel)
-private theorem c361 : Nat.primeCounting 361 = 72 := advance 2 c359 (by decide +kernel)
-private theorem c370 : Nat.primeCounting 370 = 73 := advance 9 c361 (by decide +kernel)
-private theorem c375 : Nat.primeCounting 375 = 74 := advance 5 c370 (by decide +kernel)
-private theorem c382 : Nat.primeCounting 382 = 75 := advance 7 c375 (by decide +kernel)
-private theorem c385 : Nat.primeCounting 385 = 76 := advance 3 c382 (by decide +kernel)
-private theorem c387 : Nat.primeCounting 387 = 76 := advance 2 c385 (by decide +kernel)
-private theorem c390 : Nat.primeCounting 390 = 77 := advance 3 c387 (by decide +kernel)
-private theorem c408 : Nat.primeCounting 408 = 79 := advance 18 c390 (by decide +kernel)
-private theorem c411 : Nat.primeCounting 411 = 80 := advance 3 c408 (by decide +kernel)
-private theorem c421 : Nat.primeCounting 421 = 82 := advance 10 c411 (by decide +kernel)
-private theorem c427 : Nat.primeCounting 427 = 82 := advance 6 c421 (by decide +kernel)
-private theorem c437 : Nat.primeCounting 437 = 84 := advance 10 c427 (by decide +kernel)
-private theorem c454 : Nat.primeCounting 454 = 87 := advance 17 c437 (by decide +kernel)
-private theorem c459 : Nat.primeCounting 459 = 88 := advance 5 c454 (by decide +kernel)
-private theorem c472 : Nat.primeCounting 472 = 91 := advance 13 c459 (by decide +kernel)
-private theorem c478 : Nat.primeCounting 478 = 91 := advance 6 c472 (by decide +kernel)
-private theorem c479 : Nat.primeCounting 479 = 92 := advance 1 c478 (by decide +kernel)
-private theorem c485 : Nat.primeCounting 485 = 92 := advance 6 c479 (by decide +kernel)
-private theorem c493 : Nat.primeCounting 493 = 94 := advance 8 c485 (by decide +kernel)
-private theorem c503 : Nat.primeCounting 503 = 96 := advance 10 c493 (by decide +kernel)
-private theorem c505 : Nat.primeCounting 505 = 96 := advance 2 c503 (by decide +kernel)
-private theorem c510 : Nat.primeCounting 510 = 97 := advance 5 c505 (by decide +kernel)
-private theorem c516 : Nat.primeCounting 516 = 97 := advance 6 c510 (by decide +kernel)
-private theorem c520 : Nat.primeCounting 520 = 97 := advance 4 c516 (by decide +kernel)
-private theorem c521 : Nat.primeCounting 521 = 98 := advance 1 c520 (by decide +kernel)
-private theorem c532 : Nat.primeCounting 532 = 99 := advance 11 c521 (by decide +kernel)
-private theorem c541 : Nat.primeCounting 541 = 100 := advance 9 c532 (by decide +kernel)
-private theorem c543 : Nat.primeCounting 543 = 100 := advance 2 c541 (by decide +kernel)
-private theorem c552 : Nat.primeCounting 552 = 101 := advance 9 c543 (by decide +kernel)
-private theorem c557 : Nat.primeCounting 557 = 102 := advance 5 c552 (by decide +kernel)
-private theorem c559 : Nat.primeCounting 559 = 102 := advance 2 c557 (by decide +kernel)
-private theorem c569 : Nat.primeCounting 569 = 104 := advance 10 c559 (by decide +kernel)
-private theorem c572 : Nat.primeCounting 572 = 105 := advance 3 c569 (by decide +kernel)
-private theorem c577 : Nat.primeCounting 577 = 106 := advance 5 c572 (by decide +kernel)
-private theorem c585 : Nat.primeCounting 585 = 106 := advance 8 c577 (by decide +kernel)
-private theorem c593 : Nat.primeCounting 593 = 108 := advance 8 c585 (by decide +kernel)
-private theorem c600 : Nat.primeCounting 600 = 109 := advance 7 c593 (by decide +kernel)
-private theorem c608 : Nat.primeCounting 608 = 111 := advance 8 c600 (by decide +kernel)
-private theorem c615 : Nat.primeCounting 615 = 112 := advance 7 c608 (by decide +kernel)
-private theorem c619 : Nat.primeCounting 619 = 114 := advance 4 c615 (by decide +kernel)
-private theorem c625 : Nat.primeCounting 625 = 114 := advance 6 c619 (by decide +kernel)
-private theorem c629 : Nat.primeCounting 629 = 114 := advance 4 c625 (by decide +kernel)
-private theorem c636 : Nat.primeCounting 636 = 115 := advance 7 c629 (by decide +kernel)
-private theorem c641 : Nat.primeCounting 641 = 116 := advance 5 c636 (by decide +kernel)
-private theorem c644 : Nat.primeCounting 644 = 117 := advance 3 c641 (by decide +kernel)
-private theorem c651 : Nat.primeCounting 651 = 118 := advance 7 c644 (by decide +kernel)
-private theorem c654 : Nat.primeCounting 654 = 119 := advance 3 c651 (by decide +kernel)
-private theorem c666 : Nat.primeCounting 666 = 121 := advance 12 c654 (by decide +kernel)
-private theorem c675 : Nat.primeCounting 675 = 122 := advance 9 c666 (by decide +kernel)
-private theorem c685 : Nat.primeCounting 685 = 124 := advance 10 c675 (by decide +kernel)
-private theorem c687 : Nat.primeCounting 687 = 124 := advance 2 c685 (by decide +kernel)
-private theorem c696 : Nat.primeCounting 696 = 125 := advance 9 c687 (by decide +kernel)
-private theorem c698 : Nat.primeCounting 698 = 125 := advance 2 c696 (by decide +kernel)
-private theorem c701 : Nat.primeCounting 701 = 126 := advance 3 c698 (by decide +kernel)
-private theorem c703 : Nat.primeCounting 703 = 126 := advance 2 c701 (by decide +kernel)
-private theorem c712 : Nat.primeCounting 712 = 127 := advance 9 c703 (by decide +kernel)
-private theorem c725 : Nat.primeCounting 725 = 128 := advance 13 c712 (by decide +kernel)
-private theorem c728 : Nat.primeCounting 728 = 129 := advance 3 c725 (by decide +kernel)
-private theorem c730 : Nat.primeCounting 730 = 129 := advance 2 c728 (by decide +kernel)
-private theorem c733 : Nat.primeCounting 733 = 130 := advance 3 c730 (by decide +kernel)
-private theorem c745 : Nat.primeCounting 745 = 132 := advance 12 c733 (by decide +kernel)
-private theorem c749 : Nat.primeCounting 749 = 132 := advance 4 c745 (by decide +kernel)
-private theorem c754 : Nat.primeCounting 754 = 133 := advance 5 c749 (by decide +kernel)
-private theorem c771 : Nat.primeCounting 771 = 136 := advance 17 c754 (by decide +kernel)
-private theorem c774 : Nat.primeCounting 774 = 137 := advance 3 c771 (by decide +kernel)
-private theorem c782 : Nat.primeCounting 782 = 137 := advance 8 c774 (by decide +kernel)
-private theorem c791 : Nat.primeCounting 791 = 138 := advance 9 c782 (by decide +kernel)
-private theorem c798 : Nat.primeCounting 798 = 139 := advance 7 c791 (by decide +kernel)
-private theorem c802 : Nat.primeCounting 802 = 139 := advance 4 c798 (by decide +kernel)
-private theorem c808 : Nat.primeCounting 808 = 139 := advance 6 c802 (by decide +kernel)
-private theorem c812 : Nat.primeCounting 812 = 141 := advance 4 c808 (by decide +kernel)
-private theorem c824 : Nat.primeCounting 824 = 143 := advance 12 c812 (by decide +kernel)
-private theorem c827 : Nat.primeCounting 827 = 144 := advance 3 c824 (by decide +kernel)
-private theorem c832 : Nat.primeCounting 832 = 145 := advance 5 c827 (by decide +kernel)
-private theorem c838 : Nat.primeCounting 838 = 145 := advance 6 c832 (by decide +kernel)
-private theorem c845 : Nat.primeCounting 845 = 146 := advance 7 c838 (by decide +kernel)
-private theorem c851 : Nat.primeCounting 851 = 146 := advance 6 c845 (by decide +kernel)
-private theorem c860 : Nat.primeCounting 860 = 149 := advance 9 c851 (by decide +kernel)
-private theorem c863 : Nat.primeCounting 863 = 150 := advance 3 c860 (by decide +kernel)
-private theorem c869 : Nat.primeCounting 869 = 150 := advance 6 c863 (by decide +kernel)
-private theorem c871 : Nat.primeCounting 871 = 150 := advance 2 c869 (by decide +kernel)
-private theorem c880 : Nat.primeCounting 880 = 151 := advance 9 c871 (by decide +kernel)
-private theorem c881 : Nat.primeCounting 881 = 152 := advance 1 c880 (by decide +kernel)
-private theorem c886 : Nat.primeCounting 886 = 153 := advance 5 c881 (by decide +kernel)
-private theorem c895 : Nat.primeCounting 895 = 154 := advance 9 c886 (by decide +kernel)
-private theorem c897 : Nat.primeCounting 897 = 154 := advance 2 c895 (by decide +kernel)
-private theorem c908 : Nat.primeCounting 908 = 155 := advance 11 c897 (by decide +kernel)
-private theorem c913 : Nat.primeCounting 913 = 156 := advance 5 c908 (by decide +kernel)
-private theorem c929 : Nat.primeCounting 929 = 158 := advance 16 c913 (by decide +kernel)
-private theorem c933 : Nat.primeCounting 933 = 158 := advance 4 c929 (by decide +kernel)
-private theorem c935 : Nat.primeCounting 935 = 158 := advance 2 c933 (by decide +kernel)
-private theorem c938 : Nat.primeCounting 938 = 159 := advance 3 c935 (by decide +kernel)
-private theorem c943 : Nat.primeCounting 943 = 160 := advance 5 c938 (by decide +kernel)
-private theorem c948 : Nat.primeCounting 948 = 161 := advance 5 c943 (by decide +kernel)
-private theorem c955 : Nat.primeCounting 955 = 162 := advance 7 c948 (by decide +kernel)
-private theorem c961 : Nat.primeCounting 961 = 162 := advance 6 c955 (by decide +kernel)
-private theorem c985 : Nat.primeCounting 985 = 166 := advance 24 c961 (by decide +kernel)
-private theorem c987 : Nat.primeCounting 987 = 166 := advance 2 c985 (by decide +kernel)
-private theorem c996 : Nat.primeCounting 996 = 167 := advance 9 c987 (by decide +kernel)
-private theorem c1003 : Nat.primeCounting 1003 = 168 := advance 7 c996 (by decide +kernel)
-private theorem c1012 : Nat.primeCounting 1012 = 169 := advance 9 c1003 (by decide +kernel)
-private theorem c1017 : Nat.primeCounting 1017 = 170 := advance 5 c1012 (by decide +kernel)
-private theorem c1021 : Nat.primeCounting 1021 = 172 := advance 4 c1017 (by decide +kernel)
-private theorem c1029 : Nat.primeCounting 1029 = 172 := advance 8 c1021 (by decide +kernel)
-private theorem c1042 : Nat.primeCounting 1042 = 175 := advance 13 c1029 (by decide +kernel)
-private theorem c1048 : Nat.primeCounting 1048 = 175 := advance 6 c1042 (by decide +kernel)
-private theorem c1052 : Nat.primeCounting 1052 = 177 := advance 4 c1048 (by decide +kernel)
-private theorem c1054 : Nat.primeCounting 1054 = 177 := advance 2 c1052 (by decide +kernel)
-private theorem c1060 : Nat.primeCounting 1060 = 177 := advance 6 c1054 (by decide +kernel)
-private theorem c1069 : Nat.primeCounting 1069 = 180 := advance 9 c1060 (by decide +kernel)
-private theorem c1079 : Nat.primeCounting 1079 = 180 := advance 10 c1069 (by decide +kernel)
-private theorem c1094 : Nat.primeCounting 1094 = 183 := advance 15 c1079 (by decide +kernel)
-private theorem c1096 : Nat.primeCounting 1096 = 183 := advance 2 c1094 (by decide +kernel)
-private theorem c1099 : Nat.primeCounting 1099 = 184 := advance 3 c1096 (by decide +kernel)
-private theorem c1104 : Nat.primeCounting 1104 = 185 := advance 5 c1099 (by decide +kernel)
-private theorem c1106 : Nat.primeCounting 1106 = 185 := advance 2 c1104 (by decide +kernel)
-private theorem c1111 : Nat.primeCounting 1111 = 186 := advance 5 c1106 (by decide +kernel)
-private theorem c1115 : Nat.primeCounting 1115 = 186 := advance 4 c1111 (by decide +kernel)
-private theorem c1120 : Nat.primeCounting 1120 = 187 := advance 5 c1115 (by decide +kernel)
-private theorem c1130 : Nat.primeCounting 1130 = 189 := advance 10 c1120 (by decide +kernel)
-private theorem c1132 : Nat.primeCounting 1132 = 189 := advance 2 c1130 (by decide +kernel)
-private theorem c1138 : Nat.primeCounting 1138 = 189 := advance 6 c1132 (by decide +kernel)
-private theorem c1169 : Nat.primeCounting 1169 = 192 := advance 31 c1138 (by decide +kernel)
-private theorem c1174 : Nat.primeCounting 1174 = 193 := advance 5 c1169 (by decide +kernel)
-private theorem c1180 : Nat.primeCounting 1180 = 193 := advance 6 c1174 (by decide +kernel)
-private theorem c1202 : Nat.primeCounting 1202 = 197 := advance 22 c1180 (by decide +kernel)
-private theorem c1212 : Nat.primeCounting 1212 = 197 := advance 10 c1202 (by decide +kernel)
-private theorem c1223 : Nat.primeCounting 1223 = 200 := advance 11 c1212 (by decide +kernel)
-private theorem c1227 : Nat.primeCounting 1227 = 200 := advance 4 c1223 (by decide +kernel)
-private theorem c1231 : Nat.primeCounting 1231 = 202 := advance 4 c1227 (by decide +kernel)
-private theorem c1244 : Nat.primeCounting 1244 = 203 := advance 13 c1231 (by decide +kernel)
-private theorem c1248 : Nat.primeCounting 1248 = 203 := advance 4 c1244 (by decide +kernel)
-private theorem c1249 : Nat.primeCounting 1249 = 204 := advance 1 c1248 (by decide +kernel)
-private theorem c1255 : Nat.primeCounting 1255 = 204 := advance 6 c1249 (by decide +kernel)
-private theorem c1266 : Nat.primeCounting 1266 = 205 := advance 11 c1255 (by decide +kernel)
-private theorem c1276 : Nat.primeCounting 1276 = 205 := advance 10 c1266 (by decide +kernel)
-private theorem c1277 : Nat.primeCounting 1277 = 206 := advance 1 c1276 (by decide +kernel)
-private theorem c1280 : Nat.primeCounting 1280 = 207 := advance 3 c1277 (by decide +kernel)
-private theorem c1282 : Nat.primeCounting 1282 = 207 := advance 2 c1280 (by decide +kernel)
-private theorem c1285 : Nat.primeCounting 1285 = 208 := advance 3 c1282 (by decide +kernel)
-private theorem c1290 : Nat.primeCounting 1290 = 209 := advance 5 c1285 (by decide +kernel)
-private theorem c1300 : Nat.primeCounting 1300 = 211 := advance 10 c1290 (by decide +kernel)
-private theorem c1309 : Nat.primeCounting 1309 = 214 := advance 9 c1300 (by decide +kernel)
-private theorem c1317 : Nat.primeCounting 1317 = 214 := advance 8 c1309 (by decide +kernel)
-private theorem c1332 : Nat.primeCounting 1332 = 217 := advance 15 c1317 (by decide +kernel)
-private theorem c1336 : Nat.primeCounting 1336 = 217 := advance 4 c1332 (by decide +kernel)
-private theorem c1342 : Nat.primeCounting 1342 = 217 := advance 6 c1336 (by decide +kernel)
-private theorem c1350 : Nat.primeCounting 1350 = 217 := advance 8 c1342 (by decide +kernel)
-private theorem c1354 : Nat.primeCounting 1354 = 217 := advance 4 c1350 (by decide +kernel)
-private theorem c1361 : Nat.primeCounting 1361 = 218 := advance 7 c1354 (by decide +kernel)
-private theorem c1365 : Nat.primeCounting 1365 = 218 := advance 4 c1361 (by decide +kernel)
-private theorem c1377 : Nat.primeCounting 1377 = 220 := advance 12 c1365 (by decide +kernel)
-private theorem c1386 : Nat.primeCounting 1386 = 221 := advance 9 c1377 (by decide +kernel)
-private theorem c1388 : Nat.primeCounting 1388 = 221 := advance 2 c1386 (by decide +kernel)
-private theorem c1392 : Nat.primeCounting 1392 = 221 := advance 4 c1388 (by decide +kernel)
-private theorem c1398 : Nat.primeCounting 1398 = 221 := advance 6 c1392 (by decide +kernel)
-private theorem c1399 : Nat.primeCounting 1399 = 222 := advance 1 c1398 (by decide +kernel)
-private theorem c1405 : Nat.primeCounting 1405 = 222 := advance 6 c1399 (by decide +kernel)
-private theorem c1414 : Nat.primeCounting 1414 = 223 := advance 9 c1405 (by decide +kernel)
-private theorem c1431 : Nat.primeCounting 1431 = 226 := advance 17 c1414 (by decide +kernel)
-private theorem c1436 : Nat.primeCounting 1436 = 227 := advance 5 c1431 (by decide +kernel)
-private theorem c1439 : Nat.primeCounting 1439 = 228 := advance 3 c1436 (by decide +kernel)
-private theorem c1441 : Nat.primeCounting 1441 = 228 := advance 2 c1439 (by decide +kernel)
-private theorem c1461 : Nat.primeCounting 1461 = 232 := advance 20 c1441 (by decide +kernel)
-private theorem c1465 : Nat.primeCounting 1465 = 232 := advance 4 c1461 (by decide +kernel)
-private theorem c1467 : Nat.primeCounting 1467 = 232 := advance 2 c1465 (by decide +kernel)
-private theorem c1476 : Nat.primeCounting 1476 = 233 := advance 9 c1467 (by decide +kernel)
-private theorem c1486 : Nat.primeCounting 1486 = 235 := advance 10 c1476 (by decide +kernel)
-private theorem c1487 : Nat.primeCounting 1487 = 236 := advance 1 c1486 (by decide +kernel)
-private theorem c1495 : Nat.primeCounting 1495 = 238 := advance 8 c1487 (by decide +kernel)
-private theorem c1502 : Nat.primeCounting 1502 = 239 := advance 7 c1495 (by decide +kernel)
-private theorem c1508 : Nat.primeCounting 1508 = 239 := advance 6 c1502 (by decide +kernel)
-private theorem c1513 : Nat.primeCounting 1513 = 240 := advance 5 c1508 (by decide +kernel)
-private theorem c1519 : Nat.primeCounting 1519 = 240 := advance 6 c1513 (by decide +kernel)
-private theorem c1535 : Nat.primeCounting 1535 = 242 := advance 16 c1519 (by decide +kernel)
-private theorem c1541 : Nat.primeCounting 1541 = 242 := advance 6 c1535 (by decide +kernel)
-private theorem c1544 : Nat.primeCounting 1544 = 243 := advance 3 c1541 (by decide +kernel)
-private theorem c1546 : Nat.primeCounting 1546 = 243 := advance 2 c1544 (by decide +kernel)
-private theorem c1556 : Nat.primeCounting 1556 = 245 := advance 10 c1546 (by decide +kernel)
-private theorem c1565 : Nat.primeCounting 1565 = 246 := advance 9 c1556 (by decide +kernel)
-private theorem c1575 : Nat.primeCounting 1575 = 248 := advance 10 c1565 (by decide +kernel)
-private theorem c1582 : Nat.primeCounting 1582 = 249 := advance 7 c1575 (by decide +kernel)
-private theorem c1608 : Nat.primeCounting 1608 = 253 := advance 26 c1582 (by decide +kernel)
-private theorem c1616 : Nat.primeCounting 1616 = 255 := advance 8 c1608 (by decide +kernel)
-private theorem c1618 : Nat.primeCounting 1618 = 255 := advance 2 c1616 (by decide +kernel)
-private theorem c1622 : Nat.primeCounting 1622 = 257 := advance 4 c1618 (by decide +kernel)
-private theorem c1631 : Nat.primeCounting 1631 = 258 := advance 9 c1622 (by decide +kernel)
-private theorem c1642 : Nat.primeCounting 1642 = 259 := advance 11 c1631 (by decide +kernel)
-private theorem c1648 : Nat.primeCounting 1648 = 259 := advance 6 c1642 (by decide +kernel)
-private theorem c1654 : Nat.primeCounting 1654 = 259 := advance 6 c1648 (by decide +kernel)
-private theorem c1670 : Nat.primeCounting 1670 = 263 := advance 16 c1654 (by decide +kernel)
-private theorem c1686 : Nat.primeCounting 1686 = 263 := advance 16 c1670 (by decide +kernel)
-private theorem c1688 : Nat.primeCounting 1688 = 263 := advance 2 c1686 (by decide +kernel)
-private theorem c1707 : Nat.primeCounting 1707 = 266 := advance 19 c1688 (by decide +kernel)
-private theorem c1712 : Nat.primeCounting 1712 = 267 := advance 5 c1707 (by decide +kernel)
-private theorem c1720 : Nat.primeCounting 1720 = 267 := advance 8 c1712 (by decide +kernel)
-private theorem c1724 : Nat.primeCounting 1724 = 269 := advance 4 c1720 (by decide +kernel)
-private theorem c1728 : Nat.primeCounting 1728 = 269 := advance 4 c1724 (by decide +kernel)
-private theorem c1730 : Nat.primeCounting 1730 = 269 := advance 2 c1728 (by decide +kernel)
-private theorem c1733 : Nat.primeCounting 1733 = 270 := advance 3 c1730 (by decide +kernel)
-private theorem c1746 : Nat.primeCounting 1746 = 271 := advance 13 c1733 (by decide +kernel)
-private theorem c1754 : Nat.primeCounting 1754 = 273 := advance 8 c1746 (by decide +kernel)
-private theorem c1756 : Nat.primeCounting 1756 = 273 := advance 2 c1754 (by decide +kernel)
-private theorem c1765 : Nat.primeCounting 1765 = 274 := advance 9 c1756 (by decide +kernel)
-private theorem c1778 : Nat.primeCounting 1778 = 275 := advance 13 c1765 (by decide +kernel)
-private theorem c1791 : Nat.primeCounting 1791 = 278 := advance 13 c1778 (by decide +kernel)
-private theorem c1802 : Nat.primeCounting 1802 = 279 := advance 11 c1791 (by decide +kernel)
-private theorem c1804 : Nat.primeCounting 1804 = 279 := advance 2 c1802 (by decide +kernel)
-private theorem c1808 : Nat.primeCounting 1808 = 279 := advance 4 c1804 (by decide +kernel)
-private theorem c1810 : Nat.primeCounting 1810 = 279 := advance 2 c1808 (by decide +kernel)
-private theorem c1819 : Nat.primeCounting 1819 = 280 := advance 9 c1810 (by decide +kernel)
-private theorem c1830 : Nat.primeCounting 1830 = 281 := advance 11 c1819 (by decide +kernel)
-private theorem c1831 : Nat.primeCounting 1831 = 282 := advance 1 c1830 (by decide +kernel)
-private theorem c1848 : Nat.primeCounting 1848 = 283 := advance 17 c1831 (by decide +kernel)
-private theorem c1854 : Nat.primeCounting 1854 = 283 := advance 6 c1848 (by decide +kernel)
-private theorem c1858 : Nat.primeCounting 1858 = 283 := advance 4 c1854 (by decide +kernel)
-private theorem c1860 : Nat.primeCounting 1860 = 283 := advance 2 c1858 (by decide +kernel)
-private theorem c1868 : Nat.primeCounting 1868 = 285 := advance 8 c1860 (by decide +kernel)
-private theorem c1874 : Nat.primeCounting 1874 = 287 := advance 6 c1868 (by decide +kernel)
-private theorem c1889 : Nat.primeCounting 1889 = 290 := advance 15 c1874 (by decide +kernel)
-private theorem c1911 : Nat.primeCounting 1911 = 292 := advance 22 c1889 (by decide +kernel)
-private theorem c1914 : Nat.primeCounting 1914 = 293 := advance 3 c1911 (by decide +kernel)
-private theorem c1920 : Nat.primeCounting 1920 = 293 := advance 6 c1914 (by decide +kernel)
-private theorem c1928 : Nat.primeCounting 1928 = 293 := advance 8 c1920 (by decide +kernel)
-private theorem c1942 : Nat.primeCounting 1942 = 295 := advance 14 c1928 (by decide +kernel)
-private theorem c1944 : Nat.primeCounting 1944 = 295 := advance 2 c1942 (by decide +kernel)
-private theorem c1948 : Nat.primeCounting 1948 = 295 := advance 4 c1944 (by decide +kernel)
-private theorem c1954 : Nat.primeCounting 1954 = 297 := advance 6 c1948 (by decide +kernel)
-private theorem c1970 : Nat.primeCounting 1970 = 297 := advance 16 c1954 (by decide +kernel)
-private theorem c1972 : Nat.primeCounting 1972 = 297 := advance 2 c1970 (by decide +kernel)
-private theorem c1975 : Nat.primeCounting 1975 = 298 := advance 3 c1972 (by decide +kernel)
-private theorem c1982 : Nat.primeCounting 1982 = 299 := advance 7 c1975 (by decide +kernel)
-private theorem c1987 : Nat.primeCounting 1987 = 300 := advance 5 c1982 (by decide +kernel)
-private theorem c1996 : Nat.primeCounting 1996 = 301 := advance 9 c1987 (by decide +kernel)
-private theorem c2007 : Nat.primeCounting 2007 = 304 := advance 11 c1996 (by decide +kernel)
-private theorem c2048 : Nat.primeCounting 2048 = 309 := advance 41 c2007 (by decide +kernel)
-private theorem c2066 : Nat.primeCounting 2066 = 311 := advance 18 c2048 (by decide +kernel)
-private theorem c2085 : Nat.primeCounting 2085 = 314 := advance 19 c2066 (by decide +kernel)
-private theorem c2100 : Nat.primeCounting 2100 = 317 := advance 15 c2085 (by decide +kernel)
-private theorem c2106 : Nat.primeCounting 2106 = 317 := advance 6 c2100 (by decide +kernel)
-private theorem c2118 : Nat.primeCounting 2118 = 319 := advance 12 c2106 (by decide +kernel)
-private theorem c2122 : Nat.primeCounting 2122 = 319 := advance 4 c2118 (by decide +kernel)
-private theorem c2128 : Nat.primeCounting 2128 = 319 := advance 6 c2122 (by decide +kernel)
-private theorem c2194 : Nat.primeCounting 2194 = 327 := advance 66 c2128 (by decide +kernel)
-private theorem c2210 : Nat.primeCounting 2210 = 329 := advance 16 c2194 (by decide +kernel)
-private theorem c2226 : Nat.primeCounting 2226 = 331 := advance 16 c2210 (by decide +kernel)
-private theorem c2245 : Nat.primeCounting 2245 = 334 := advance 19 c2226 (by decide +kernel)
-private theorem c2256 : Nat.primeCounting 2256 = 335 := advance 11 c2245 (by decide +kernel)
-private theorem c2258 : Nat.primeCounting 2258 = 335 := advance 2 c2256 (by decide +kernel)
-private theorem c2272 : Nat.primeCounting 2272 = 337 := advance 14 c2258 (by decide +kernel)
-private theorem c2282 : Nat.primeCounting 2282 = 339 := advance 10 c2272 (by decide +kernel)
-private theorem c2305 : Nat.primeCounting 2305 = 342 := advance 23 c2282 (by decide +kernel)
-private theorem c2315 : Nat.primeCounting 2315 = 344 := advance 10 c2305 (by decide +kernel)
-private theorem c2342 : Nat.primeCounting 2342 = 347 := advance 27 c2315 (by decide +kernel)
-private theorem c2346 : Nat.primeCounting 2346 = 347 := advance 4 c2342 (by decide +kernel)
-private theorem c2361 : Nat.primeCounting 2361 = 350 := advance 15 c2346 (by decide +kernel)
-private theorem c2379 : Nat.primeCounting 2379 = 352 := advance 18 c2361 (by decide +kernel)
-private theorem c2397 : Nat.primeCounting 2397 = 356 := advance 18 c2379 (by decide +kernel)
-private theorem c2410 : Nat.primeCounting 2410 = 357 := advance 13 c2397 (by decide +kernel)
-private theorem c2418 : Nat.primeCounting 2418 = 359 := advance 8 c2410 (by decide +kernel)
-private theorem c2440 : Nat.primeCounting 2440 = 361 := advance 22 c2418 (by decide +kernel)
-private theorem c2456 : Nat.primeCounting 2456 = 363 := advance 16 c2440 (by decide +kernel)
-private theorem c2468 : Nat.primeCounting 2468 = 365 := advance 12 c2456 (by decide +kernel)
-private theorem c2472 : Nat.primeCounting 2472 = 365 := advance 4 c2468 (by decide +kernel)
-private theorem c2484 : Nat.primeCounting 2484 = 367 := advance 12 c2472 (by decide +kernel)
-private theorem c2490 : Nat.primeCounting 2490 = 367 := advance 6 c2484 (by decide +kernel)
-private theorem c2494 : Nat.primeCounting 2494 = 367 := advance 4 c2490 (by decide +kernel)
-private theorem c2511 : Nat.primeCounting 2511 = 368 := advance 17 c2494 (by decide +kernel)
-private theorem c2528 : Nat.primeCounting 2528 = 369 := advance 17 c2511 (by decide +kernel)
-private theorem c2545 : Nat.primeCounting 2545 = 372 := advance 17 c2528 (by decide +kernel)
-private theorem c2578 : Nat.primeCounting 2578 = 375 := advance 33 c2545 (by decide +kernel)
-private theorem c2592 : Nat.primeCounting 2592 = 377 := advance 14 c2578 (by decide +kernel)
-private theorem c2630 : Nat.primeCounting 2630 = 381 := advance 38 c2592 (by decide +kernel)
-private theorem c2637 : Nat.primeCounting 2637 = 382 := advance 7 c2630 (by decide +kernel)
-private theorem c2654 : Nat.primeCounting 2654 = 383 := advance 17 c2637 (by decide +kernel)
-private theorem c2674 : Nat.primeCounting 2674 = 387 := advance 20 c2654 (by decide +kernel)
-private theorem c2679 : Nat.primeCounting 2679 = 388 := advance 5 c2674 (by decide +kernel)
-private theorem c2692 : Nat.primeCounting 2692 = 391 := advance 13 c2679 (by decide +kernel)
-private theorem c2697 : Nat.primeCounting 2697 = 392 := advance 5 c2692 (by decide +kernel)
-private theorem c2724 : Nat.primeCounting 2724 = 397 := advance 27 c2697 (by decide +kernel)
-private theorem c2738 : Nat.primeCounting 2738 = 399 := advance 14 c2724 (by decide +kernel)
-private theorem c2808 : Nat.primeCounting 2808 = 409 := advance 70 c2738 (by decide +kernel)
-private theorem c2812 : Nat.primeCounting 2812 = 409 := advance 4 c2808 (by decide +kernel)
-private theorem c2841 : Nat.primeCounting 2841 = 412 := advance 29 c2812 (by decide +kernel)
-private theorem c2844 : Nat.primeCounting 2844 = 413 := advance 3 c2841 (by decide +kernel)
-private theorem c2846 : Nat.primeCounting 2846 = 413 := advance 2 c2844 (by decide +kernel)
-private theorem c2884 : Nat.primeCounting 2884 = 417 := advance 38 c2846 (by decide +kernel)
-private theorem c2889 : Nat.primeCounting 2889 = 418 := advance 5 c2884 (by decide +kernel)
-private theorem c2895 : Nat.primeCounting 2895 = 418 := advance 6 c2889 (by decide +kernel)
-private theorem c2900 : Nat.primeCounting 2900 = 419 := advance 5 c2895 (by decide +kernel)
-private theorem c2910 : Nat.primeCounting 2910 = 421 := advance 10 c2900 (by decide +kernel)
-private theorem c2925 : Nat.primeCounting 2925 = 422 := advance 15 c2910 (by decide +kernel)
-private theorem c2936 : Nat.primeCounting 2936 = 423 := advance 11 c2925 (by decide +kernel)
-private theorem c2938 : Nat.primeCounting 2938 = 423 := advance 2 c2936 (by decide +kernel)
-private theorem c2949 : Nat.primeCounting 2949 = 424 := advance 11 c2938 (by decide +kernel)
-private theorem c2964 : Nat.primeCounting 2964 = 427 := advance 15 c2949 (by decide +kernel)
-private theorem c2978 : Nat.primeCounting 2978 = 429 := advance 14 c2964 (by decide +kernel)
-private theorem c2984 : Nat.primeCounting 2984 = 429 := advance 6 c2978 (by decide +kernel)
-private theorem c3002 : Nat.primeCounting 3002 = 431 := advance 18 c2984 (by decide +kernel)
-private theorem c3027 : Nat.primeCounting 3027 = 434 := advance 25 c3002 (by decide +kernel)
-private theorem c3033 : Nat.primeCounting 3033 = 434 := advance 6 c3027 (by decide +kernel)
-private theorem c3035 : Nat.primeCounting 3035 = 434 := advance 2 c3033 (by decide +kernel)
-private theorem c3054 : Nat.primeCounting 3054 = 437 := advance 19 c3035 (by decide +kernel)
-private theorem c3072 : Nat.primeCounting 3072 = 439 := advance 18 c3054 (by decide +kernel)
-private theorem c3078 : Nat.primeCounting 3078 = 439 := advance 6 c3072 (by decide +kernel)
-private theorem c3086 : Nat.primeCounting 3086 = 441 := advance 8 c3078 (by decide +kernel)
-private theorem c3105 : Nat.primeCounting 3105 = 442 := advance 19 c3086 (by decide +kernel)
-private theorem c3114 : Nat.primeCounting 3114 = 443 := advance 9 c3105 (by decide +kernel)
-private theorem c3116 : Nat.primeCounting 3116 = 443 := advance 2 c3114 (by decide +kernel)
-private theorem c3126 : Nat.primeCounting 3126 = 445 := advance 10 c3116 (by decide +kernel)
-private theorem c3136 : Nat.primeCounting 3136 = 445 := advance 10 c3126 (by decide +kernel)
-private theorem c3147 : Nat.primeCounting 3147 = 446 := advance 11 c3136 (by decide +kernel)
-private theorem c3166 : Nat.primeCounting 3166 = 447 := advance 19 c3147 (by decide +kernel)
-private theorem c3174 : Nat.primeCounting 3174 = 449 := advance 8 c3166 (by decide +kernel)
-private theorem c3206 : Nat.primeCounting 3206 = 453 := advance 32 c3174 (by decide +kernel)
-private theorem c3218 : Nat.primeCounting 3218 = 455 := advance 12 c3206 (by decide +kernel)
-private theorem c3234 : Nat.primeCounting 3234 = 457 := advance 16 c3218 (by decide +kernel)
-private theorem c3240 : Nat.primeCounting 3240 = 457 := advance 6 c3234 (by decide +kernel)
-private theorem c3266 : Nat.primeCounting 3266 = 461 := advance 26 c3240 (by decide +kernel)
-private theorem c3303 : Nat.primeCounting 3303 = 464 := advance 37 c3266 (by decide +kernel)
-private theorem c3305 : Nat.primeCounting 3305 = 464 := advance 2 c3303 (by decide +kernel)
-private theorem c3325 : Nat.primeCounting 3325 = 468 := advance 20 c3305 (by decide +kernel)
-private theorem c3351 : Nat.primeCounting 3351 = 472 := advance 26 c3325 (by decide +kernel)
-private theorem c3360 : Nat.primeCounting 3360 = 473 := advance 9 c3351 (by decide +kernel)
-private theorem c3372 : Nat.primeCounting 3372 = 475 := advance 12 c3360 (by decide +kernel)
-private theorem c3375 : Nat.primeCounting 3375 = 476 := advance 3 c3372 (by decide +kernel)
-private theorem c3399 : Nat.primeCounting 3399 = 478 := advance 24 c3375 (by decide +kernel)
-private theorem c3410 : Nat.primeCounting 3410 = 479 := advance 11 c3399 (by decide +kernel)
-private theorem c3436 : Nat.primeCounting 3436 = 481 := advance 26 c3410 (by decide +kernel)
-private theorem c3438 : Nat.primeCounting 3438 = 481 := advance 2 c3436 (by decide +kernel)
-private theorem c3442 : Nat.primeCounting 3442 = 481 := advance 4 c3438 (by decide +kernel)
-private theorem c3460 : Nat.primeCounting 3460 = 483 := advance 18 c3442 (by decide +kernel)
-private theorem c3480 : Nat.primeCounting 3480 = 487 := advance 20 c3460 (by decide +kernel)
-private theorem c3500 : Nat.primeCounting 3500 = 489 := advance 20 c3480 (by decide +kernel)
-private theorem c3522 : Nat.primeCounting 3522 = 491 := advance 22 c3500 (by decide +kernel)
-private theorem c3552 : Nat.primeCounting 3552 = 497 := advance 30 c3522 (by decide +kernel)
-private theorem c3554 : Nat.primeCounting 3554 = 497 := advance 2 c3552 (by decide +kernel)
-private theorem c3573 : Nat.primeCounting 3573 = 500 := advance 19 c3554 (by decide +kernel)
-private theorem c3579 : Nat.primeCounting 3579 = 500 := advance 6 c3573 (by decide +kernel)
-private theorem c3591 : Nat.primeCounting 3591 = 502 := advance 12 c3579 (by decide +kernel)
-private theorem c3596 : Nat.primeCounting 3596 = 503 := advance 5 c3591 (by decide +kernel)
-private theorem c3621 : Nat.primeCounting 3621 = 506 := advance 25 c3596 (by decide +kernel)
-private theorem c3626 : Nat.primeCounting 3626 = 507 := advance 5 c3621 (by decide +kernel)
-private theorem c3666 : Nat.primeCounting 3666 = 511 := advance 40 c3626 (by decide +kernel)
-private theorem c3687 : Nat.primeCounting 3687 = 514 := advance 21 c3666 (by decide +kernel)
-private theorem c3696 : Nat.primeCounting 3696 = 515 := advance 9 c3687 (by decide +kernel)
-private theorem c3702 : Nat.primeCounting 3702 = 517 := advance 6 c3696 (by decide +kernel)
-private theorem c3711 : Nat.primeCounting 3711 = 518 := advance 9 c3702 (by decide +kernel)
-private theorem c3722 : Nat.primeCounting 3722 = 519 := advance 11 c3711 (by decide +kernel)
-private theorem c3724 : Nat.primeCounting 3724 = 519 := advance 2 c3722 (by decide +kernel)
-private theorem c3738 : Nat.primeCounting 3738 = 521 := advance 14 c3724 (by decide +kernel)
-private theorem c3766 : Nat.primeCounting 3766 = 523 := advance 28 c3738 (by decide +kernel)
-private theorem c3772 : Nat.primeCounting 3772 = 525 := advance 6 c3766 (by decide +kernel)
-private theorem c3808 : Nat.primeCounting 3808 = 529 := advance 36 c3772 (by decide +kernel)
-private theorem c3810 : Nat.primeCounting 3810 = 529 := advance 2 c3808 (by decide +kernel)
-private theorem c3820 : Nat.primeCounting 3820 = 529 := advance 10 c3810 (by decide +kernel)
-private theorem c3826 : Nat.primeCounting 3826 = 531 := advance 6 c3820 (by decide +kernel)
-private theorem c3832 : Nat.primeCounting 3832 = 531 := advance 6 c3826 (by decide +kernel)
-private theorem c3862 : Nat.primeCounting 3862 = 535 := advance 30 c3832 (by decide +kernel)
-private theorem c3873 : Nat.primeCounting 3873 = 536 := advance 11 c3862 (by decide +kernel)
-private theorem c3885 : Nat.primeCounting 3885 = 538 := advance 12 c3873 (by decide +kernel)
-private theorem c3902 : Nat.primeCounting 3902 = 539 := advance 17 c3885 (by decide +kernel)
-private theorem c3916 : Nat.primeCounting 3916 = 541 := advance 14 c3902 (by decide +kernel)
-private theorem c3920 : Nat.primeCounting 3920 = 543 := advance 4 c3916 (by decide +kernel)
-private theorem c3946 : Nat.primeCounting 3946 = 547 := advance 26 c3920 (by decide +kernel)
-private theorem c3968 : Nat.primeCounting 3968 = 549 := advance 22 c3946 (by decide +kernel)
-private theorem c3970 : Nat.primeCounting 3970 = 549 := advance 2 c3968 (by decide +kernel)
-private theorem c3997 : Nat.primeCounting 3997 = 550 := advance 27 c3970 (by decide +kernel)
-private theorem c3999 : Nat.primeCounting 3999 = 550 := advance 2 c3997 (by decide +kernel)
-private theorem c4008 : Nat.primeCounting 4008 = 553 := advance 9 c3999 (by decide +kernel)
-private theorem c4040 : Nat.primeCounting 4040 = 557 := advance 32 c4008 (by decide +kernel)
-private theorem c4046 : Nat.primeCounting 4046 = 557 := advance 6 c4040 (by decide +kernel)
-private theorem c4076 : Nat.primeCounting 4076 = 561 := advance 30 c4046 (by decide +kernel)
-private theorem c4081 : Nat.primeCounting 4081 = 562 := advance 5 c4076 (by decide +kernel)
-private theorem c4089 : Nat.primeCounting 4089 = 562 := advance 8 c4081 (by decide +kernel)
-private theorem c4108 : Nat.primeCounting 4108 = 565 := advance 19 c4089 (by decide +kernel)
-private theorem c4113 : Nat.primeCounting 4113 = 566 := advance 5 c4108 (by decide +kernel)
-private theorem c4125 : Nat.primeCounting 4125 = 566 := advance 12 c4113 (by decide +kernel)
-private theorem c4134 : Nat.primeCounting 4134 = 569 := advance 9 c4125 (by decide +kernel)
-private theorem c4160 : Nat.primeCounting 4160 = 573 := advance 26 c4134 (by decide +kernel)
-private theorem c4185 : Nat.primeCounting 4185 = 574 := advance 25 c4160 (by decide +kernel)
-private theorem c4213 : Nat.primeCounting 4213 = 576 := advance 28 c4185 (by decide +kernel)
-private theorem c4221 : Nat.primeCounting 4221 = 578 := advance 8 c4213 (by decide +kernel)
-private theorem c4233 : Nat.primeCounting 4233 = 580 := advance 12 c4221 (by decide +kernel)
-private theorem c4299 : Nat.primeCounting 4299 = 590 := advance 66 c4233 (by decide +kernel)
-private theorem c4328 : Nat.primeCounting 4328 = 591 := advance 29 c4299 (by decide +kernel)
-private theorem c4340 : Nat.primeCounting 4340 = 593 := advance 12 c4328 (by decide +kernel)
-private theorem c4344 : Nat.primeCounting 4344 = 593 := advance 4 c4340 (by decide +kernel)
-private theorem c4362 : Nat.primeCounting 4362 = 595 := advance 18 c4344 (by decide +kernel)
-private theorem c4371 : Nat.primeCounting 4371 = 596 := advance 9 c4362 (by decide +kernel)
-private theorem c4400 : Nat.primeCounting 4400 = 599 := advance 29 c4371 (by decide +kernel)
-private theorem c4422 : Nat.primeCounting 4422 = 601 := advance 22 c4400 (by decide +kernel)
-private theorem c4437 : Nat.primeCounting 4437 = 602 := advance 15 c4422 (by decide +kernel)
-private theorem c4470 : Nat.primeCounting 4470 = 607 := advance 33 c4437 (by decide +kernel)
-private theorem c4480 : Nat.primeCounting 4480 = 607 := advance 10 c4470 (by decide +kernel)
-private theorem c4490 : Nat.primeCounting 4490 = 609 := advance 10 c4480 (by decide +kernel)
-private theorem c4492 : Nat.primeCounting 4492 = 609 := advance 2 c4490 (by decide +kernel)
-private theorem c4497 : Nat.primeCounting 4497 = 610 := advance 5 c4492 (by decide +kernel)
-private theorem c4508 : Nat.primeCounting 4508 = 611 := advance 11 c4497 (by decide +kernel)
-private theorem c4550 : Nat.primeCounting 4550 = 617 := advance 42 c4508 (by decide +kernel)
-private theorem c4554 : Nat.primeCounting 4554 = 617 := advance 4 c4550 (by decide +kernel)
-private theorem c4570 : Nat.primeCounting 4570 = 619 := advance 16 c4554 (by decide +kernel)
-private theorem c4578 : Nat.primeCounting 4578 = 619 := advance 8 c4570 (by decide +kernel)
-private theorem c4604 : Nat.primeCounting 4604 = 623 := advance 26 c4578 (by decide +kernel)
-private theorem c4608 : Nat.primeCounting 4608 = 623 := advance 4 c4604 (by decide +kernel)
-private theorem c4610 : Nat.primeCounting 4610 = 623 := advance 2 c4608 (by decide +kernel)
-private theorem c4614 : Nat.primeCounting 4614 = 623 := advance 4 c4610 (by decide +kernel)
-private theorem c4652 : Nat.primeCounting 4652 = 629 := advance 38 c4614 (by decide +kernel)
-private theorem c4672 : Nat.primeCounting 4672 = 631 := advance 20 c4652 (by decide +kernel)
-private theorem c4677 : Nat.primeCounting 4677 = 632 := advance 5 c4672 (by decide +kernel)
-private theorem c4690 : Nat.primeCounting 4690 = 633 := advance 13 c4677 (by decide +kernel)
-private theorem c4712 : Nat.primeCounting 4712 = 635 := advance 22 c4690 (by decide +kernel)
-private theorem c4716 : Nat.primeCounting 4716 = 635 := advance 4 c4712 (by decide +kernel)
-private theorem c4748 : Nat.primeCounting 4748 = 639 := advance 32 c4716 (by decide +kernel)
-private theorem c4753 : Nat.primeCounting 4753 = 640 := advance 5 c4748 (by decide +kernel)
-private theorem c4776 : Nat.primeCounting 4776 = 641 := advance 23 c4753 (by decide +kernel)
-private theorem c4788 : Nat.primeCounting 4788 = 643 := advance 12 c4776 (by decide +kernel)
-private theorem c4796 : Nat.primeCounting 4796 = 645 := advance 8 c4788 (by decide +kernel)
-private theorem c4802 : Nat.primeCounting 4802 = 647 := advance 6 c4796 (by decide +kernel)
-private theorem c4830 : Nat.primeCounting 4830 = 649 := advance 28 c4802 (by decide +kernel)
-private theorem c4833 : Nat.primeCounting 4833 = 650 := advance 3 c4830 (by decide +kernel)
-private theorem c4851 : Nat.primeCounting 4851 = 650 := advance 18 c4833 (by decide +kernel)
-private theorem c4857 : Nat.primeCounting 4857 = 650 := advance 6 c4851 (by decide +kernel)
-private theorem c4868 : Nat.primeCounting 4868 = 651 := advance 11 c4857 (by decide +kernel)
-private theorem c4875 : Nat.primeCounting 4875 = 652 := advance 7 c4868 (by decide +kernel)
-private theorem c4878 : Nat.primeCounting 4878 = 653 := advance 3 c4875 (by decide +kernel)
-private theorem c4908 : Nat.primeCounting 4908 = 655 := advance 30 c4878 (by decide +kernel)
-private theorem c4917 : Nat.primeCounting 4917 = 656 := advance 9 c4908 (by decide +kernel)
-private theorem c4960 : Nat.primeCounting 4960 = 663 := advance 43 c4917 (by decide +kernel)
-private theorem c4975 : Nat.primeCounting 4975 = 666 := advance 15 c4960 (by decide +kernel)
-private theorem c4985 : Nat.primeCounting 4985 = 666 := advance 10 c4975 (by decide +kernel)
-private theorem c4992 : Nat.primeCounting 4992 = 667 := advance 7 c4985 (by decide +kernel)
-private theorem c5000 : Nat.primeCounting 5000 = 669 := advance 8 c4992 (by decide +kernel)
-private theorem c5037 : Nat.primeCounting 5037 = 674 := advance 37 c5000 (by decide +kernel)
-private theorem c5060 : Nat.primeCounting 5060 = 677 := advance 23 c5037 (by decide +kernel)
-private theorem c5072 : Nat.primeCounting 5072 = 677 := advance 12 c5060 (by decide +kernel)
-private theorem c5117 : Nat.primeCounting 5117 = 684 := advance 45 c5072 (by decide +kernel)
-private theorem c5136 : Nat.primeCounting 5136 = 685 := advance 19 c5117 (by decide +kernel)
-private theorem c5142 : Nat.primeCounting 5142 = 685 := advance 6 c5136 (by decide +kernel)
-private theorem c5169 : Nat.primeCounting 5169 = 688 := advance 27 c5142 (by decide +kernel)
-private theorem c5172 : Nat.primeCounting 5172 = 689 := advance 3 c5169 (by decide +kernel)
-private theorem c5178 : Nat.primeCounting 5178 = 689 := advance 6 c5172 (by decide +kernel)
-private theorem c5205 : Nat.primeCounting 5205 = 692 := advance 27 c5178 (by decide +kernel)
-private theorem c5229 : Nat.primeCounting 5229 = 694 := advance 24 c5205 (by decide +kernel)
-private theorem c5232 : Nat.primeCounting 5232 = 695 := advance 3 c5229 (by decide +kernel)
-private theorem c5256 : Nat.primeCounting 5256 = 697 := advance 24 c5232 (by decide +kernel)
-private theorem c5286 : Nat.primeCounting 5286 = 701 := advance 30 c5256 (by decide +kernel)
-private theorem c5304 : Nat.primeCounting 5304 = 703 := advance 18 c5286 (by decide +kernel)
-private theorem c5324 : Nat.primeCounting 5324 = 705 := advance 20 c5304 (by decide +kernel)
-private theorem c5337 : Nat.primeCounting 5337 = 706 := advance 13 c5324 (by decide +kernel)
-private theorem c5365 : Nat.primeCounting 5365 = 708 := advance 28 c5337 (by decide +kernel)
-private theorem c5382 : Nat.primeCounting 5382 = 709 := advance 17 c5365 (by decide +kernel)
-private theorem c5391 : Nat.primeCounting 5391 = 710 := advance 9 c5382 (by decide +kernel)
-private theorem c5401 : Nat.primeCounting 5401 = 712 := advance 10 c5391 (by decide +kernel)
-private theorem c5408 : Nat.primeCounting 5408 = 713 := advance 7 c5401 (by decide +kernel)
-private theorem c5418 : Nat.primeCounting 5418 = 715 := advance 10 c5408 (by decide +kernel)
-private theorem c5427 : Nat.primeCounting 5427 = 716 := advance 9 c5418 (by decide +kernel)
-private theorem c5434 : Nat.primeCounting 5434 = 717 := advance 7 c5427 (by decide +kernel)
-private theorem c5475 : Nat.primeCounting 5475 = 722 := advance 41 c5434 (by decide +kernel)
-private theorem c5492 : Nat.primeCounting 5492 = 725 := advance 17 c5475 (by decide +kernel)
-private theorem c5496 : Nat.primeCounting 5496 = 725 := advance 4 c5492 (by decide +kernel)
-private theorem c5545 : Nat.primeCounting 5545 = 732 := advance 49 c5496 (by decide +kernel)
-private theorem c5565 : Nat.primeCounting 5565 = 734 := advance 20 c5545 (by decide +kernel)
-private theorem c5605 : Nat.primeCounting 5605 = 738 := advance 40 c5565 (by decide +kernel)
-private theorem c5621 : Nat.primeCounting 5621 = 738 := advance 16 c5605 (by decide +kernel)
-private theorem c5628 : Nat.primeCounting 5628 = 739 := advance 7 c5621 (by decide +kernel)
-private theorem c5634 : Nat.primeCounting 5634 = 739 := advance 6 c5628 (by decide +kernel)
-private theorem c5680 : Nat.primeCounting 5680 = 747 := advance 46 c5634 (by decide +kernel)
-private theorem c5720 : Nat.primeCounting 5720 = 753 := advance 40 c5680 (by decide +kernel)
-private theorem c5728 : Nat.primeCounting 5728 = 753 := advance 8 c5720 (by decide +kernel)
-private theorem c5772 : Nat.primeCounting 5772 = 757 := advance 44 c5728 (by decide +kernel)
-private theorem c5788 : Nat.primeCounting 5788 = 759 := advance 16 c5772 (by decide +kernel)
-private theorem c5802 : Nat.primeCounting 5802 = 761 := advance 14 c5788 (by decide +kernel)
-private theorem c5814 : Nat.primeCounting 5814 = 763 := advance 12 c5802 (by decide +kernel)
-private theorem c5841 : Nat.primeCounting 5841 = 766 := advance 27 c5814 (by decide +kernel)
-private theorem c5884 : Nat.primeCounting 5884 = 775 := advance 43 c5841 (by decide +kernel)
-private theorem c5886 : Nat.primeCounting 5886 = 775 := advance 2 c5884 (by decide +kernel)
-private theorem c5912 : Nat.primeCounting 5912 = 777 := advance 26 c5886 (by decide +kernel)
-private theorem c5925 : Nat.primeCounting 5925 = 778 := advance 13 c5912 (by decide +kernel)
-private theorem c5930 : Nat.primeCounting 5930 = 779 := advance 5 c5925 (by decide +kernel)
-private theorem c5980 : Nat.primeCounting 5980 = 781 := advance 50 c5930 (by decide +kernel)
-private theorem c6018 : Nat.primeCounting 6018 = 785 := advance 38 c5980 (by decide +kernel)
-private theorem c6040 : Nat.primeCounting 6040 = 787 := advance 22 c6018 (by decide +kernel)
-private theorem c6042 : Nat.primeCounting 6042 = 787 := advance 2 c6040 (by decide +kernel)
-private theorem c6120 : Nat.primeCounting 6120 = 797 := advance 78 c6042 (by decide +kernel)
-private theorem c6148 : Nat.primeCounting 6148 = 801 := advance 28 c6120 (by decide +kernel)
-private theorem c6168 : Nat.primeCounting 6168 = 803 := advance 20 c6148 (by decide +kernel)
-private theorem c6193 : Nat.primeCounting 6193 = 804 := advance 25 c6168 (by decide +kernel)
-private theorem c6232 : Nat.primeCounting 6232 = 811 := advance 39 c6193 (by decide +kernel)
-private theorem c6265 : Nat.primeCounting 6265 = 814 := advance 33 c6232 (by decide +kernel)
-private theorem c6335 : Nat.primeCounting 6335 = 824 := advance 70 c6265 (by decide +kernel)
-private theorem c6364 : Nat.primeCounting 6364 = 829 := advance 29 c6335 (by decide +kernel)
-private theorem c6376 : Nat.primeCounting 6376 = 831 := advance 12 c6364 (by decide +kernel)
-private theorem c6381 : Nat.primeCounting 6381 = 832 := advance 5 c6376 (by decide +kernel)
-private theorem c6396 : Nat.primeCounting 6396 = 833 := advance 15 c6381 (by decide +kernel)
-private theorem c6419 : Nat.primeCounting 6419 = 834 := advance 23 c6396 (by decide +kernel)
-private theorem c6447 : Nat.primeCounting 6447 = 836 := advance 28 c6419 (by decide +kernel)
-private theorem c6470 : Nat.primeCounting 6470 = 839 := advance 23 c6447 (by decide +kernel)
-private theorem c6490 : Nat.primeCounting 6490 = 841 := advance 20 c6470 (by decide +kernel)
-private theorem c6507 : Nat.primeCounting 6507 = 842 := advance 17 c6490 (by decide +kernel)
-private theorem c6526 : Nat.primeCounting 6526 = 843 := advance 19 c6507 (by decide +kernel)
-private theorem c6548 : Nat.primeCounting 6548 = 845 := advance 22 c6526 (by decide +kernel)
-private theorem c6604 : Nat.primeCounting 6604 = 853 := advance 56 c6548 (by decide +kernel)
-private theorem c6622 : Nat.primeCounting 6622 = 855 := advance 18 c6604 (by decide +kernel)
-private theorem c6632 : Nat.primeCounting 6632 = 855 := advance 10 c6622 (by decide +kernel)
-private theorem c6643 : Nat.primeCounting 6643 = 856 := advance 11 c6632 (by decide +kernel)
-private theorem c6664 : Nat.primeCounting 6664 = 859 := advance 21 c6643 (by decide +kernel)
-private theorem c6670 : Nat.primeCounting 6670 = 859 := advance 6 c6664 (by decide +kernel)
-private theorem c6688 : Nat.primeCounting 6688 = 861 := advance 18 c6670 (by decide +kernel)
-private theorem c6696 : Nat.primeCounting 6696 = 863 := advance 8 c6688 (by decide +kernel)
-private theorem c6708 : Nat.primeCounting 6708 = 865 := advance 12 c6696 (by decide +kernel)
-private theorem c6724 : Nat.primeCounting 6724 = 867 := advance 16 c6708 (by decide +kernel)
-private theorem c6735 : Nat.primeCounting 6735 = 868 := advance 11 c6724 (by decide +kernel)
-private theorem c6768 : Nat.primeCounting 6768 = 871 := advance 33 c6735 (by decide +kernel)
-private theorem c6772 : Nat.primeCounting 6772 = 871 := advance 4 c6768 (by decide +kernel)
-private theorem c6811 : Nat.primeCounting 6811 = 876 := advance 39 c6772 (by decide +kernel)
-private theorem c6815 : Nat.primeCounting 6815 = 876 := advance 4 c6811 (by decide +kernel)
-private theorem c6846 : Nat.primeCounting 6846 = 881 := advance 31 c6815 (by decide +kernel)
-private theorem c6874 : Nat.primeCounting 6874 = 885 := advance 28 c6846 (by decide +kernel)
-private theorem c6970 : Nat.primeCounting 6970 = 895 := advance 96 c6874 (by decide +kernel)
-private theorem c6980 : Nat.primeCounting 6980 = 897 := advance 10 c6970 (by decide +kernel)
-private theorem c6985 : Nat.primeCounting 6985 = 898 := advance 5 c6980 (by decide +kernel)
-private theorem c7029 : Nat.primeCounting 7029 = 904 := advance 44 c6985 (by decide +kernel)
-private theorem c7045 : Nat.primeCounting 7045 = 906 := advance 16 c7029 (by decide +kernel)
-private theorem c7084 : Nat.primeCounting 7084 = 909 := advance 39 c7045 (by decide +kernel)
-private theorem c7100 : Nat.primeCounting 7100 = 909 := advance 16 c7084 (by decide +kernel)
-private theorem c7145 : Nat.primeCounting 7145 = 914 := advance 45 c7100 (by decide +kernel)
-private theorem c7154 : Nat.primeCounting 7154 = 915 := advance 9 c7145 (by decide +kernel)
-private theorem c7184 : Nat.primeCounting 7184 = 917 := advance 30 c7154 (by decide +kernel)
-private theorem c7204 : Nat.primeCounting 7204 = 919 := advance 20 c7184 (by decide +kernel)
-private theorem c7224 : Nat.primeCounting 7224 = 923 := advance 20 c7204 (by decide +kernel)
-private theorem c7242 : Nat.primeCounting 7242 = 925 := advance 18 c7224 (by decide +kernel)
-private theorem c7245 : Nat.primeCounting 7245 = 926 := advance 3 c7242 (by decide +kernel)
-private theorem c7252 : Nat.primeCounting 7252 = 927 := advance 7 c7245 (by decide +kernel)
-private theorem c7263 : Nat.primeCounting 7263 = 928 := advance 11 c7252 (by decide +kernel)
-private theorem c7290 : Nat.primeCounting 7290 = 929 := advance 27 c7263 (by decide +kernel)
-private theorem c7292 : Nat.primeCounting 7292 = 929 := advance 2 c7290 (by decide +kernel)
-private theorem c7301 : Nat.primeCounting 7301 = 930 := advance 9 c7292 (by decide +kernel)
-private theorem c7330 : Nat.primeCounting 7330 = 933 := advance 29 c7301 (by decide +kernel)
-private theorem c7356 : Nat.primeCounting 7356 = 937 := advance 26 c7330 (by decide +kernel)
-private theorem c7360 : Nat.primeCounting 7360 = 937 := advance 4 c7356 (by decide +kernel)
-private theorem c7428 : Nat.primeCounting 7428 = 941 := advance 68 c7360 (by decide +kernel)
-private theorem c7484 : Nat.primeCounting 7484 = 947 := advance 56 c7428 (by decide +kernel)
-private theorem c7516 : Nat.primeCounting 7516 = 951 := advance 32 c7484 (by decide +kernel)
-private theorem c7545 : Nat.primeCounting 7545 = 956 := advance 29 c7516 (by decide +kernel)
-private theorem c7555 : Nat.primeCounting 7555 = 958 := advance 10 c7545 (by decide +kernel)
-private theorem c7567 : Nat.primeCounting 7567 = 960 := advance 12 c7555 (by decide +kernel)
-private theorem c7576 : Nat.primeCounting 7576 = 961 := advance 9 c7567 (by decide +kernel)
-private theorem c7581 : Nat.primeCounting 7581 = 962 := advance 5 c7576 (by decide +kernel)
-private theorem c7614 : Nat.primeCounting 7614 = 967 := advance 33 c7581 (by decide +kernel)
-private theorem c7640 : Nat.primeCounting 7640 = 969 := advance 26 c7614 (by decide +kernel)
-private theorem c7674 : Nat.primeCounting 7674 = 973 := advance 34 c7640 (by decide +kernel)
-private theorem c7688 : Nat.primeCounting 7688 = 975 := advance 14 c7674 (by decide +kernel)
-private theorem c7700 : Nat.primeCounting 7700 = 977 := advance 12 c7688 (by decide +kernel)
-private theorem c7720 : Nat.primeCounting 7720 = 979 := advance 20 c7700 (by decide +kernel)
-private theorem c7732 : Nat.primeCounting 7732 = 981 := advance 12 c7720 (by decide +kernel)
-private theorem c7749 : Nat.primeCounting 7749 = 982 := advance 17 c7732 (by decide +kernel)
-private theorem c7796 : Nat.primeCounting 7796 = 987 := advance 47 c7749 (by decide +kernel)
-private theorem c7868 : Nat.primeCounting 7868 = 993 := advance 72 c7796 (by decide +kernel)
-private theorem c7870 : Nat.primeCounting 7870 = 993 := advance 2 c7868 (by decide +kernel)
-private theorem c7890 : Nat.primeCounting 7890 = 997 := advance 20 c7870 (by decide +kernel)
-private theorem c7896 : Nat.primeCounting 7896 = 997 := advance 6 c7890 (by decide +kernel)
-private theorem c7932 : Nat.primeCounting 7932 = 1001 := advance 36 c7896 (by decide +kernel)
-private theorem c7938 : Nat.primeCounting 7938 = 1003 := advance 6 c7932 (by decide +kernel)
-private theorem c7965 : Nat.primeCounting 7965 = 1006 := advance 27 c7938 (by decide +kernel)
-private theorem c7994 : Nat.primeCounting 7994 = 1007 := advance 29 c7965 (by decide +kernel)
-private theorem c8000 : Nat.primeCounting 8000 = 1007 := advance 6 c7994 (by decide +kernel)
-private theorem c8019 : Nat.primeCounting 8019 = 1010 := advance 19 c8000 (by decide +kernel)
-private theorem c8033 : Nat.primeCounting 8033 = 1010 := advance 14 c8019 (by decide +kernel)
-private theorem c8048 : Nat.primeCounting 8048 = 1011 := advance 15 c8033 (by decide +kernel)
-private theorem c8092 : Nat.primeCounting 8092 = 1017 := advance 44 c8048 (by decide +kernel)
-private theorem c8113 : Nat.primeCounting 8113 = 1020 := advance 21 c8092 (by decide +kernel)
-private theorem c8135 : Nat.primeCounting 8135 = 1022 := advance 22 c8113 (by decide +kernel)
-private theorem c8150 : Nat.primeCounting 8150 = 1023 := advance 15 c8135 (by decide +kernel)
-private theorem c8163 : Nat.primeCounting 8163 = 1024 := advance 13 c8150 (by decide +kernel)
-private theorem c8199 : Nat.primeCounting 8199 = 1028 := advance 36 c8163 (by decide +kernel)
-private theorem c8248 : Nat.primeCounting 8248 = 1035 := advance 49 c8199 (by decide +kernel)
-private theorem c8281 : Nat.primeCounting 8281 = 1038 := advance 33 c8248 (by decide +kernel)
-private theorem c8285 : Nat.primeCounting 8285 = 1038 := advance 4 c8281 (by decide +kernel)
-private theorem c8296 : Nat.primeCounting 8296 = 1041 := advance 11 c8285 (by decide +kernel)
-private theorem c8307 : Nat.primeCounting 8307 = 1042 := advance 11 c8296 (by decide +kernel)
-private theorem c8327 : Nat.primeCounting 8327 = 1044 := advance 20 c8307 (by decide +kernel)
-private theorem c8346 : Nat.primeCounting 8346 = 1045 := advance 19 c8327 (by decide +kernel)
-private theorem c8352 : Nat.primeCounting 8352 = 1045 := advance 6 c8346 (by decide +kernel)
-private theorem c8371 : Nat.primeCounting 8371 = 1048 := advance 19 c8352 (by decide +kernel)
-private theorem c8410 : Nat.primeCounting 8410 = 1051 := advance 39 c8371 (by decide +kernel)
-private theorem c8412 : Nat.primeCounting 8412 = 1051 := advance 2 c8410 (by decide +kernel)
-private theorem c8421 : Nat.primeCounting 8421 = 1052 := advance 9 c8412 (by decide +kernel)
-private theorem c8426 : Nat.primeCounting 8426 = 1053 := advance 5 c8421 (by decide +kernel)
-private theorem c8442 : Nat.primeCounting 8442 = 1055 := advance 16 c8426 (by decide +kernel)
-private theorem c8474 : Nat.primeCounting 8474 = 1059 := advance 32 c8442 (by decide +kernel)
-private theorem c8480 : Nat.primeCounting 8480 = 1059 := advance 6 c8474 (by decide +kernel)
-private theorem c8525 : Nat.primeCounting 8525 = 1062 := advance 45 c8480 (by decide +kernel)
-private theorem c8547 : Nat.primeCounting 8547 = 1066 := advance 22 c8525 (by decide +kernel)
-private theorem c8575 : Nat.primeCounting 8575 = 1068 := advance 28 c8547 (by decide +kernel)
-private theorem c8592 : Nat.primeCounting 8592 = 1069 := advance 17 c8575 (by decide +kernel)
-private theorem c8606 : Nat.primeCounting 8606 = 1071 := advance 14 c8592 (by decide +kernel)
-private theorem c8608 : Nat.primeCounting 8608 = 1071 := advance 2 c8606 (by decide +kernel)
-private theorem c8645 : Nat.primeCounting 8645 = 1076 := advance 37 c8608 (by decide +kernel)
-private theorem c8670 : Nat.primeCounting 8670 = 1079 := advance 25 c8645 (by decide +kernel)
-private theorem c8717 : Nat.primeCounting 8717 = 1086 := advance 47 c8670 (by decide +kernel)
-private theorem c8740 : Nat.primeCounting 8740 = 1089 := advance 23 c8717 (by decide +kernel)
-private theorem c8764 : Nat.primeCounting 8764 = 1093 := advance 24 c8740 (by decide +kernel)
-private theorem c8778 : Nat.primeCounting 8778 = 1093 := advance 14 c8764 (by decide +kernel)
-private theorem c8792 : Nat.primeCounting 8792 = 1095 := advance 14 c8778 (by decide +kernel)
-private theorem c8824 : Nat.primeCounting 8824 = 1099 := advance 32 c8792 (by decide +kernel)
-private theorem c8830 : Nat.primeCounting 8830 = 1099 := advance 6 c8824 (by decide +kernel)
-private theorem c8901 : Nat.primeCounting 8901 = 1108 := advance 71 c8830 (by decide +kernel)
-private theorem c8928 : Nat.primeCounting 8928 = 1109 := advance 27 c8901 (by decide +kernel)
-private theorem c8949 : Nat.primeCounting 8949 = 1112 := advance 21 c8928 (by decide +kernel)
-private theorem c8954 : Nat.primeCounting 8954 = 1113 := advance 5 c8949 (by decide +kernel)
-private theorem c8965 : Nat.primeCounting 8965 = 1114 := advance 11 c8954 (by decide +kernel)
-private theorem c8975 : Nat.primeCounting 8975 = 1116 := advance 10 c8965 (by decide +kernel)
-private theorem c8983 : Nat.primeCounting 8983 = 1116 := advance 8 c8975 (by decide +kernel)
-private theorem c8987 : Nat.primeCounting 8987 = 1116 := advance 4 c8983 (by decide +kernel)
-private theorem c8995 : Nat.primeCounting 8995 = 1116 := advance 8 c8987 (by decide +kernel)
-private theorem c9018 : Nat.primeCounting 9018 = 1121 := advance 23 c8995 (by decide +kernel)
-private theorem c9020 : Nat.primeCounting 9020 = 1121 := advance 2 c9018 (by decide +kernel)
-private theorem c9045 : Nat.primeCounting 9045 = 1124 := advance 25 c9020 (by decide +kernel)
-private theorem c9084 : Nat.primeCounting 9084 = 1127 := advance 39 c9045 (by decide +kernel)
-private theorem c9095 : Nat.primeCounting 9095 = 1128 := advance 11 c9084 (by decide +kernel)
-private theorem c9117 : Nat.primeCounting 9117 = 1130 := advance 22 c9095 (by decide +kernel)
-private theorem c9128 : Nat.primeCounting 9128 = 1131 := advance 11 c9117 (by decide +kernel)
-private theorem c9135 : Nat.primeCounting 9135 = 1132 := advance 7 c9128 (by decide +kernel)
-private theorem c9138 : Nat.primeCounting 9138 = 1133 := advance 3 c9135 (by decide +kernel)
-private theorem c9140 : Nat.primeCounting 9140 = 1133 := advance 2 c9138 (by decide +kernel)
-private theorem c9165 : Nat.primeCounting 9165 = 1136 := advance 25 c9140 (by decide +kernel)
-private theorem c9176 : Nat.primeCounting 9176 = 1137 := advance 11 c9165 (by decide +kernel)
-private theorem c9192 : Nat.primeCounting 9192 = 1139 := advance 16 c9176 (by decide +kernel)
-private theorem c9198 : Nat.primeCounting 9198 = 1139 := advance 6 c9192 (by decide +kernel)
-private theorem c9215 : Nat.primeCounting 9215 = 1142 := advance 17 c9198 (by decide +kernel)
-private theorem c9226 : Nat.primeCounting 9226 = 1143 := advance 11 c9215 (by decide +kernel)
-private theorem c9245 : Nat.primeCounting 9245 = 1146 := advance 19 c9226 (by decide +kernel)
-private theorem c9306 : Nat.primeCounting 9306 = 1151 := advance 61 c9245 (by decide +kernel)
-private theorem c9333 : Nat.primeCounting 9333 = 1154 := advance 27 c9306 (by decide +kernel)
-private theorem c9372 : Nat.primeCounting 9372 = 1159 := advance 39 c9333 (by decide +kernel)
-private theorem c9423 : Nat.primeCounting 9423 = 1166 := advance 51 c9372 (by decide +kernel)
-private theorem c9438 : Nat.primeCounting 9438 = 1169 := advance 15 c9423 (by decide +kernel)
-private theorem c9443 : Nat.primeCounting 9443 = 1170 := advance 5 c9438 (by decide +kernel)
-private theorem c9457 : Nat.primeCounting 9457 = 1170 := advance 14 c9443 (by decide +kernel)
-private theorem c9510 : Nat.primeCounting 9510 = 1177 := advance 53 c9457 (by decide +kernel)
-private theorem c9513 : Nat.primeCounting 9513 = 1178 := advance 3 c9510 (by decide +kernel)
-private theorem c9530 : Nat.primeCounting 9530 = 1179 := advance 17 c9513 (by decide +kernel)
-private theorem c9570 : Nat.primeCounting 9570 = 1183 := advance 40 c9530 (by decide +kernel)
-private theorem c9604 : Nat.primeCounting 9604 = 1185 := advance 34 c9570 (by decide +kernel)
-private theorem c9674 : Nat.primeCounting 9674 = 1193 := advance 70 c9604 (by decide +kernel)
-private theorem c9688 : Nat.primeCounting 9688 = 1195 := advance 14 c9674 (by decide +kernel)
-private theorem c9693 : Nat.primeCounting 9693 = 1196 := advance 5 c9688 (by decide +kernel)
-private theorem c9695 : Nat.primeCounting 9695 = 1196 := advance 2 c9693 (by decide +kernel)
-private theorem c9712 : Nat.primeCounting 9712 = 1197 := advance 17 c9695 (by decide +kernel)
-private theorem c9774 : Nat.primeCounting 9774 = 1205 := advance 62 c9712 (by decide +kernel)
-private theorem c9795 : Nat.primeCounting 9795 = 1208 := advance 21 c9774 (by decide +kernel)
-private theorem c9845 : Nat.primeCounting 9845 = 1214 := advance 50 c9795 (by decide +kernel)
-private theorem c9854 : Nat.primeCounting 9854 = 1215 := advance 9 c9845 (by decide +kernel)
-private theorem c9856 : Nat.primeCounting 9856 = 1215 := advance 2 c9854 (by decide +kernel)
-private theorem c9870 : Nat.primeCounting 9870 = 1217 := advance 14 c9856 (by decide +kernel)
-private theorem c9926 : Nat.primeCounting 9926 = 1223 := advance 56 c9870 (by decide +kernel)
-private theorem c9936 : Nat.primeCounting 9936 = 1225 := advance 10 c9926 (by decide +kernel)
-private theorem c9945 : Nat.primeCounting 9945 = 1226 := advance 9 c9936 (by decide +kernel)
-private theorem c9947 : Nat.primeCounting 9947 = 1226 := advance 2 c9945 (by decide +kernel)
-private theorem c9950 : Nat.primeCounting 9950 = 1227 := advance 3 c9947 (by decide +kernel)
-private theorem c10026 : Nat.primeCounting 10026 = 1231 := advance 76 c9950 (by decide +kernel)
-private theorem c10040 : Nat.primeCounting 10040 = 1233 := advance 14 c10026 (by decide +kernel)
-private theorem c10080 : Nat.primeCounting 10080 = 1237 := advance 40 c10040 (by decide +kernel)
-private theorem c10110 : Nat.primeCounting 10110 = 1241 := advance 30 c10080 (by decide +kernel)
-private theorem c10186 : Nat.primeCounting 10186 = 1251 := advance 76 c10110 (by decide +kernel)
-private theorem c10192 : Nat.primeCounting 10192 = 1251 := advance 6 c10186 (by decide +kernel)
-private theorem c10218 : Nat.primeCounting 10218 = 1253 := advance 26 c10192 (by decide +kernel)
-private theorem c10235 : Nat.primeCounting 10235 = 1254 := advance 17 c10218 (by decide +kernel)
-private theorem c10288 : Nat.primeCounting 10288 = 1261 := advance 53 c10235 (by decide +kernel)
-private theorem c10351 : Nat.primeCounting 10351 = 1270 := advance 63 c10288 (by decide +kernel)
-private theorem c10362 : Nat.primeCounting 10362 = 1271 := advance 11 c10351 (by decide +kernel)
-private theorem c10458 : Nat.primeCounting 10458 = 1279 := advance 96 c10362 (by decide +kernel)
-private theorem c10494 : Nat.primeCounting 10494 = 1283 := advance 36 c10458 (by decide +kernel)
-private theorem c10496 : Nat.primeCounting 10496 = 1283 := advance 2 c10494 (by decide +kernel)
-private theorem c10504 : Nat.primeCounting 10504 = 1285 := advance 8 c10496 (by decide +kernel)
-private theorem c10545 : Nat.primeCounting 10545 = 1288 := advance 41 c10504 (by decide +kernel)
-private theorem c10614 : Nat.primeCounting 10614 = 1295 := advance 69 c10545 (by decide +kernel)
-private theorem c10654 : Nat.primeCounting 10654 = 1299 := advance 40 c10614 (by decide +kernel)
-private theorem c10659 : Nat.primeCounting 10659 = 1300 := advance 5 c10654 (by decide +kernel)
-private theorem c10703 : Nat.primeCounting 10703 = 1304 := advance 44 c10659 (by decide +kernel)
-private theorem c10734 : Nat.primeCounting 10734 = 1309 := advance 31 c10703 (by decide +kernel)
-private theorem c10760 : Nat.primeCounting 10760 = 1311 := advance 26 c10734 (by decide +kernel)
-private theorem c10784 : Nat.primeCounting 10784 = 1313 := advance 24 c10760 (by decide +kernel)
-private theorem c10840 : Nat.primeCounting 10840 = 1317 := advance 56 c10784 (by decide +kernel)
-private theorem c10846 : Nat.primeCounting 10846 = 1317 := advance 6 c10840 (by decide +kernel)
-private theorem c10902 : Nat.primeCounting 10902 = 1325 := advance 56 c10846 (by decide +kernel)
-private theorem c10912 : Nat.primeCounting 10912 = 1327 := advance 10 c10902 (by decide +kernel)
-private theorem c10926 : Nat.primeCounting 10926 = 1327 := advance 14 c10912 (by decide +kernel)
-private theorem c10936 : Nat.primeCounting 10936 = 1327 := advance 10 c10926 (by decide +kernel)
-private theorem c10948 : Nat.primeCounting 10948 = 1329 := advance 12 c10936 (by decide +kernel)
-private theorem c10989 : Nat.primeCounting 10989 = 1334 := advance 41 c10948 (by decide +kernel)
-private theorem c11011 : Nat.primeCounting 11011 = 1336 := advance 22 c10989 (by decide +kernel)
-private theorem c11040 : Nat.primeCounting 11040 = 1337 := advance 29 c11011 (by decide +kernel)
-private theorem c11053 : Nat.primeCounting 11053 = 1338 := advance 13 c11040 (by decide +kernel)
-private theorem c11089 : Nat.primeCounting 11089 = 1344 := advance 36 c11053 (by decide +kernel)
-private theorem c11112 : Nat.primeCounting 11112 = 1345 := advance 23 c11089 (by decide +kernel)
-private theorem c11184 : Nat.primeCounting 11184 = 1355 := advance 72 c11112 (by decide +kernel)
-private theorem c11186 : Nat.primeCounting 11186 = 1355 := advance 2 c11184 (by decide +kernel)
-private theorem c11220 : Nat.primeCounting 11220 = 1357 := advance 34 c11186 (by decide +kernel)
-private theorem c11232 : Nat.primeCounting 11232 = 1357 := advance 12 c11220 (by decide +kernel)
-private theorem c11253 : Nat.primeCounting 11253 = 1360 := advance 21 c11232 (by decide +kernel)
-private theorem c11258 : Nat.primeCounting 11258 = 1361 := advance 5 c11253 (by decide +kernel)
-private theorem c11288 : Nat.primeCounting 11288 = 1365 := advance 30 c11258 (by decide +kernel)
-private theorem c11305 : Nat.primeCounting 11305 = 1366 := advance 17 c11288 (by decide +kernel)
-private theorem c11328 : Nat.primeCounting 11328 = 1369 := advance 23 c11305 (by decide +kernel)
-private theorem c11367 : Nat.primeCounting 11367 = 1372 := advance 39 c11328 (by decide +kernel)
-private theorem c11370 : Nat.primeCounting 11370 = 1373 := advance 3 c11367 (by decide +kernel)
-private theorem c11442 : Nat.primeCounting 11442 = 1379 := advance 72 c11370 (by decide +kernel)
-private theorem c11448 : Nat.primeCounting 11448 = 1381 := advance 6 c11442 (by decide +kernel)
-private theorem c11502 : Nat.primeCounting 11502 = 1387 := advance 54 c11448 (by decide +kernel)
-private theorem c11505 : Nat.primeCounting 11505 = 1388 := advance 3 c11502 (by decide +kernel)
-private theorem c11522 : Nat.primeCounting 11522 = 1389 := advance 17 c11505 (by decide +kernel)
-private theorem c11529 : Nat.primeCounting 11529 = 1390 := advance 7 c11522 (by decide +kernel)
-private theorem c11550 : Nat.primeCounting 11550 = 1391 := advance 21 c11529 (by decide +kernel)
-private theorem c11561 : Nat.primeCounting 11561 = 1392 := advance 11 c11550 (by decide +kernel)
-private theorem c11580 : Nat.primeCounting 11580 = 1393 := advance 19 c11561 (by decide +kernel)
-private theorem c11605 : Nat.primeCounting 11605 = 1396 := advance 25 c11580 (by decide +kernel)
-private theorem c11611 : Nat.primeCounting 11611 = 1396 := advance 6 c11605 (by decide +kernel)
-private theorem c11613 : Nat.primeCounting 11613 = 1396 := advance 2 c11611 (by decide +kernel)
-private theorem c11634 : Nat.primeCounting 11634 = 1399 := advance 21 c11613 (by decide +kernel)
-private theorem c11650 : Nat.primeCounting 11650 = 1399 := advance 16 c11634 (by decide +kernel)
-private theorem c11696 : Nat.primeCounting 11696 = 1403 := advance 46 c11650 (by decide +kernel)
-private theorem c11720 : Nat.primeCounting 11720 = 1407 := advance 24 c11696 (by decide +kernel)
-private theorem c11750 : Nat.primeCounting 11750 = 1409 := advance 30 c11720 (by decide +kernel)
-private theorem c11754 : Nat.primeCounting 11754 = 1409 := advance 4 c11750 (by decide +kernel)
-private theorem c11850 : Nat.primeCounting 11850 = 1421 := advance 96 c11754 (by decide +kernel)
-private theorem c11868 : Nat.primeCounting 11868 = 1423 := advance 18 c11850 (by decide +kernel)
-private theorem c11874 : Nat.primeCounting 11874 = 1423 := advance 6 c11868 (by decide +kernel)
-private theorem c11886 : Nat.primeCounting 11886 = 1423 := advance 12 c11874 (by decide +kernel)
-private theorem c11889 : Nat.primeCounting 11889 = 1424 := advance 3 c11886 (by decide +kernel)
-private theorem c11963 : Nat.primeCounting 11963 = 1434 := advance 74 c11889 (by decide +kernel)
-private theorem c11984 : Nat.primeCounting 11984 = 1437 := advance 21 c11963 (by decide +kernel)
-private theorem c12023 : Nat.primeCounting 12023 = 1440 := advance 39 c11984 (by decide +kernel)
-private theorem c12029 : Nat.primeCounting 12029 = 1440 := advance 6 c12023 (by decide +kernel)
-private theorem c12069 : Nat.primeCounting 12069 = 1444 := advance 40 c12029 (by decide +kernel)
-private theorem c12165 : Nat.primeCounting 12165 = 1457 := advance 96 c12069 (by decide +kernel)
-private theorem c12192 : Nat.primeCounting 12192 = 1457 := advance 27 c12165 (by decide +kernel)
-private theorem c12210 : Nat.primeCounting 12210 = 1459 := advance 18 c12192 (by decide +kernel)
-private theorem c12232 : Nat.primeCounting 12232 = 1461 := advance 22 c12210 (by decide +kernel)
-private theorem c12248 : Nat.primeCounting 12248 = 1463 := advance 16 c12232 (by decide +kernel)
-private theorem c12344 : Nat.primeCounting 12344 = 1474 := advance 96 c12248 (by decide +kernel)
-private theorem c12400 : Nat.primeCounting 12400 = 1479 := advance 56 c12344 (by decide +kernel)
-private theorem c12424 : Nat.primeCounting 12424 = 1483 := advance 24 c12400 (by decide +kernel)
-private theorem c12430 : Nat.primeCounting 12430 = 1483 := advance 6 c12424 (by decide +kernel)
-private theorem c12526 : Nat.primeCounting 12526 = 1495 := advance 96 c12430 (by decide +kernel)
-private theorem c12537 : Nat.primeCounting 12537 = 1496 := advance 11 c12526 (by decide +kernel)
-private theorem c12552 : Nat.primeCounting 12552 = 1499 := advance 15 c12537 (by decide +kernel)
-private theorem c12570 : Nat.primeCounting 12570 = 1501 := advance 18 c12552 (by decide +kernel)
-private theorem c12584 : Nat.primeCounting 12584 = 1503 := advance 14 c12570 (by decide +kernel)
-private theorem c12635 : Nat.primeCounting 12635 = 1508 := advance 51 c12584 (by decide +kernel)
-private theorem c12640 : Nat.primeCounting 12640 = 1509 := advance 5 c12635 (by decide +kernel)
-private theorem c12648 : Nat.primeCounting 12648 = 1511 := advance 8 c12640 (by decide +kernel)
-private theorem c12683 : Nat.primeCounting 12683 = 1514 := advance 35 c12648 (by decide +kernel)
-private theorem c12704 : Nat.primeCounting 12704 = 1517 := advance 21 c12683 (by decide +kernel)
-private theorem c12730 : Nat.primeCounting 12730 = 1519 := advance 26 c12704 (by decide +kernel)
-private theorem c12780 : Nat.primeCounting 12780 = 1523 := advance 50 c12730 (by decide +kernel)
-private theorem c12801 : Nat.primeCounting 12801 = 1526 := advance 21 c12780 (by decide +kernel)
-private theorem c12875 : Nat.primeCounting 12875 = 1532 := advance 74 c12801 (by decide +kernel)
-private theorem c12887 : Nat.primeCounting 12887 = 1532 := advance 12 c12875 (by decide +kernel)
-private theorem c12912 : Nat.primeCounting 12912 = 1537 := advance 25 c12887 (by decide +kernel)
-private theorem c12922 : Nat.primeCounting 12922 = 1539 := advance 10 c12912 (by decide +kernel)
-private theorem c12990 : Nat.primeCounting 12990 = 1547 := advance 68 c12922 (by decide +kernel)
-private theorem c12996 : Nat.primeCounting 12996 = 1547 := advance 6 c12990 (by decide +kernel)
-private theorem c13010 : Nat.primeCounting 13010 = 1551 := advance 14 c12996 (by decide +kernel)
-private theorem c13077 : Nat.primeCounting 13077 = 1556 := advance 67 c13010 (by decide +kernel)
-private theorem c13173 : Nat.primeCounting 13173 = 1567 := advance 96 c13077 (by decide +kernel)
-private theorem c13174 : Nat.primeCounting 13174 = 1567 := advance 1 c13173 (by decide +kernel)
-private theorem c13209 : Nat.primeCounting 13209 = 1570 := advance 35 c13174 (by decide +kernel)
-private theorem c13225 : Nat.primeCounting 13225 = 1572 := advance 16 c13209 (by decide +kernel)
-private theorem c13240 : Nat.primeCounting 13240 = 1573 := advance 15 c13225 (by decide +kernel)
-private theorem c13290 : Nat.primeCounting 13290 = 1577 := advance 50 c13240 (by decide +kernel)
-private theorem c13300 : Nat.primeCounting 13300 = 1579 := advance 10 c13290 (by decide +kernel)
-private theorem c13311 : Nat.primeCounting 13311 = 1580 := advance 11 c13300 (by decide +kernel)
-private theorem c13344 : Nat.primeCounting 13344 = 1585 := advance 33 c13311 (by decide +kernel)
-private theorem c13396 : Nat.primeCounting 13396 = 1587 := advance 52 c13344 (by decide +kernel)
-private theorem c13492 : Nat.primeCounting 13492 = 1599 := advance 96 c13396 (by decide +kernel)
-private theorem c13507 : Nat.primeCounting 13507 = 1600 := advance 15 c13492 (by decide +kernel)
-private theorem c13520 : Nat.primeCounting 13520 = 1601 := advance 13 c13507 (by decide +kernel)
-private theorem c13587 : Nat.primeCounting 13587 = 1606 := advance 67 c13520 (by decide +kernel)
-private theorem c13592 : Nat.primeCounting 13592 = 1607 := advance 5 c13587 (by decide +kernel)
-private theorem c13623 : Nat.primeCounting 13623 = 1610 := advance 31 c13592 (by decide +kernel)
-private theorem c13650 : Nat.primeCounting 13650 = 1613 := advance 27 c13623 (by decide +kernel)
-private theorem c13664 : Nat.primeCounting 13664 = 1613 := advance 14 c13650 (by decide +kernel)
-private theorem c13699 : Nat.primeCounting 13699 = 1620 := advance 35 c13664 (by decide +kernel)
-private theorem c13725 : Nat.primeCounting 13725 = 1624 := advance 26 c13699 (by decide +kernel)
-private theorem c13736 : Nat.primeCounting 13736 = 1625 := advance 11 c13725 (by decide +kernel)
-private theorem c13748 : Nat.primeCounting 13748 = 1625 := advance 12 c13736 (by decide +kernel)
-private theorem c13810 : Nat.primeCounting 13810 = 1633 := advance 62 c13748 (by decide +kernel)
-private theorem c13832 : Nat.primeCounting 13832 = 1635 := advance 22 c13810 (by decide +kernel)
-private theorem c13838 : Nat.primeCounting 13838 = 1635 := advance 6 c13832 (by decide +kernel)
-private theorem c13860 : Nat.primeCounting 13860 = 1637 := advance 22 c13838 (by decide +kernel)
-private theorem c13900 : Nat.primeCounting 13900 = 1641 := advance 40 c13860 (by decide +kernel)
-private theorem c13923 : Nat.primeCounting 13923 = 1646 := advance 23 c13900 (by decide +kernel)
-private theorem c13979 : Nat.primeCounting 13979 = 1650 := advance 56 c13923 (by decide +kernel)
-private theorem c13993 : Nat.primeCounting 13993 = 1650 := advance 14 c13979 (by decide +kernel)
-private theorem c14025 : Nat.primeCounting 14025 = 1654 := advance 32 c13993 (by decide +kernel)
-private theorem c14072 : Nat.primeCounting 14072 = 1659 := advance 47 c14025 (by decide +kernel)
-private theorem c14080 : Nat.primeCounting 14080 = 1659 := advance 8 c14072 (by decide +kernel)
-private theorem c14124 : Nat.primeCounting 14124 = 1663 := advance 44 c14080 (by decide +kernel)
-private theorem c14157 : Nat.primeCounting 14157 = 1666 := advance 33 c14124 (by decide +kernel)
-private theorem c14190 : Nat.primeCounting 14190 = 1669 := advance 33 c14157 (by decide +kernel)
-private theorem c14286 : Nat.primeCounting 14286 = 1676 := advance 96 c14190 (by decide +kernel)
-private theorem c14296 : Nat.primeCounting 14296 = 1677 := advance 10 c14286 (by decide +kernel)
-private theorem c14322 : Nat.primeCounting 14322 = 1679 := advance 26 c14296 (by decide +kernel)
-private theorem c14350 : Nat.primeCounting 14350 = 1683 := advance 28 c14322 (by decide +kernel)
-private theorem c14373 : Nat.primeCounting 14373 = 1684 := advance 23 c14350 (by decide +kernel)
-private theorem c14377 : Nat.primeCounting 14377 = 1684 := advance 4 c14373 (by decide +kernel)
-private theorem c14385 : Nat.primeCounting 14385 = 1684 := advance 8 c14377 (by decide +kernel)
-private theorem c14404 : Nat.primeCounting 14404 = 1687 := advance 19 c14385 (by decide +kernel)
-private theorem c14409 : Nat.primeCounting 14409 = 1688 := advance 5 c14404 (by decide +kernel)
-private theorem c14421 : Nat.primeCounting 14421 = 1690 := advance 12 c14409 (by decide +kernel)
-private theorem c14517 : Nat.primeCounting 14517 = 1699 := advance 96 c14421 (by decide +kernel)
-private theorem c14592 : Nat.primeCounting 14592 = 1709 := advance 75 c14517 (by decide +kernel)
-private theorem c14688 : Nat.primeCounting 14688 = 1719 := advance 96 c14592 (by decide +kernel)
-private theorem c14730 : Nat.primeCounting 14730 = 1723 := advance 42 c14688 (by decide +kernel)
-private theorem c14750 : Nat.primeCounting 14750 = 1727 := advance 20 c14730 (by decide +kernel)
-private theorem c14796 : Nat.primeCounting 14796 = 1733 := advance 46 c14750 (by decide +kernel)
-private theorem c14830 : Nat.primeCounting 14830 = 1737 := advance 34 c14796 (by decide +kernel)
-private theorem c14877 : Nat.primeCounting 14877 = 1742 := advance 47 c14830 (by decide +kernel)
-private theorem c14915 : Nat.primeCounting 14915 = 1746 := advance 38 c14877 (by decide +kernel)
-private theorem c14949 : Nat.primeCounting 14949 = 1750 := advance 34 c14915 (by decide +kernel)
-private theorem c14952 : Nat.primeCounting 14952 = 1751 := advance 3 c14949 (by decide +kernel)
-private theorem c15048 : Nat.primeCounting 15048 = 1757 := advance 96 c14952 (by decide +kernel)
-private theorem c15070 : Nat.primeCounting 15070 = 1759 := advance 22 c15048 (by decide +kernel)
-private theorem c15072 : Nat.primeCounting 15072 = 1759 := advance 2 c15070 (by decide +kernel)
-private theorem c15136 : Nat.primeCounting 15136 = 1767 := advance 64 c15072 (by decide +kernel)
-private theorem c15232 : Nat.primeCounting 15232 = 1777 := advance 96 c15136 (by decide +kernel)
-private theorem c15318 : Nat.primeCounting 15318 = 1789 := advance 86 c15232 (by decide +kernel)
-private theorem c15372 : Nat.primeCounting 15372 = 1795 := advance 54 c15318 (by decide +kernel)
-private theorem c15468 : Nat.primeCounting 15468 = 1807 := advance 96 c15372 (by decide +kernel)
-private theorem c15564 : Nat.primeCounting 15564 = 1815 := advance 96 c15468 (by decide +kernel)
-private theorem c15568 : Nat.primeCounting 15568 = 1815 := advance 4 c15564 (by decide +kernel)
-private theorem c15651 : Nat.primeCounting 15651 = 1826 := advance 83 c15568 (by decide +kernel)
-private theorem c15664 : Nat.primeCounting 15664 = 1827 := advance 13 c15651 (by decide +kernel)
-private theorem c15669 : Nat.primeCounting 15669 = 1828 := advance 5 c15664 (by decide +kernel)
-private theorem c15688 : Nat.primeCounting 15688 = 1831 := advance 19 c15669 (by decide +kernel)
-private theorem c15708 : Nat.primeCounting 15708 = 1831 := advance 20 c15688 (by decide +kernel)
-private theorem c15720 : Nat.primeCounting 15720 = 1831 := advance 12 c15708 (by decide +kernel)
-private theorem c15760 : Nat.primeCounting 15760 = 1837 := advance 40 c15720 (by decide +kernel)
-private theorem c15770 : Nat.primeCounting 15770 = 1839 := advance 10 c15760 (by decide +kernel)
-private theorem c15834 : Nat.primeCounting 15834 = 1847 := advance 64 c15770 (by decide +kernel)
-private theorem c15930 : Nat.primeCounting 15930 = 1857 := advance 96 c15834 (by decide +kernel)
-private theorem c15990 : Nat.primeCounting 15990 = 1861 := advance 60 c15930 (by decide +kernel)
-private theorem c16038 : Nat.primeCounting 16038 = 1865 := advance 48 c15990 (by decide +kernel)
-private theorem c16056 : Nat.primeCounting 16056 = 1865 := advance 18 c16038 (by decide +kernel)
-private theorem c16152 : Nat.primeCounting 16152 = 1879 := advance 96 c16056 (by decide +kernel)
-private theorem c16170 : Nat.primeCounting 16170 = 1879 := advance 18 c16152 (by decide +kernel)
-private theorem c16240 : Nat.primeCounting 16240 = 1887 := advance 70 c16170 (by decide +kernel)
-private theorem c16254 : Nat.primeCounting 16254 = 1889 := advance 14 c16240 (by decide +kernel)
-private theorem c16324 : Nat.primeCounting 16324 = 1893 := advance 70 c16254 (by decide +kernel)
-private theorem c16335 : Nat.primeCounting 16335 = 1894 := advance 11 c16324 (by decide +kernel)
-private theorem c16401 : Nat.primeCounting 16401 = 1900 := advance 66 c16335 (by decide +kernel)
-private theorem c16490 : Nat.primeCounting 16490 = 1911 := advance 89 c16401 (by decide +kernel)
-private theorem c16515 : Nat.primeCounting 16515 = 1912 := advance 25 c16490 (by decide +kernel)
-private theorem c16520 : Nat.primeCounting 16520 = 1913 := advance 5 c16515 (by decide +kernel)
-private theorem c16537 : Nat.primeCounting 16537 = 1914 := advance 17 c16520 (by decide +kernel)
-private theorem c16633 : Nat.primeCounting 16633 = 1924 := advance 96 c16537 (by decide +kernel)
-private theorem c16660 : Nat.primeCounting 16660 = 1927 := advance 27 c16633 (by decide +kernel)
-private theorem c16665 : Nat.primeCounting 16665 = 1928 := advance 5 c16660 (by decide +kernel)
-private theorem c16688 : Nat.primeCounting 16688 = 1929 := advance 23 c16665 (by decide +kernel)
-private theorem c16704 : Nat.primeCounting 16704 = 1933 := advance 16 c16688 (by decide +kernel)
-private theorem c16728 : Nat.primeCounting 16728 = 1933 := advance 24 c16704 (by decide +kernel)
-private theorem c16744 : Nat.primeCounting 16744 = 1935 := advance 16 c16728 (by decide +kernel)
-private theorem c16840 : Nat.primeCounting 16840 = 1943 := advance 96 c16744 (by decide +kernel)
-private theorem c16853 : Nat.primeCounting 16853 = 1944 := advance 13 c16840 (by decide +kernel)
-private theorem c16944 : Nat.primeCounting 16944 = 1955 := advance 91 c16853 (by decide +kernel)
-private theorem c16956 : Nat.primeCounting 16956 = 1955 := advance 12 c16944 (by decide +kernel)
-private theorem c17052 : Nat.primeCounting 17052 = 1967 := advance 96 c16956 (by decide +kernel)
-private theorem c17082 : Nat.primeCounting 17082 = 1969 := advance 30 c17052 (by decide +kernel)
-private theorem c17109 : Nat.primeCounting 17109 = 1972 := advance 27 c17082 (by decide +kernel)
-private theorem c17205 : Nat.primeCounting 17205 = 1981 := advance 96 c17109 (by decide +kernel)
-private theorem c17235 : Nat.primeCounting 17235 = 1984 := advance 30 c17205 (by decide +kernel)
-private theorem c17281 : Nat.primeCounting 17281 = 1986 := advance 46 c17235 (by decide +kernel)
-private theorem c17377 : Nat.primeCounting 17377 = 1997 := advance 96 c17281 (by decide +kernel)
-private theorem c17388 : Nat.primeCounting 17388 = 1999 := advance 11 c17377 (by decide +kernel)
-private theorem c17415 : Nat.primeCounting 17415 = 2002 := advance 27 c17388 (by decide +kernel)
-private theorem c17442 : Nat.primeCounting 17442 = 2005 := advance 27 c17415 (by decide +kernel)
-private theorem c17456 : Nat.primeCounting 17456 = 2007 := advance 14 c17442 (by decide +kernel)
-private theorem c17479 : Nat.primeCounting 17479 = 2010 := advance 23 c17456 (by decide +kernel)
-private theorem c17575 : Nat.primeCounting 17575 = 2020 := advance 96 c17479 (by decide +kernel)
-private theorem c17577 : Nat.primeCounting 17577 = 2020 := advance 2 c17575 (by decide +kernel)
-private theorem c17654 : Nat.primeCounting 17654 = 2027 := advance 77 c17577 (by decide +kernel)
-private theorem c17668 : Nat.primeCounting 17668 = 2029 := advance 14 c17654 (by decide +kernel)
-private theorem c17764 : Nat.primeCounting 17764 = 2039 := advance 96 c17668 (by decide +kernel)
-private theorem c17810 : Nat.primeCounting 17810 = 2043 := advance 46 c17764 (by decide +kernel)
-private theorem c17906 : Nat.primeCounting 17906 = 2051 := advance 96 c17810 (by decide +kernel)
-private theorem c17920 : Nat.primeCounting 17920 = 2053 := advance 14 c17906 (by decide +kernel)
-private theorem c17937 : Nat.primeCounting 17937 = 2056 := advance 17 c17920 (by decide +kernel)
-private theorem c17940 : Nat.primeCounting 17940 = 2057 := advance 3 c17937 (by decide +kernel)
-private theorem c17962 : Nat.primeCounting 17962 = 2059 := advance 22 c17940 (by decide +kernel)
-private theorem c17964 : Nat.primeCounting 17964 = 2059 := advance 2 c17962 (by decide +kernel)
-private theorem c17970 : Nat.primeCounting 17970 = 2059 := advance 6 c17964 (by decide +kernel)
-private theorem c17985 : Nat.primeCounting 17985 = 2062 := advance 15 c17970 (by decide +kernel)
-private theorem c18054 : Nat.primeCounting 18054 = 2069 := advance 69 c17985 (by decide +kernel)
-private theorem c18072 : Nat.primeCounting 18072 = 2071 := advance 18 c18054 (by decide +kernel)
-private theorem c18140 : Nat.primeCounting 18140 = 2079 := advance 68 c18072 (by decide +kernel)
-private theorem c18150 : Nat.primeCounting 18150 = 2081 := advance 10 c18140 (by decide +kernel)
-private theorem c18246 : Nat.primeCounting 18246 = 2090 := advance 96 c18150 (by decide +kernel)
-private theorem c18260 : Nat.primeCounting 18260 = 2093 := advance 14 c18246 (by decide +kernel)
-private theorem c18275 : Nat.primeCounting 18275 = 2094 := advance 15 c18260 (by decide +kernel)
-private theorem c18293 : Nat.primeCounting 18293 = 2096 := advance 18 c18275 (by decide +kernel)
-private theorem c18340 : Nat.primeCounting 18340 = 2101 := advance 47 c18293 (by decide +kernel)
-private theorem c18400 : Nat.primeCounting 18400 = 2107 := advance 60 c18340 (by decide +kernel)
-private theorem c18450 : Nat.primeCounting 18450 = 2113 := advance 50 c18400 (by decide +kernel)
-private theorem c18540 : Nat.primeCounting 18540 = 2123 := advance 90 c18450 (by decide +kernel)
-private theorem c18590 : Nat.primeCounting 18590 = 2127 := advance 50 c18540 (by decide +kernel)
-private theorem c18592 : Nat.primeCounting 18592 = 2127 := advance 2 c18590 (by decide +kernel)
-private theorem c18615 : Nat.primeCounting 18615 = 2128 := advance 23 c18592 (by decide +kernel)
-private theorem c18624 : Nat.primeCounting 18624 = 2129 := advance 9 c18615 (by decide +kernel)
-private theorem c18630 : Nat.primeCounting 18630 = 2129 := advance 6 c18624 (by decide +kernel)
-private theorem c18720 : Nat.primeCounting 18720 = 2137 := advance 90 c18630 (by decide +kernel)
-private theorem c18802 : Nat.primeCounting 18802 = 2145 := advance 82 c18720 (by decide +kernel)
-private theorem c18863 : Nat.primeCounting 18863 = 2148 := advance 61 c18802 (by decide +kernel)
-private theorem c18959 : Nat.primeCounting 18959 = 2156 := advance 96 c18863 (by decide +kernel)
-private theorem c19026 : Nat.primeCounting 19026 = 2161 := advance 67 c18959 (by decide +kernel)
-private theorem c19030 : Nat.primeCounting 19030 = 2161 := advance 4 c19026 (by decide +kernel)
-private theorem c19080 : Nat.primeCounting 19080 = 2167 := advance 50 c19030 (by decide +kernel)
-private theorem c19176 : Nat.primeCounting 19176 = 2174 := advance 96 c19080 (by decide +kernel)
-private theorem c19201 : Nat.primeCounting 19201 = 2176 := advance 25 c19176 (by decide +kernel)
-private theorem c19297 : Nat.primeCounting 19297 = 2187 := advance 96 c19201 (by decide +kernel)
-private theorem c19305 : Nat.primeCounting 19305 = 2188 := advance 8 c19297 (by decide +kernel)
-private theorem c19327 : Nat.primeCounting 19327 = 2190 := advance 22 c19305 (by decide +kernel)
-private theorem c19338 : Nat.primeCounting 19338 = 2191 := advance 11 c19327 (by decide +kernel)
-private theorem c19366 : Nat.primeCounting 19366 = 2191 := advance 28 c19338 (by decide +kernel)
-private theorem c19393 : Nat.primeCounting 19393 = 2196 := advance 27 c19366 (by decide +kernel)
-private theorem c19404 : Nat.primeCounting 19404 = 2197 := advance 11 c19393 (by decide +kernel)
-private theorem c19500 : Nat.primeCounting 19500 = 2212 := advance 96 c19404 (by decide +kernel)
-private theorem c19536 : Nat.primeCounting 19536 = 2215 := advance 36 c19500 (by decide +kernel)
-private theorem c19550 : Nat.primeCounting 19550 = 2217 := advance 14 c19536 (by decide +kernel)
-private theorem c19614 : Nat.primeCounting 19614 = 2225 := advance 64 c19550 (by decide +kernel)
-private theorem c19646 : Nat.primeCounting 19646 = 2225 := advance 32 c19614 (by decide +kernel)
-private theorem c19656 : Nat.primeCounting 19656 = 2225 := advance 10 c19646 (by decide +kernel)
-private theorem c19752 : Nat.primeCounting 19752 = 2235 := advance 96 c19656 (by decide +kernel)
-private theorem c19760 : Nat.primeCounting 19760 = 2237 := advance 8 c19752 (by decide +kernel)
-private theorem c19810 : Nat.primeCounting 19810 = 2241 := advance 50 c19760 (by decide +kernel)
-private theorem c19824 : Nat.primeCounting 19824 = 2243 := advance 14 c19810 (by decide +kernel)
-private theorem c19836 : Nat.primeCounting 19836 = 2243 := advance 12 c19824 (by decide +kernel)
-private theorem c19875 : Nat.primeCounting 19875 = 2248 := advance 39 c19836 (by decide +kernel)
-private theorem c19971 : Nat.primeCounting 19971 = 2257 := advance 96 c19875 (by decide +kernel)
-private theorem c20016 : Nat.primeCounting 20016 = 2263 := advance 45 c19971 (by decide +kernel)
-private theorem c20020 : Nat.primeCounting 20020 = 2263 := advance 4 c20016 (by decide +kernel)
-private theorem c20116 : Nat.primeCounting 20116 = 2274 := advance 96 c20020 (by decide +kernel)
-private theorem c20132 : Nat.primeCounting 20132 = 2277 := advance 16 c20116 (by decide +kernel)
-private theorem c20197 : Nat.primeCounting 20197 = 2284 := advance 65 c20132 (by decide +kernel)
-private theorem c20280 : Nat.primeCounting 20280 = 2291 := advance 83 c20197 (by decide +kernel)
-private theorem c20368 : Nat.primeCounting 20368 = 2301 := advance 88 c20280 (by decide +kernel)
-private theorem c20464 : Nat.primeCounting 20464 = 2310 := advance 96 c20368 (by decide +kernel)
-private theorem c20560 : Nat.primeCounting 20560 = 2320 := advance 96 c20464 (by decide +kernel)
-private theorem c20656 : Nat.primeCounting 20656 = 2327 := advance 96 c20560 (by decide +kernel)
-private theorem c20710 : Nat.primeCounting 20710 = 2331 := advance 54 c20656 (by decide +kernel)
-private theorem c20720 : Nat.primeCounting 20720 = 2333 := advance 10 c20710 (by decide +kernel)
-private theorem c20801 : Nat.primeCounting 20801 = 2342 := advance 81 c20720 (by decide +kernel)
-private theorem c20823 : Nat.primeCounting 20823 = 2344 := advance 22 c20801 (by decide +kernel)
-private theorem c20852 : Nat.primeCounting 20852 = 2345 := advance 29 c20823 (by decide +kernel)
-private theorem c20856 : Nat.primeCounting 20856 = 2345 := advance 4 c20852 (by decide +kernel)
-private theorem c20900 : Nat.primeCounting 20900 = 2351 := advance 44 c20856 (by decide +kernel)
-private theorem c20969 : Nat.primeCounting 20969 = 2358 := advance 69 c20900 (by decide +kernel)
-private theorem c20975 : Nat.primeCounting 20975 = 2358 := advance 6 c20969 (by decide +kernel)
-private theorem c21032 : Nat.primeCounting 21032 = 2367 := advance 57 c20975 (by decide +kernel)
-private theorem c21128 : Nat.primeCounting 21128 = 2374 := advance 96 c21032 (by decide +kernel)
-private theorem c21186 : Nat.primeCounting 21186 = 2381 := advance 58 c21128 (by decide +kernel)
-private theorem c21197 : Nat.primeCounting 21197 = 2384 := advance 11 c21186 (by decide +kernel)
-private theorem c21240 : Nat.primeCounting 21240 = 2387 := advance 43 c21197 (by decide +kernel)
-private theorem c21242 : Nat.primeCounting 21242 = 2387 := advance 2 c21240 (by decide +kernel)
-private theorem c21296 : Nat.primeCounting 21296 = 2391 := advance 54 c21242 (by decide +kernel)
-private theorem c21392 : Nat.primeCounting 21392 = 2401 := advance 96 c21296 (by decide +kernel)
-private theorem c21480 : Nat.primeCounting 21480 = 2407 := advance 88 c21392 (by decide +kernel)
-private theorem c21504 : Nat.primeCounting 21504 = 2413 := advance 24 c21480 (by decide +kernel)
-private theorem c21516 : Nat.primeCounting 21516 = 2413 := advance 12 c21504 (by decide +kernel)
-private theorem c21612 : Nat.primeCounting 21612 = 2427 := advance 96 c21516 (by decide +kernel)
-private theorem c21620 : Nat.primeCounting 21620 = 2429 := advance 8 c21612 (by decide +kernel)
-private theorem c21660 : Nat.primeCounting 21660 = 2431 := advance 40 c21620 (by decide +kernel)
-private theorem c21671 : Nat.primeCounting 21671 = 2432 := advance 11 c21660 (by decide +kernel)
-private theorem c21732 : Nat.primeCounting 21732 = 2437 := advance 61 c21671 (by decide +kernel)
-private theorem c21740 : Nat.primeCounting 21740 = 2439 := advance 8 c21732 (by decide +kernel)
-private theorem c21780 : Nat.primeCounting 21780 = 2443 := advance 40 c21740 (by decide +kernel)
-private theorem c21864 : Nat.primeCounting 21864 = 2453 := advance 84 c21780 (by decide +kernel)
-private theorem c21960 : Nat.primeCounting 21960 = 2460 := advance 96 c21864 (by decide +kernel)
-private theorem c22056 : Nat.primeCounting 22056 = 2471 := advance 96 c21960 (by decide +kernel)
-private theorem c22152 : Nat.primeCounting 22152 = 2483 := advance 96 c22056 (by decide +kernel)
-private theorem c22243 : Nat.primeCounting 22243 = 2490 := advance 91 c22152 (by decide +kernel)
-private theorem c22339 : Nat.primeCounting 22339 = 2500 := advance 96 c22243 (by decide +kernel)
-private theorem c22400 : Nat.primeCounting 22400 = 2507 := advance 61 c22339 (by decide +kernel)
-private theorem c22476 : Nat.primeCounting 22476 = 2513 := advance 76 c22400 (by decide +kernel)
-private theorem c22498 : Nat.primeCounting 22498 = 2515 := advance 22 c22476 (by decide +kernel)
-private theorem c22516 : Nat.primeCounting 22516 = 2517 := advance 18 c22498 (by decide +kernel)
-private theorem c22520 : Nat.primeCounting 22520 = 2517 := advance 4 c22516 (by decide +kernel)
-private theorem c22616 : Nat.primeCounting 22616 = 2525 := advance 96 c22520 (by decide +kernel)
-private theorem c22695 : Nat.primeCounting 22695 = 2534 := advance 79 c22616 (by decide +kernel)
-private theorem c22722 : Nat.primeCounting 22722 = 2539 := advance 27 c22695 (by decide +kernel)
-private theorem c22764 : Nat.primeCounting 22764 = 2543 := advance 42 c22722 (by decide +kernel)
-private theorem c22860 : Nat.primeCounting 22860 = 2552 := advance 96 c22764 (by decide +kernel)
-private theorem c22956 : Nat.primeCounting 22956 = 2560 := advance 96 c22860 (by decide +kernel)
-private theorem c22974 : Nat.primeCounting 22974 = 2563 := advance 18 c22956 (by decide +kernel)
-private theorem c23049 : Nat.primeCounting 23049 = 2572 := advance 75 c22974 (by decide +kernel)
-private theorem c23080 : Nat.primeCounting 23080 = 2577 := advance 31 c23049 (by decide +kernel)
-private theorem c23176 : Nat.primeCounting 23176 = 2586 := advance 96 c23080 (by decide +kernel)
-private theorem c23256 : Nat.primeCounting 23256 = 2593 := advance 80 c23176 (by decide +kernel)
-private theorem c23340 : Nat.primeCounting 23340 = 2603 := advance 84 c23256 (by decide +kernel)
-private theorem c23436 : Nat.primeCounting 23436 = 2609 := advance 96 c23340 (by decide +kernel)
-private theorem c23532 : Nat.primeCounting 23532 = 2615 := advance 96 c23436 (by decide +kernel)
-private theorem c23628 : Nat.primeCounting 23628 = 2629 := advance 96 c23532 (by decide +kernel)
-private theorem c23724 : Nat.primeCounting 23724 = 2638 := advance 96 c23628 (by decide +kernel)
-private theorem c23820 : Nat.primeCounting 23820 = 2649 := advance 96 c23724 (by decide +kernel)
-private theorem c23916 : Nat.primeCounting 23916 = 2661 := advance 96 c23820 (by decide +kernel)
-private theorem c23976 : Nat.primeCounting 23976 = 2665 := advance 60 c23916 (by decide +kernel)
-private theorem c24011 : Nat.primeCounting 24011 = 2670 := advance 35 c23976 (by decide +kernel)
-private theorem c24102 : Nat.primeCounting 24102 = 2681 := advance 91 c24011 (by decide +kernel)
-private theorem c24198 : Nat.primeCounting 24198 = 2693 := advance 96 c24102 (by decide +kernel)
-private theorem c24260 : Nat.primeCounting 24260 = 2699 := advance 62 c24198 (by decide +kernel)
-private theorem c24356 : Nat.primeCounting 24356 = 2703 := advance 96 c24260 (by decide +kernel)
-private theorem c24401 : Nat.primeCounting 24401 = 2708 := advance 45 c24356 (by decide +kernel)
-private theorem c24497 : Nat.primeCounting 24497 = 2717 := advance 96 c24401 (by decide +kernel)
-private theorem c24593 : Nat.primeCounting 24593 = 2726 := advance 96 c24497 (by decide +kernel)
-private theorem c24689 : Nat.primeCounting 24689 = 2733 := advance 96 c24593 (by decide +kernel)
-private theorem c24785 : Nat.primeCounting 24785 = 2741 := advance 96 c24689 (by decide +kernel)
-private theorem c24808 : Nat.primeCounting 24808 = 2743 := advance 23 c24785 (by decide +kernel)
-private theorem c24836 : Nat.primeCounting 24836 = 2745 := advance 28 c24808 (by decide +kernel)
-private theorem c24932 : Nat.primeCounting 24932 = 2755 := advance 96 c24836 (by decide +kernel)
-private theorem c24934 : Nat.primeCounting 24934 = 2755 := advance 2 c24932 (by decide +kernel)
-private theorem c25030 : Nat.primeCounting 25030 = 2763 := advance 96 c24934 (by decide +kernel)
-private theorem c25126 : Nat.primeCounting 25126 = 2773 := advance 96 c25030 (by decide +kernel)
-private theorem c25222 : Nat.primeCounting 25222 = 2782 := advance 96 c25126 (by decide +kernel)
-private theorem c25318 : Nat.primeCounting 25318 = 2792 := advance 96 c25222 (by decide +kernel)
-private theorem c25410 : Nat.primeCounting 25410 = 2801 := advance 92 c25318 (by decide +kernel)
-private theorem c25506 : Nat.primeCounting 25506 = 2810 := advance 96 c25410 (by decide +kernel)
-private theorem c25602 : Nat.primeCounting 25602 = 2819 := advance 96 c25506 (by decide +kernel)
-private theorem c25698 : Nat.primeCounting 25698 = 2830 := advance 96 c25602 (by decide +kernel)
-private theorem c25740 : Nat.primeCounting 25740 = 2833 := advance 42 c25698 (by decide +kernel)
-private theorem c25783 : Nat.primeCounting 25783 = 2838 := advance 43 c25740 (by decide +kernel)
-private theorem c25789 : Nat.primeCounting 25789 = 2838 := advance 6 c25783 (by decide +kernel)
-private theorem c25816 : Nat.primeCounting 25816 = 2841 := advance 27 c25789 (by decide +kernel)
-private theorem c25844 : Nat.primeCounting 25844 = 2843 := advance 28 c25816 (by decide +kernel)
-private theorem c25866 : Nat.primeCounting 25866 = 2845 := advance 22 c25844 (by decide +kernel)
-private theorem c25936 : Nat.primeCounting 25936 = 2853 := advance 70 c25866 (by decide +kernel)
-private theorem c26032 : Nat.primeCounting 26032 = 2864 := advance 96 c25936 (by decide +kernel)
-private theorem c26055 : Nat.primeCounting 26055 = 2866 := advance 23 c26032 (by decide +kernel)
-private theorem c26110 : Nat.primeCounting 26110 = 2869 := advance 55 c26055 (by decide +kernel)
-private theorem c26206 : Nat.primeCounting 26206 = 2880 := advance 96 c26110 (by decide +kernel)
-private theorem c26240 : Nat.primeCounting 26240 = 2883 := advance 34 c26206 (by decide +kernel)
-private theorem c26316 : Nat.primeCounting 26316 = 2891 := advance 76 c26240 (by decide +kernel)
-private theorem c26412 : Nat.primeCounting 26412 = 2901 := advance 96 c26316 (by decide +kernel)
-private theorem c26435 : Nat.primeCounting 26435 = 2904 := advance 23 c26412 (by decide +kernel)
-private theorem c26442 : Nat.primeCounting 26442 = 2905 := advance 7 c26435 (by decide +kernel)
-private theorem c26538 : Nat.primeCounting 26538 = 2912 := advance 96 c26442 (by decide +kernel)
-private theorem c26634 : Nat.primeCounting 26634 = 2920 := advance 96 c26538 (by decide +kernel)
-private theorem c26704 : Nat.primeCounting 26704 = 2929 := advance 70 c26634 (by decide +kernel)
-private theorem c26800 : Nat.primeCounting 26800 = 2939 := advance 96 c26704 (by decide +kernel)
-private theorem c26818 : Nat.primeCounting 26818 = 2941 := advance 18 c26800 (by decide +kernel)
-private theorem c26820 : Nat.primeCounting 26820 = 2941 := advance 2 c26818 (by decide +kernel)
-private theorem c26916 : Nat.primeCounting 26916 = 2952 := advance 96 c26820 (by decide +kernel)
-private theorem c27012 : Nat.primeCounting 27012 = 2962 := advance 96 c26916 (by decide +kernel)
-private theorem c27048 : Nat.primeCounting 27048 = 2965 := advance 36 c27012 (by decide +kernel)
-private theorem c27144 : Nat.primeCounting 27144 = 2976 := advance 96 c27048 (by decide +kernel)
-private theorem c27163 : Nat.primeCounting 27163 = 2976 := advance 19 c27144 (by decide +kernel)
-private theorem c27202 : Nat.primeCounting 27202 = 2979 := advance 39 c27163 (by decide +kernel)
-private theorem c27298 : Nat.primeCounting 27298 = 2988 := advance 96 c27202 (by decide +kernel)
-private theorem c27324 : Nat.primeCounting 27324 = 2989 := advance 26 c27298 (by decide +kernel)
-private theorem c27408 : Nat.primeCounting 27408 = 2995 := advance 84 c27324 (by decide +kernel)
-private theorem c27504 : Nat.primeCounting 27504 = 3004 := advance 96 c27408 (by decide +kernel)
-private theorem c27524 : Nat.primeCounting 27524 = 3005 := advance 20 c27504 (by decide +kernel)
-private theorem c27620 : Nat.primeCounting 27620 = 3014 := advance 96 c27524 (by decide +kernel)
-private theorem c27623 : Nat.primeCounting 27623 = 3014 := advance 3 c27620 (by decide +kernel)
-private theorem c27660 : Nat.primeCounting 27660 = 3017 := advance 37 c27623 (by decide +kernel)
-private theorem c27756 : Nat.primeCounting 27756 = 3028 := advance 96 c27660 (by decide +kernel)
-private theorem c27795 : Nat.primeCounting 27795 = 3034 := advance 39 c27756 (by decide +kernel)
-private theorem c27816 : Nat.primeCounting 27816 = 3037 := advance 21 c27795 (by decide +kernel)
-private theorem c27888 : Nat.primeCounting 27888 = 3043 := advance 72 c27816 (by decide +kernel)
-private theorem c27930 : Nat.primeCounting 27930 = 3047 := advance 42 c27888 (by decide +kernel)
-private theorem c28026 : Nat.primeCounting 28026 = 3057 := advance 96 c27930 (by decide +kernel)
-private theorem c28060 : Nat.primeCounting 28060 = 3061 := advance 34 c28026 (by decide +kernel)
-private theorem c28156 : Nat.primeCounting 28156 = 3070 := advance 96 c28060 (by decide +kernel)
-private theorem c28252 : Nat.primeCounting 28252 = 3077 := advance 96 c28156 (by decide +kernel)
-private theorem c28260 : Nat.primeCounting 28260 = 3077 := advance 8 c28252 (by decide +kernel)
-private theorem c28305 : Nat.primeCounting 28305 = 3082 := advance 45 c28260 (by decide +kernel)
-private theorem c28401 : Nat.primeCounting 28401 = 3089 := advance 96 c28305 (by decide +kernel)
-private theorem c28476 : Nat.primeCounting 28476 = 3097 := advance 75 c28401 (by decide +kernel)
-private theorem c28485 : Nat.primeCounting 28485 = 3098 := advance 9 c28476 (by decide +kernel)
-private theorem c28540 : Nat.primeCounting 28540 = 3103 := advance 55 c28485 (by decide +kernel)
-private theorem c28560 : Nat.primeCounting 28560 = 3107 := advance 20 c28540 (by decide +kernel)
-private theorem c28625 : Nat.primeCounting 28625 = 3116 := advance 65 c28560 (by decide +kernel)
-private theorem c28675 : Nat.primeCounting 28675 = 3124 := advance 50 c28625 (by decide +kernel)
-private theorem c28771 : Nat.primeCounting 28771 = 3134 := advance 96 c28675 (by decide +kernel)
-private theorem c28867 : Nat.primeCounting 28867 = 3143 := advance 96 c28771 (by decide +kernel)
-private theorem c28912 : Nat.primeCounting 28912 = 3147 := advance 45 c28867 (by decide +kernel)
-private theorem c29008 : Nat.primeCounting 29008 = 3153 := advance 96 c28912 (by decide +kernel)
-private theorem c29018 : Nat.primeCounting 29018 = 3155 := advance 10 c29008 (by decide +kernel)
-private theorem c29114 : Nat.primeCounting 29114 = 3163 := advance 96 c29018 (by decide +kernel)
-private theorem c29210 : Nat.primeCounting 29210 = 3176 := advance 96 c29114 (by decide +kernel)
-private theorem c29233 : Nat.primeCounting 29233 = 3178 := advance 23 c29210 (by decide +kernel)
-private theorem c29250 : Nat.primeCounting 29250 = 3179 := advance 17 c29233 (by decide +kernel)
-private theorem c29346 : Nat.primeCounting 29346 = 3188 := advance 96 c29250 (by decide +kernel)
-private theorem c29442 : Nat.primeCounting 29442 = 3199 := advance 96 c29346 (by decide +kernel)
-private theorem c29538 : Nat.primeCounting 29538 = 3207 := advance 96 c29442 (by decide +kernel)
-private theorem c29634 : Nat.primeCounting 29634 = 3216 := advance 96 c29538 (by decide +kernel)
-private theorem c29730 : Nat.primeCounting 29730 = 3223 := advance 96 c29634 (by decide +kernel)
-private theorem c29766 : Nat.primeCounting 29766 = 3227 := advance 36 c29730 (by decide +kernel)
-private theorem c29801 : Nat.primeCounting 29801 = 3228 := advance 35 c29766 (by decide +kernel)
-private theorem c29872 : Nat.primeCounting 29872 = 3235 := advance 71 c29801 (by decide +kernel)
-private theorem c29960 : Nat.primeCounting 29960 = 3243 := advance 88 c29872 (by decide +kernel)
-private theorem c30039 : Nat.primeCounting 30039 = 3248 := advance 79 c29960 (by decide +kernel)
-private theorem c30052 : Nat.primeCounting 30052 = 3249 := advance 13 c30039 (by decide +kernel)
-private theorem c30080 : Nat.primeCounting 30080 = 3251 := advance 28 c30052 (by decide +kernel)
-private theorem c30096 : Nat.primeCounting 30096 = 3253 := advance 16 c30080 (by decide +kernel)
-private theorem c30192 : Nat.primeCounting 30192 = 3265 := advance 96 c30096 (by decide +kernel)
-private theorem c30288 : Nat.primeCounting 30288 = 3274 := advance 96 c30192 (by decide +kernel)
-private theorem c30294 : Nat.primeCounting 30294 = 3275 := advance 6 c30288 (by decide +kernel)
-private theorem c30311 : Nat.primeCounting 30311 = 3276 := advance 17 c30294 (by decide +kernel)
-private theorem c30338 : Nat.primeCounting 30338 = 3279 := advance 27 c30311 (by decide +kernel)
-private theorem c30360 : Nat.primeCounting 30360 = 3281 := advance 22 c30338 (by decide +kernel)
-private theorem c30366 : Nat.primeCounting 30366 = 3281 := advance 6 c30360 (by decide +kernel)
-private theorem c30462 : Nat.primeCounting 30462 = 3288 := advance 96 c30366 (by decide +kernel)
-private theorem c30558 : Nat.primeCounting 30558 = 3299 := advance 96 c30462 (by decide +kernel)
-private theorem c30654 : Nat.primeCounting 30654 = 3306 := advance 96 c30558 (by decide +kernel)
-private theorem c30750 : Nat.primeCounting 30750 = 3315 := advance 96 c30654 (by decide +kernel)
-private theorem c30846 : Nat.primeCounting 30846 = 3325 := advance 96 c30750 (by decide +kernel)
-private theorem c30942 : Nat.primeCounting 30942 = 3336 := advance 96 c30846 (by decide +kernel)
-private theorem c30980 : Nat.primeCounting 30980 = 3339 := advance 38 c30942 (by decide +kernel)
-private theorem c31076 : Nat.primeCounting 31076 = 3347 := advance 96 c30980 (by decide +kernel)
-private theorem c31172 : Nat.primeCounting 31172 = 3357 := advance 96 c31076 (by decide +kernel)
-private theorem c31220 : Nat.primeCounting 31220 = 3363 := advance 48 c31172 (by decide +kernel)
-private theorem c31316 : Nat.primeCounting 31316 = 3374 := advance 96 c31220 (by decide +kernel)
-private theorem c31350 : Nat.primeCounting 31350 = 3379 := advance 34 c31316 (by decide +kernel)
-private theorem c31446 : Nat.primeCounting 31446 = 3385 := advance 96 c31350 (by decide +kernel)
-private theorem c31542 : Nat.primeCounting 31542 = 3394 := advance 96 c31446 (by decide +kernel)
-private theorem c31638 : Nat.primeCounting 31638 = 3402 := advance 96 c31542 (by decide +kernel)
-private theorem c31720 : Nat.primeCounting 31720 = 3409 := advance 82 c31638 (by decide +kernel)
-private theorem c31816 : Nat.primeCounting 31816 = 3419 := advance 96 c31720 (by decide +kernel)
-private theorem c31901 : Nat.primeCounting 31901 = 3426 := advance 85 c31816 (by decide +kernel)
-private theorem c31997 : Nat.primeCounting 31997 = 3432 := advance 96 c31901 (by decide +kernel)
-private theorem c32004 : Nat.primeCounting 32004 = 3433 := advance 7 c31997 (by decide +kernel)
-private theorem c32100 : Nat.primeCounting 32100 = 3445 := advance 96 c32004 (by decide +kernel)
-private theorem c32144 : Nat.primeCounting 32144 = 3449 := advance 44 c32100 (by decide +kernel)
-private theorem c32240 : Nat.primeCounting 32240 = 3458 := advance 96 c32144 (by decide +kernel)
-private theorem c32336 : Nat.primeCounting 32336 = 3468 := advance 96 c32240 (by decide +kernel)
-private theorem c32432 : Nat.primeCounting 32432 = 3481 := advance 96 c32336 (by decide +kernel)
-private theorem c32528 : Nat.primeCounting 32528 = 3489 := advance 96 c32432 (by decide +kernel)
-private theorem c32624 : Nat.primeCounting 32624 = 3502 := advance 96 c32528 (by decide +kernel)
-private theorem c32634 : Nat.primeCounting 32634 = 3503 := advance 10 c32624 (by decide +kernel)
-private theorem c32730 : Nat.primeCounting 32730 = 3511 := advance 96 c32634 (by decide +kernel)
-private theorem c32826 : Nat.primeCounting 32826 = 3519 := advance 96 c32730 (by decide +kernel)
-private theorem c32860 : Nat.primeCounting 32860 = 3523 := advance 34 c32826 (by decide +kernel)
-private theorem c32929 : Nat.primeCounting 32929 = 3528 := advance 69 c32860 (by decide +kernel)
-private theorem c33025 : Nat.primeCounting 33025 = 3540 := advance 96 c32929 (by decide +kernel)
-private theorem c33121 : Nat.primeCounting 33121 = 3551 := advance 96 c33025 (by decide +kernel)
-private theorem c33156 : Nat.primeCounting 33156 = 3553 := advance 35 c33121 (by decide +kernel)
-private theorem c33252 : Nat.primeCounting 33252 = 3562 := advance 96 c33156 (by decide +kernel)
-private theorem c33348 : Nat.primeCounting 33348 = 3571 := advance 96 c33252 (by decide +kernel)
-private theorem c33444 : Nat.primeCounting 33444 = 3580 := advance 96 c33348 (by decide +kernel)
-private theorem c33540 : Nat.primeCounting 33540 = 3590 := advance 96 c33444 (by decide +kernel)
-private theorem c33636 : Nat.primeCounting 33636 = 3604 := advance 96 c33540 (by decide +kernel)
-private theorem c33726 : Nat.primeCounting 33726 = 3611 := advance 90 c33636 (by decide +kernel)
-private theorem c33728 : Nat.primeCounting 33728 = 3611 := advance 2 c33726 (by decide +kernel)
-private theorem c33750 : Nat.primeCounting 33750 = 3613 := advance 22 c33728 (by decide +kernel)
-private theorem c33846 : Nat.primeCounting 33846 = 3624 := advance 96 c33750 (by decide +kernel)
-private theorem c33942 : Nat.primeCounting 33942 = 3635 := advance 96 c33846 (by decide +kernel)
-private theorem c34038 : Nat.primeCounting 34038 = 3641 := advance 96 c33942 (by decide +kernel)
-private theorem c34134 : Nat.primeCounting 34134 = 3647 := advance 96 c34038 (by decide +kernel)
-private theorem c34200 : Nat.primeCounting 34200 = 3653 := advance 66 c34134 (by decide +kernel)
-private theorem c34296 : Nat.primeCounting 34296 = 3663 := advance 96 c34200 (by decide +kernel)
-private theorem c34392 : Nat.primeCounting 34392 = 3675 := advance 96 c34296 (by decide +kernel)
-private theorem c34440 : Nat.primeCounting 34440 = 3679 := advance 48 c34392 (by decide +kernel)
-private theorem c34536 : Nat.primeCounting 34536 = 3689 := advance 96 c34440 (by decide +kernel)
-private theorem c34632 : Nat.primeCounting 34632 = 3699 := advance 96 c34536 (by decide +kernel)
-private theorem c34728 : Nat.primeCounting 34728 = 3708 := advance 96 c34632 (by decide +kernel)
-private theorem c34824 : Nat.primeCounting 34824 = 3717 := advance 96 c34728 (by decide +kernel)
-private theorem c34840 : Nat.primeCounting 34840 = 3717 := advance 16 c34824 (by decide +kernel)
-private theorem c34936 : Nat.primeCounting 34936 = 3727 := advance 96 c34840 (by decide +kernel)
-private theorem c35032 : Nat.primeCounting 35032 = 3734 := advance 96 c34936 (by decide +kernel)
-private theorem c35128 : Nat.primeCounting 35128 = 3745 := advance 96 c35032 (by decide +kernel)
-private theorem c35224 : Nat.primeCounting 35224 = 3753 := advance 96 c35128 (by decide +kernel)
-private theorem c35282 : Nat.primeCounting 35282 = 3759 := advance 58 c35224 (by decide +kernel)
-private theorem c35378 : Nat.primeCounting 35378 = 3767 := advance 96 c35282 (by decide +kernel)
-private theorem c35451 : Nat.primeCounting 35451 = 3776 := advance 73 c35378 (by decide +kernel)
-private theorem c35464 : Nat.primeCounting 35464 = 3777 := advance 13 c35451 (by decide +kernel)
-private theorem c35560 : Nat.primeCounting 35560 = 3786 := advance 96 c35464 (by decide +kernel)
-private theorem c35650 : Nat.primeCounting 35650 = 3793 := advance 90 c35560 (by decide +kernel)
-private theorem c35746 : Nat.primeCounting 35746 = 3797 := advance 96 c35650 (by decide +kernel)
-private theorem c35826 : Nat.primeCounting 35826 = 3805 := advance 80 c35746 (by decide +kernel)
-private theorem c35922 : Nat.primeCounting 35922 = 3815 := advance 96 c35826 (by decide +kernel)
-private theorem c36018 : Nat.primeCounting 36018 = 3828 := advance 96 c35922 (by decide +kernel)
-private theorem c36114 : Nat.primeCounting 36114 = 3836 := advance 96 c36018 (by decide +kernel)
-private theorem c36210 : Nat.primeCounting 36210 = 3843 := advance 96 c36114 (by decide +kernel)
-private theorem c36306 : Nat.primeCounting 36306 = 3852 := advance 96 c36210 (by decide +kernel)
-private theorem c36402 : Nat.primeCounting 36402 = 3861 := advance 96 c36306 (by decide +kernel)
-private theorem c36498 : Nat.primeCounting 36498 = 3870 := advance 96 c36402 (by decide +kernel)
-private theorem c36594 : Nat.primeCounting 36594 = 3880 := advance 96 c36498 (by decide +kernel)
-private theorem c36690 : Nat.primeCounting 36690 = 3889 := advance 96 c36594 (by decide +kernel)
-private theorem c36786 : Nat.primeCounting 36786 = 3900 := advance 96 c36690 (by decide +kernel)
-private theorem c36806 : Nat.primeCounting 36806 = 3903 := advance 20 c36786 (by decide +kernel)
-private theorem c36902 : Nat.primeCounting 36902 = 3913 := advance 96 c36806 (by decide +kernel)
-private theorem c36915 : Nat.primeCounting 36915 = 3914 := advance 13 c36902 (by decide +kernel)
-private theorem c37011 : Nat.primeCounting 37011 = 3924 := advance 96 c36915 (by decide +kernel)
-private theorem c37045 : Nat.primeCounting 37045 = 3928 := advance 34 c37011 (by decide +kernel)
-private theorem c37141 : Nat.primeCounting 37141 = 3936 := advance 96 c37045 (by decide +kernel)
-private theorem c37200 : Nat.primeCounting 37200 = 3941 := advance 59 c37141 (by decide +kernel)
-private theorem c37296 : Nat.primeCounting 37296 = 3948 := advance 96 c37200 (by decide +kernel)
-private theorem c37345 : Nat.primeCounting 37345 = 3954 := advance 49 c37296 (by decide +kernel)
-private theorem c37392 : Nat.primeCounting 37392 = 3959 := advance 47 c37345 (by decide +kernel)
-private theorem c37449 : Nat.primeCounting 37449 = 3964 := advance 57 c37392 (by decide +kernel)
-private theorem c37545 : Nat.primeCounting 37545 = 3974 := advance 96 c37449 (by decide +kernel)
-private theorem c37613 : Nat.primeCounting 37613 = 3984 := advance 68 c37545 (by decide +kernel)
-private theorem c37709 : Nat.primeCounting 37709 = 3993 := advance 96 c37613 (by decide +kernel)
-private theorem c37805 : Nat.primeCounting 37805 = 3998 := advance 96 c37709 (by decide +kernel)
-private theorem c37901 : Nat.primeCounting 37901 = 4008 := advance 96 c37805 (by decide +kernel)
-private theorem c37950 : Nat.primeCounting 37950 = 4009 := advance 49 c37901 (by decide +kernel)
-private theorem c38025 : Nat.primeCounting 38025 = 4018 := advance 75 c37950 (by decide +kernel)
-private theorem c38121 : Nat.primeCounting 38121 = 4025 := advance 96 c38025 (by decide +kernel)
-private theorem c38180 : Nat.primeCounting 38180 = 4029 := advance 59 c38121 (by decide +kernel)
-private theorem c38192 : Nat.primeCounting 38192 = 4031 := advance 12 c38180 (by decide +kernel)
-private theorem c38288 : Nat.primeCounting 38288 = 4041 := advance 96 c38192 (by decide +kernel)
-private theorem c38384 : Nat.primeCounting 38384 = 4051 := advance 96 c38288 (by decide +kernel)
-private theorem c38409 : Nat.primeCounting 38409 = 4052 := advance 25 c38384 (by decide +kernel)
-private theorem c38434 : Nat.primeCounting 38434 = 4053 := advance 25 c38409 (by decide +kernel)
-private theorem c38530 : Nat.primeCounting 38530 = 4059 := advance 96 c38434 (by decide +kernel)
-private theorem c38577 : Nat.primeCounting 38577 = 4064 := advance 47 c38530 (by decide +kernel)
-private theorem c38673 : Nat.primeCounting 38673 = 4074 := advance 96 c38577 (by decide +kernel)
-private theorem c38769 : Nat.primeCounting 38769 = 4086 := advance 96 c38673 (by decide +kernel)
-private theorem c38865 : Nat.primeCounting 38865 = 4094 := advance 96 c38769 (by decide +kernel)
-private theorem c38961 : Nat.primeCounting 38961 = 4104 := advance 96 c38865 (by decide +kernel)
-private theorem c39057 : Nat.primeCounting 39057 = 4112 := advance 96 c38961 (by decide +kernel)
-private theorem c39150 : Nat.primeCounting 39150 = 4121 := advance 93 c39057 (by decide +kernel)
-private theorem c39246 : Nat.primeCounting 39246 = 4134 := advance 96 c39150 (by decide +kernel)
-private theorem c39342 : Nat.primeCounting 39342 = 4141 := advance 96 c39246 (by decide +kernel)
-private theorem c39438 : Nat.primeCounting 39438 = 4150 := advance 96 c39342 (by decide +kernel)
-private theorem c39534 : Nat.primeCounting 39534 = 4159 := advance 96 c39438 (by decide +kernel)
-private theorem c39630 : Nat.primeCounting 39630 = 4167 := advance 96 c39534 (by decide +kernel)
-private theorem c39726 : Nat.primeCounting 39726 = 4175 := advance 96 c39630 (by decide +kernel)
-private theorem c39822 : Nat.primeCounting 39822 = 4184 := advance 96 c39726 (by decide +kernel)
-private theorem c39918 : Nat.primeCounting 39918 = 4196 := advance 96 c39822 (by decide +kernel)
-private theorem c39987 : Nat.primeCounting 39987 = 4202 := advance 69 c39918 (by decide +kernel)
-private theorem c40083 : Nat.primeCounting 40083 = 4209 := advance 96 c39987 (by decide +kernel)
-private theorem c40179 : Nat.primeCounting 40179 = 4221 := advance 96 c40083 (by decide +kernel)
-private theorem c40273 : Nat.primeCounting 40273 = 4228 := advance 94 c40179 (by decide +kernel)
-private theorem c40369 : Nat.primeCounting 40369 = 4235 := advance 96 c40273 (by decide +kernel)
-private theorem c40465 : Nat.primeCounting 40465 = 4241 := advance 96 c40369 (by decide +kernel)
-private theorem c40561 : Nat.primeCounting 40561 = 4252 := advance 96 c40465 (by decide +kernel)
-private theorem c40635 : Nat.primeCounting 40635 = 4258 := advance 74 c40561 (by decide +kernel)
-private theorem c40700 : Nat.primeCounting 40700 = 4263 := advance 65 c40635 (by decide +kernel)
-private theorem c40742 : Nat.primeCounting 40742 = 4265 := advance 42 c40700 (by decide +kernel)
-private theorem c40838 : Nat.primeCounting 40838 = 4275 := advance 96 c40742 (by decide +kernel)
-private theorem c40860 : Nat.primeCounting 40860 = 4279 := advance 22 c40838 (by decide +kernel)
-private theorem c40880 : Nat.primeCounting 40880 = 4281 := advance 20 c40860 (by decide +kernel)
-private theorem c40976 : Nat.primeCounting 40976 = 4290 := advance 96 c40880 (by decide +kernel)
-private theorem c41072 : Nat.primeCounting 41072 = 4298 := advance 96 c40976 (by decide +kernel)
-private theorem c41168 : Nat.primeCounting 41168 = 4307 := advance 96 c41072 (by decide +kernel)
-private theorem c41264 : Nat.primeCounting 41264 = 4321 := advance 96 c41168 (by decide +kernel)
-private theorem c41360 : Nat.primeCounting 41360 = 4328 := advance 96 c41264 (by decide +kernel)
-private theorem c41456 : Nat.primeCounting 41456 = 4336 := advance 96 c41360 (by decide +kernel)
-private theorem c41552 : Nat.primeCounting 41552 = 4346 := advance 96 c41456 (by decide +kernel)
-private theorem c41648 : Nat.primeCounting 41648 = 4357 := advance 96 c41552 (by decide +kernel)
-private theorem c41744 : Nat.primeCounting 41744 = 4365 := advance 96 c41648 (by decide +kernel)
-private theorem c41840 : Nat.primeCounting 41840 = 4372 := advance 96 c41744 (by decide +kernel)
-private theorem c41936 : Nat.primeCounting 41936 = 4383 := advance 96 c41840 (by decide +kernel)
-private theorem c42032 : Nat.primeCounting 42032 = 4396 := advance 96 c41936 (by decide +kernel)
-private theorem c42128 : Nat.primeCounting 42128 = 4403 := advance 96 c42032 (by decide +kernel)
-private theorem c42224 : Nat.primeCounting 42224 = 4415 := advance 96 c42128 (by decide +kernel)
-private theorem c42320 : Nat.primeCounting 42320 = 4423 := advance 96 c42224 (by decide +kernel)
-private theorem c42416 : Nat.primeCounting 42416 = 4435 := advance 96 c42320 (by decide +kernel)
-private theorem c42432 : Nat.primeCounting 42432 = 4435 := advance 16 c42416 (by decide +kernel)
-private theorem c42528 : Nat.primeCounting 42528 = 4448 := advance 96 c42432 (by decide +kernel)
-private theorem c42624 : Nat.primeCounting 42624 = 4455 := advance 96 c42528 (by decide +kernel)
-private theorem c42720 : Nat.primeCounting 42720 = 4467 := advance 96 c42624 (by decide +kernel)
-private theorem c42816 : Nat.primeCounting 42816 = 4476 := advance 96 c42720 (by decide +kernel)
-private theorem c42912 : Nat.primeCounting 42912 = 4485 := advance 96 c42816 (by decide +kernel)
-private theorem c43008 : Nat.primeCounting 43008 = 4495 := advance 96 c42912 (by decide +kernel)
-private theorem c43104 : Nat.primeCounting 43104 = 4504 := advance 96 c43008 (by decide +kernel)
-private theorem c43200 : Nat.primeCounting 43200 = 4510 := advance 96 c43104 (by decide +kernel)
-private theorem c43275 : Nat.primeCounting 43275 = 4516 := advance 75 c43200 (by decide +kernel)
-private theorem c43371 : Nat.primeCounting 43371 = 4522 := advance 96 c43275 (by decide +kernel)
-private theorem c43467 : Nat.primeCounting 43467 = 4531 := advance 96 c43371 (by decide +kernel)
-private theorem c43563 : Nat.primeCounting 43563 = 4537 := advance 96 c43467 (by decide +kernel)
-private theorem c43659 : Nat.primeCounting 43659 = 4549 := advance 96 c43563 (by decide +kernel)
-private theorem c43755 : Nat.primeCounting 43755 = 4556 := advance 96 c43659 (by decide +kernel)
-private theorem c43851 : Nat.primeCounting 43851 = 4564 := advance 96 c43755 (by decide +kernel)
-private theorem c43947 : Nat.primeCounting 43947 = 4571 := advance 96 c43851 (by decide +kernel)
-private theorem c43993 : Nat.primeCounting 43993 = 4578 := advance 46 c43947 (by decide +kernel)
-private theorem c44089 : Nat.primeCounting 44089 = 4589 := advance 96 c43993 (by decide +kernel)
-private theorem c44183 : Nat.primeCounting 44183 = 4598 := advance 94 c44089 (by decide +kernel)
-private theorem c44200 : Nat.primeCounting 44200 = 4599 := advance 17 c44183 (by decide +kernel)
-private theorem c44296 : Nat.primeCounting 44296 = 4612 := advance 96 c44200 (by decide +kernel)
-private theorem c44392 : Nat.primeCounting 44392 = 4618 := advance 96 c44296 (by decide +kernel)
-private theorem c44488 : Nat.primeCounting 44488 = 4622 := advance 96 c44392 (by decide +kernel)
-private theorem c44584 : Nat.primeCounting 44584 = 4634 := advance 96 c44488 (by decide +kernel)
-private theorem c44680 : Nat.primeCounting 44680 = 4643 := advance 96 c44584 (by decide +kernel)
-private theorem c44760 : Nat.primeCounting 44760 = 4651 := advance 80 c44680 (by decide +kernel)
-private theorem c44856 : Nat.primeCounting 44856 = 4661 := advance 96 c44760 (by decide +kernel)
-private theorem c44952 : Nat.primeCounting 44952 = 4669 := advance 96 c44856 (by decide +kernel)
-private theorem c45048 : Nat.primeCounting 45048 = 4677 := advance 96 c44952 (by decide +kernel)
-private theorem c45144 : Nat.primeCounting 45144 = 4687 := advance 96 c45048 (by decide +kernel)
-private theorem c45229 : Nat.primeCounting 45229 = 4692 := advance 85 c45144 (by decide +kernel)
-private theorem c45300 : Nat.primeCounting 45300 = 4699 := advance 71 c45229 (by decide +kernel)
-private theorem c45396 : Nat.primeCounting 45396 = 4709 := advance 96 c45300 (by decide +kernel)
-private theorem c45492 : Nat.primeCounting 45492 = 4716 := advance 96 c45396 (by decide +kernel)
-private theorem c45588 : Nat.primeCounting 45588 = 4725 := advance 96 c45492 (by decide +kernel)
-private theorem c45657 : Nat.primeCounting 45657 = 4730 := advance 69 c45588 (by decide +kernel)
-private theorem c45753 : Nat.primeCounting 45753 = 4739 := advance 96 c45657 (by decide +kernel)
-private theorem c45849 : Nat.primeCounting 45849 = 4749 := advance 96 c45753 (by decide +kernel)
-private theorem c45945 : Nat.primeCounting 45945 = 4755 := advance 96 c45849 (by decide +kernel)
-private theorem c46041 : Nat.primeCounting 46041 = 4763 := advance 96 c45945 (by decide +kernel)
-private theorem c46056 : Nat.primeCounting 46056 = 4765 := advance 15 c46041 (by decide +kernel)
-private theorem c46098 : Nat.primeCounting 46098 = 4769 := advance 42 c46056 (by decide +kernel)
-private theorem c46194 : Nat.primeCounting 46194 = 4779 := advance 96 c46098 (by decide +kernel)
-private theorem c46290 : Nat.primeCounting 46290 = 4787 := advance 96 c46194 (by decide +kernel)
-private theorem c46386 : Nat.primeCounting 46386 = 4795 := advance 96 c46290 (by decide +kernel)
-private theorem c46482 : Nat.primeCounting 46482 = 4804 := advance 96 c46386 (by decide +kernel)
-private theorem c46578 : Nat.primeCounting 46578 = 4813 := advance 96 c46482 (by decide +kernel)
-private theorem c46674 : Nat.primeCounting 46674 = 4822 := advance 96 c46578 (by decide +kernel)
-private theorem c46761 : Nat.primeCounting 46761 = 4832 := advance 87 c46674 (by decide +kernel)
-private theorem c46857 : Nat.primeCounting 46857 = 4841 := advance 96 c46761 (by decide +kernel)
-private theorem c46953 : Nat.primeCounting 46953 = 4848 := advance 96 c46857 (by decide +kernel)
-private theorem c47049 : Nat.primeCounting 47049 = 4853 := advance 96 c46953 (by decide +kernel)
-private theorem c47112 : Nat.primeCounting 47112 = 4859 := advance 63 c47049 (by decide +kernel)
-private theorem c47208 : Nat.primeCounting 47208 = 4869 := advance 96 c47112 (by decide +kernel)
-private theorem c47250 : Nat.primeCounting 47250 = 4871 := advance 42 c47208 (by decide +kernel)
-private theorem c47346 : Nat.primeCounting 47346 = 4881 := advance 96 c47250 (by decide +kernel)
-private theorem c47442 : Nat.primeCounting 47442 = 4892 := advance 96 c47346 (by decide +kernel)
-private theorem c47538 : Nat.primeCounting 47538 = 4901 := advance 96 c47442 (by decide +kernel)
-private theorem c47634 : Nat.primeCounting 47634 = 4910 := advance 96 c47538 (by decide +kernel)
-private theorem c47730 : Nat.primeCounting 47730 = 4920 := advance 96 c47634 (by decide +kernel)
-private theorem c47784 : Nat.primeCounting 47784 = 4925 := advance 54 c47730 (by decide +kernel)
-private theorem c47838 : Nat.primeCounting 47838 = 4931 := advance 54 c47784 (by decide +kernel)
-private theorem c47934 : Nat.primeCounting 47934 = 4939 := advance 96 c47838 (by decide +kernel)
-private theorem c48030 : Nat.primeCounting 48030 = 4949 := advance 96 c47934 (by decide +kernel)
-private theorem c48126 : Nat.primeCounting 48126 = 4956 := advance 96 c48030 (by decide +kernel)
-private theorem c48222 : Nat.primeCounting 48222 = 4964 := advance 96 c48126 (by decide +kernel)
-private theorem c48225 : Nat.primeCounting 48225 = 4964 := advance 3 c48222 (by decide +kernel)
-private theorem c48321 : Nat.primeCounting 48321 = 4972 := advance 96 c48225 (by decide +kernel)
-private theorem c48417 : Nat.primeCounting 48417 = 4981 := advance 96 c48321 (by decide +kernel)
-private theorem c48513 : Nat.primeCounting 48513 = 4990 := advance 96 c48417 (by decide +kernel)
-private theorem c48594 : Nat.primeCounting 48594 = 4999 := advance 81 c48513 (by decide +kernel)
-private theorem c48690 : Nat.primeCounting 48690 = 5008 := advance 96 c48594 (by decide +kernel)
-private theorem c48786 : Nat.primeCounting 48786 = 5016 := advance 96 c48690 (by decide +kernel)
-private theorem c48882 : Nat.primeCounting 48882 = 5027 := advance 96 c48786 (by decide +kernel)
-private theorem c48978 : Nat.primeCounting 48978 = 5033 := advance 96 c48882 (by decide +kernel)
-private theorem c49074 : Nat.primeCounting 49074 = 5044 := advance 96 c48978 (by decide +kernel)
-private theorem c49170 : Nat.primeCounting 49170 = 5053 := advance 96 c49074 (by decide +kernel)
-private theorem c49266 : Nat.primeCounting 49266 = 5063 := advance 96 c49170 (by decide +kernel)
-private theorem c49362 : Nat.primeCounting 49362 = 5070 := advance 96 c49266 (by decide +kernel)
-private theorem c49416 : Nat.primeCounting 49416 = 5077 := advance 54 c49362 (by decide +kernel)
-private theorem c49425 : Nat.primeCounting 49425 = 5078 := advance 9 c49416 (by decide +kernel)
-private theorem c49521 : Nat.primeCounting 49521 = 5086 := advance 96 c49425 (by decide +kernel)
-private theorem c49617 : Nat.primeCounting 49617 = 5096 := advance 96 c49521 (by decide +kernel)
-private theorem c49713 : Nat.primeCounting 49713 = 5105 := advance 96 c49617 (by decide +kernel)
-private theorem c49809 : Nat.primeCounting 49809 = 5115 := advance 96 c49713 (by decide +kernel)
-private theorem c49905 : Nat.primeCounting 49905 = 5123 := advance 96 c49809 (by decide +kernel)
-private theorem c50001 : Nat.primeCounting 50001 = 5133 := advance 96 c49905 (by decide +kernel)
-private theorem c50028 : Nat.primeCounting 50028 = 5135 := advance 27 c50001 (by decide +kernel)
-private theorem c50124 : Nat.primeCounting 50124 = 5147 := advance 96 c50028 (by decide +kernel)
-private theorem c50190 : Nat.primeCounting 50190 = 5153 := advance 66 c50124 (by decide +kernel)
-private theorem c50286 : Nat.primeCounting 50286 = 5160 := advance 96 c50190 (by decide +kernel)
-private theorem c50382 : Nat.primeCounting 50382 = 5170 := advance 96 c50286 (by decide +kernel)
-private theorem c50478 : Nat.primeCounting 50478 = 5178 := advance 96 c50382 (by decide +kernel)
-private theorem c50574 : Nat.primeCounting 50574 = 5186 := advance 96 c50478 (by decide +kernel)
-private theorem c50670 : Nat.primeCounting 50670 = 5194 := advance 96 c50574 (by decide +kernel)
-private theorem c50766 : Nat.primeCounting 50766 = 5200 := advance 96 c50670 (by decide +kernel)
-private theorem c50862 : Nat.primeCounting 50862 = 5209 := advance 96 c50766 (by decide +kernel)
-private theorem c50958 : Nat.primeCounting 50958 = 5218 := advance 96 c50862 (by decide +kernel)
-private theorem c51054 : Nat.primeCounting 51054 = 5226 := advance 96 c50958 (by decide +kernel)
-private theorem c51150 : Nat.primeCounting 51150 = 5233 := advance 96 c51054 (by decide +kernel)
-private theorem c51246 : Nat.primeCounting 51246 = 5244 := advance 96 c51150 (by decide +kernel)
-private theorem c51342 : Nat.primeCounting 51342 = 5251 := advance 96 c51246 (by decide +kernel)
-private theorem c51438 : Nat.primeCounting 51438 = 5263 := advance 96 c51342 (by decide +kernel)
-private theorem c51534 : Nat.primeCounting 51534 = 5274 := advance 96 c51438 (by decide +kernel)
-private theorem c51630 : Nat.primeCounting 51630 = 5283 := advance 96 c51534 (by decide +kernel)
-private theorem c51726 : Nat.primeCounting 51726 = 5294 := advance 96 c51630 (by decide +kernel)
-private theorem c51822 : Nat.primeCounting 51822 = 5301 := advance 96 c51726 (by decide +kernel)
-private theorem c51918 : Nat.primeCounting 51918 = 5312 := advance 96 c51822 (by decide +kernel)
-private theorem c51956 : Nat.primeCounting 51956 = 5315 := advance 38 c51918 (by decide +kernel)
-private theorem c52052 : Nat.primeCounting 52052 = 5323 := advance 96 c51956 (by decide +kernel)
-private theorem c52148 : Nat.primeCounting 52148 = 5331 := advance 96 c52052 (by decide +kernel)
-private theorem c52244 : Nat.primeCounting 52244 = 5340 := advance 96 c52148 (by decide +kernel)
-private theorem c52340 : Nat.primeCounting 52340 = 5349 := advance 96 c52244 (by decide +kernel)
-private theorem c52360 : Nat.primeCounting 52360 = 5349 := advance 20 c52340 (by decide +kernel)
-private theorem c52456 : Nat.primeCounting 52456 = 5357 := advance 96 c52360 (by decide +kernel)
-private theorem c52500 : Nat.primeCounting 52500 = 5359 := advance 44 c52456 (by decide +kernel)
-private theorem c52596 : Nat.primeCounting 52596 = 5371 := advance 96 c52500 (by decide +kernel)
-private theorem c52692 : Nat.primeCounting 52692 = 5378 := advance 96 c52596 (by decide +kernel)
-private theorem c52788 : Nat.primeCounting 52788 = 5388 := advance 96 c52692 (by decide +kernel)
-private theorem c52884 : Nat.primeCounting 52884 = 5396 := advance 96 c52788 (by decide +kernel)
-private theorem c52980 : Nat.primeCounting 52980 = 5406 := advance 96 c52884 (by decide +kernel)
-private theorem c53076 : Nat.primeCounting 53076 = 5413 := advance 96 c52980 (by decide +kernel)
-private theorem c53172 : Nat.primeCounting 53172 = 5425 := advance 96 c53076 (by decide +kernel)
-private theorem c53268 : Nat.primeCounting 53268 = 5433 := advance 96 c53172 (by decide +kernel)
-private theorem c53364 : Nat.primeCounting 53364 = 5442 := advance 96 c53268 (by decide +kernel)
-private theorem c53460 : Nat.primeCounting 53460 = 5451 := advance 96 c53364 (by decide +kernel)
-private theorem c53556 : Nat.primeCounting 53556 = 5457 := advance 96 c53460 (by decide +kernel)
-private theorem c53652 : Nat.primeCounting 53652 = 5468 := advance 96 c53556 (by decide +kernel)
-private theorem c53748 : Nat.primeCounting 53748 = 5476 := advance 96 c53652 (by decide +kernel)
-private theorem c53844 : Nat.primeCounting 53844 = 5484 := advance 96 c53748 (by decide +kernel)
-private theorem c53856 : Nat.primeCounting 53856 = 5485 := advance 12 c53844 (by decide +kernel)
-private theorem c53888 : Nat.primeCounting 53888 = 5489 := advance 32 c53856 (by decide +kernel)
-private theorem c53984 : Nat.primeCounting 53984 = 5498 := advance 96 c53888 (by decide +kernel)
-private theorem c54080 : Nat.primeCounting 54080 = 5506 := advance 96 c53984 (by decide +kernel)
-private theorem c54176 : Nat.primeCounting 54176 = 5515 := advance 96 c54080 (by decide +kernel)
-private theorem c54272 : Nat.primeCounting 54272 = 5520 := advance 96 c54176 (by decide +kernel)
-private theorem c54368 : Nat.primeCounting 54368 = 5530 := advance 96 c54272 (by decide +kernel)
-private theorem c54464 : Nat.primeCounting 54464 = 5541 := advance 96 c54368 (by decide +kernel)
-private theorem c54540 : Nat.primeCounting 54540 = 5549 := advance 76 c54464 (by decide +kernel)
-private theorem c54636 : Nat.primeCounting 54636 = 5561 := advance 96 c54540 (by decide +kernel)
-private theorem c54732 : Nat.primeCounting 54732 = 5569 := advance 96 c54636 (by decide +kernel)
-private theorem c54828 : Nat.primeCounting 54828 = 5575 := advance 96 c54732 (by decide +kernel)
-private theorem c54924 : Nat.primeCounting 54924 = 5584 := advance 96 c54828 (by decide +kernel)
-private theorem c55020 : Nat.primeCounting 55020 = 5592 := advance 96 c54924 (by decide +kernel)
-private theorem c55080 : Nat.primeCounting 55080 = 5599 := advance 60 c55020 (by decide +kernel)
-private theorem c55176 : Nat.primeCounting 55176 = 5606 := advance 96 c55080 (by decide +kernel)
-private theorem c55272 : Nat.primeCounting 55272 = 5615 := advance 96 c55176 (by decide +kernel)
-private theorem c55368 : Nat.primeCounting 55368 = 5623 := advance 96 c55272 (by decide +kernel)
-private theorem c55464 : Nat.primeCounting 55464 = 5630 := advance 96 c55368 (by decide +kernel)
-private theorem c55560 : Nat.primeCounting 55560 = 5637 := advance 96 c55464 (by decide +kernel)
-private theorem c55656 : Nat.primeCounting 55656 = 5646 := advance 96 c55560 (by decide +kernel)
-private theorem c55752 : Nat.primeCounting 55752 = 5657 := advance 96 c55656 (by decide +kernel)
-private theorem c55848 : Nat.primeCounting 55848 = 5669 := advance 96 c55752 (by decide +kernel)
-private theorem c55944 : Nat.primeCounting 55944 = 5679 := advance 96 c55848 (by decide +kernel)
-private theorem c56040 : Nat.primeCounting 56040 = 5686 := advance 96 c55944 (by decide +kernel)
-private theorem c56136 : Nat.primeCounting 56136 = 5696 := advance 96 c56040 (by decide +kernel)
-private theorem c56232 : Nat.primeCounting 56232 = 5703 := advance 96 c56136 (by decide +kernel)
-private theorem c56328 : Nat.primeCounting 56328 = 5711 := advance 96 c56232 (by decide +kernel)
-private theorem c56424 : Nat.primeCounting 56424 = 5719 := advance 96 c56328 (by decide +kernel)
-private theorem c56520 : Nat.primeCounting 56520 = 5732 := advance 96 c56424 (by decide +kernel)
-private theorem c56616 : Nat.primeCounting 56616 = 5741 := advance 96 c56520 (by decide +kernel)
-private theorem c56712 : Nat.primeCounting 56712 = 5750 := advance 96 c56616 (by decide +kernel)
-private theorem c56808 : Nat.primeCounting 56808 = 5759 := advance 96 c56712 (by decide +kernel)
-private theorem c56904 : Nat.primeCounting 56904 = 5769 := advance 96 c56808 (by decide +kernel)
-private theorem c57000 : Nat.primeCounting 57000 = 5782 := advance 96 c56904 (by decide +kernel)
-private theorem c57096 : Nat.primeCounting 57096 = 5789 := advance 96 c57000 (by decide +kernel)
-private theorem c57192 : Nat.primeCounting 57192 = 5800 := advance 96 c57096 (by decide +kernel)
-private theorem c57288 : Nat.primeCounting 57288 = 5811 := advance 96 c57192 (by decide +kernel)
-private theorem c57384 : Nat.primeCounting 57384 = 5819 := advance 96 c57288 (by decide +kernel)
-private theorem c57480 : Nat.primeCounting 57480 = 5825 := advance 96 c57384 (by decide +kernel)
-private theorem c57576 : Nat.primeCounting 57576 = 5833 := advance 96 c57480 (by decide +kernel)
-private theorem c57672 : Nat.primeCounting 57672 = 5841 := advance 96 c57576 (by decide +kernel)
-private theorem c57690 : Nat.primeCounting 57690 = 5843 := advance 18 c57672 (by decide +kernel)
-private theorem c57786 : Nat.primeCounting 57786 = 5853 := advance 96 c57690 (by decide +kernel)
-private theorem c57882 : Nat.primeCounting 57882 = 5864 := advance 96 c57786 (by decide +kernel)
-private theorem c57978 : Nat.primeCounting 57978 = 5872 := advance 96 c57882 (by decide +kernel)
-private theorem c58074 : Nat.primeCounting 58074 = 5882 := advance 96 c57978 (by decide +kernel)
-private theorem c58112 : Nat.primeCounting 58112 = 5885 := advance 38 c58074 (by decide +kernel)
-private theorem c58208 : Nat.primeCounting 58208 = 5895 := advance 96 c58112 (by decide +kernel)
-private theorem c58304 : Nat.primeCounting 58304 = 5902 := advance 96 c58208 (by decide +kernel)
-private theorem c58400 : Nat.primeCounting 58400 = 5912 := advance 96 c58304 (by decide +kernel)
-private theorem c58496 : Nat.primeCounting 58496 = 5922 := advance 96 c58400 (by decide +kernel)
-private theorem c58592 : Nat.primeCounting 58592 = 5929 := advance 96 c58496 (by decide +kernel)
-private theorem c58688 : Nat.primeCounting 58688 = 5937 := advance 96 c58592 (by decide +kernel)
-private theorem c58784 : Nat.primeCounting 58784 = 5946 := advance 96 c58688 (by decide +kernel)
-private theorem c58880 : Nat.primeCounting 58880 = 5949 := advance 96 c58784 (by decide +kernel)
-private theorem c58976 : Nat.primeCounting 58976 = 5960 := advance 96 c58880 (by decide +kernel)
-private theorem c59072 : Nat.primeCounting 59072 = 5972 := advance 96 c58976 (by decide +kernel)
-private theorem c59168 : Nat.primeCounting 59168 = 5983 := advance 96 c59072 (by decide +kernel)
-private theorem c59264 : Nat.primeCounting 59264 = 5993 := advance 96 c59168 (by decide +kernel)
-private theorem c59360 : Nat.primeCounting 59360 = 6000 := advance 96 c59264 (by decide +kernel)
-private theorem c59456 : Nat.primeCounting 59456 = 6012 := advance 96 c59360 (by decide +kernel)
-private theorem c59552 : Nat.primeCounting 59552 = 6019 := advance 96 c59456 (by decide +kernel)
-private theorem c59648 : Nat.primeCounting 59648 = 6028 := advance 96 c59552 (by decide +kernel)
-private theorem c59744 : Nat.primeCounting 59744 = 6039 := advance 96 c59648 (by decide +kernel)
-private theorem c59840 : Nat.primeCounting 59840 = 6047 := advance 96 c59744 (by decide +kernel)
-private theorem c59936 : Nat.primeCounting 59936 = 6052 := advance 96 c59840 (by decide +kernel)
-private theorem c60032 : Nat.primeCounting 60032 = 6060 := advance 96 c59936 (by decide +kernel)
-private theorem c60128 : Nat.primeCounting 60128 = 6070 := advance 96 c60032 (by decide +kernel)
-private theorem c60224 : Nat.primeCounting 60224 = 6079 := advance 96 c60128 (by decide +kernel)
-private theorem c60320 : Nat.primeCounting 60320 = 6086 := advance 96 c60224 (by decide +kernel)
-private theorem c60416 : Nat.primeCounting 60416 = 6094 := advance 96 c60320 (by decide +kernel)
-private theorem c60512 : Nat.primeCounting 60512 = 6101 := advance 96 c60416 (by decide +kernel)
-private theorem c60608 : Nat.primeCounting 60608 = 6107 := advance 96 c60512 (by decide +kernel)
-private theorem c60704 : Nat.primeCounting 60704 = 6119 := advance 96 c60608 (by decide +kernel)
-private theorem c60800 : Nat.primeCounting 60800 = 6129 := advance 96 c60704 (by decide +kernel)
-private theorem c60896 : Nat.primeCounting 60896 = 6135 := advance 96 c60800 (by decide +kernel)
-private theorem c60992 : Nat.primeCounting 60992 = 6145 := advance 96 c60896 (by decide +kernel)
-private theorem c61088 : Nat.primeCounting 61088 = 6152 := advance 96 c60992 (by decide +kernel)
-private theorem c61184 : Nat.primeCounting 61184 = 6160 := advance 96 c61088 (by decide +kernel)
-private theorem c61236 : Nat.primeCounting 61236 = 6163 := advance 52 c61184 (by decide +kernel)
-private theorem c61332 : Nat.primeCounting 61332 = 6169 := advance 96 c61236 (by decide +kernel)
-private theorem c61428 : Nat.primeCounting 61428 = 6179 := advance 96 c61332 (by decide +kernel)
-private theorem c61524 : Nat.primeCounting 61524 = 6189 := advance 96 c61428 (by decide +kernel)
-private theorem c61620 : Nat.primeCounting 61620 = 6198 := advance 96 c61524 (by decide +kernel)
-private theorem c61716 : Nat.primeCounting 61716 = 6209 := advance 96 c61620 (by decide +kernel)
-private theorem c61812 : Nat.primeCounting 61812 = 6215 := advance 96 c61716 (by decide +kernel)
-private theorem c61908 : Nat.primeCounting 61908 = 6222 := advance 96 c61812 (by decide +kernel)
-private theorem c62004 : Nat.primeCounting 62004 = 6233 := advance 96 c61908 (by decide +kernel)
-private theorem c62100 : Nat.primeCounting 62100 = 6242 := advance 96 c62004 (by decide +kernel)
-private theorem c62196 : Nat.primeCounting 62196 = 6251 := advance 96 c62100 (by decide +kernel)
-private theorem c62292 : Nat.primeCounting 62292 = 6257 := advance 96 c62196 (by decide +kernel)
-private theorem c62388 : Nat.primeCounting 62388 = 6266 := advance 96 c62292 (by decide +kernel)
-private theorem c62484 : Nat.primeCounting 62484 = 6274 := advance 96 c62388 (by decide +kernel)
-private theorem c62493 : Nat.primeCounting 62493 = 6274 := advance 9 c62484 (by decide +kernel)
-private theorem c62589 : Nat.primeCounting 62589 = 6282 := advance 96 c62493 (by decide +kernel)
-private theorem c62685 : Nat.primeCounting 62685 = 6292 := advance 96 c62589 (by decide +kernel)
-private theorem c62781 : Nat.primeCounting 62781 = 6300 := advance 96 c62685 (by decide +kernel)
-private theorem c62877 : Nat.primeCounting 62877 = 6308 := advance 96 c62781 (by decide +kernel)
-private theorem c62973 : Nat.primeCounting 62973 = 6316 := advance 96 c62877 (by decide +kernel)
-private theorem c63069 : Nat.primeCounting 63069 = 6324 := advance 96 c62973 (by decide +kernel)
-private theorem c63165 : Nat.primeCounting 63165 = 6332 := advance 96 c63069 (by decide +kernel)
-private theorem c63261 : Nat.primeCounting 63261 = 6338 := advance 96 c63165 (by decide +kernel)
-private theorem c63357 : Nat.primeCounting 63357 = 6348 := advance 96 c63261 (by decide +kernel)
-private theorem c63453 : Nat.primeCounting 63453 = 6359 := advance 96 c63357 (by decide +kernel)
-private theorem c63549 : Nat.primeCounting 63549 = 6369 := advance 96 c63453 (by decide +kernel)
-private theorem c63645 : Nat.primeCounting 63645 = 6379 := advance 96 c63549 (by decide +kernel)
-private theorem c63741 : Nat.primeCounting 63741 = 6392 := advance 96 c63645 (by decide +kernel)
-private theorem c63808 : Nat.primeCounting 63808 = 6399 := advance 67 c63741 (by decide +kernel)
-private theorem c63904 : Nat.primeCounting 63904 = 6407 := advance 96 c63808 (by decide +kernel)
-private theorem c64000 : Nat.primeCounting 64000 = 6413 := advance 96 c63904 (by decide +kernel)
-private theorem c64096 : Nat.primeCounting 64096 = 6422 := advance 96 c64000 (by decide +kernel)
-private theorem c64192 : Nat.primeCounting 64192 = 6430 := advance 96 c64096 (by decide +kernel)
-private theorem c64209 : Nat.primeCounting 64209 = 6430 := advance 17 c64192 (by decide +kernel)
-private theorem c64305 : Nat.primeCounting 64305 = 6439 := advance 96 c64209 (by decide +kernel)
-private theorem c64401 : Nat.primeCounting 64401 = 6445 := advance 96 c64305 (by decide +kernel)
-private theorem c64486 : Nat.primeCounting 64486 = 6451 := advance 85 c64401 (by decide +kernel)
-private theorem c64545 : Nat.primeCounting 64545 = 6454 := advance 59 c64486 (by decide +kernel)
-private theorem c64641 : Nat.primeCounting 64641 = 6465 := advance 96 c64545 (by decide +kernel)
-private theorem c64737 : Nat.primeCounting 64737 = 6472 := advance 96 c64641 (by decide +kernel)
-private theorem c64833 : Nat.primeCounting 64833 = 6479 := advance 96 c64737 (by decide +kernel)
-private theorem c64929 : Nat.primeCounting 64929 = 6489 := advance 96 c64833 (by decide +kernel)
-private theorem c65025 : Nat.primeCounting 65025 = 6495 := advance 96 c64929 (by decide +kernel)
-private theorem c65121 : Nat.primeCounting 65121 = 6506 := advance 96 c65025 (by decide +kernel)
-private theorem c65217 : Nat.primeCounting 65217 = 6517 := advance 96 c65121 (by decide +kernel)
-private theorem c65313 : Nat.primeCounting 65313 = 6524 := advance 96 c65217 (by decide +kernel)
-private theorem c65409 : Nat.primeCounting 65409 = 6532 := advance 96 c65313 (by decide +kernel)
-private theorem c65505 : Nat.primeCounting 65505 = 6540 := advance 96 c65409 (by decide +kernel)
-private theorem c65601 : Nat.primeCounting 65601 = 6552 := advance 96 c65505 (by decide +kernel)
-private theorem c65692 : Nat.primeCounting 65692 = 6561 := advance 91 c65601 (by decide +kernel)
-private theorem c65788 : Nat.primeCounting 65788 = 6571 := advance 96 c65692 (by decide +kernel)
-private theorem c65884 : Nat.primeCounting 65884 = 6581 := advance 96 c65788 (by decide +kernel)
-private theorem c65960 : Nat.primeCounting 65960 = 6587 := advance 76 c65884 (by decide +kernel)
-private theorem c66056 : Nat.primeCounting 66056 = 6595 := advance 96 c65960 (by decide +kernel)
-private theorem c66152 : Nat.primeCounting 66152 = 6603 := advance 96 c66056 (by decide +kernel)
-private theorem c66248 : Nat.primeCounting 66248 = 6610 := advance 96 c66152 (by decide +kernel)
-private theorem c66344 : Nat.primeCounting 66344 = 6615 := advance 96 c66248 (by decide +kernel)
-private theorem c66440 : Nat.primeCounting 66440 = 6624 := advance 96 c66344 (by decide +kernel)
-private theorem c66536 : Nat.primeCounting 66536 = 6634 := advance 96 c66440 (by decide +kernel)
-private theorem c66632 : Nat.primeCounting 66632 = 6643 := advance 96 c66536 (by decide +kernel)
-private theorem c66728 : Nat.primeCounting 66728 = 6650 := advance 96 c66632 (by decide +kernel)
-private theorem c66824 : Nat.primeCounting 66824 = 6659 := advance 96 c66728 (by decide +kernel)
-private theorem c66920 : Nat.primeCounting 66920 = 6667 := advance 96 c66824 (by decide +kernel)
-private theorem c67016 : Nat.primeCounting 67016 = 6676 := advance 96 c66920 (by decide +kernel)
-private theorem c67112 : Nat.primeCounting 67112 = 6685 := advance 96 c67016 (by decide +kernel)
-private theorem c67208 : Nat.primeCounting 67208 = 6695 := advance 96 c67112 (by decide +kernel)
-private theorem c67304 : Nat.primeCounting 67304 = 6705 := advance 96 c67208 (by decide +kernel)
-private theorem c67400 : Nat.primeCounting 67400 = 6712 := advance 96 c67304 (by decide +kernel)
-private theorem c67496 : Nat.primeCounting 67496 = 6724 := advance 96 c67400 (by decide +kernel)
-private theorem c67592 : Nat.primeCounting 67592 = 6735 := advance 96 c67496 (by decide +kernel)
-private theorem c67688 : Nat.primeCounting 67688 = 6741 := advance 96 c67592 (by decide +kernel)
-private theorem c67784 : Nat.primeCounting 67784 = 6752 := advance 96 c67688 (by decide +kernel)
-private theorem c67880 : Nat.primeCounting 67880 = 6760 := advance 96 c67784 (by decide +kernel)
-private theorem c67976 : Nat.primeCounting 67976 = 6771 := advance 96 c67880 (by decide +kernel)
-private theorem c68072 : Nat.primeCounting 68072 = 6779 := advance 96 c67976 (by decide +kernel)
-private theorem c68168 : Nat.primeCounting 68168 = 6786 := advance 96 c68072 (by decide +kernel)
-private theorem c68264 : Nat.primeCounting 68264 = 6794 := advance 96 c68168 (by decide +kernel)
-private theorem c68360 : Nat.primeCounting 68360 = 6799 := advance 96 c68264 (by decide +kernel)
-private theorem c68456 : Nat.primeCounting 68456 = 6806 := advance 96 c68360 (by decide +kernel)
-private theorem c68552 : Nat.primeCounting 68552 = 6817 := advance 96 c68456 (by decide +kernel)
-private theorem c68648 : Nat.primeCounting 68648 = 6823 := advance 96 c68552 (by decide +kernel)
-private theorem c68744 : Nat.primeCounting 68744 = 6833 := advance 96 c68648 (by decide +kernel)
-private theorem c68840 : Nat.primeCounting 68840 = 6841 := advance 96 c68744 (by decide +kernel)
-private theorem c68936 : Nat.primeCounting 68936 = 6851 := advance 96 c68840 (by decide +kernel)
-private theorem c69032 : Nat.primeCounting 69032 = 6859 := advance 96 c68936 (by decide +kernel)
-private theorem c69128 : Nat.primeCounting 69128 = 6865 := advance 96 c69032 (by decide +kernel)
-private theorem c69224 : Nat.primeCounting 69224 = 6874 := advance 96 c69128 (by decide +kernel)
-private theorem c69320 : Nat.primeCounting 69320 = 6882 := advance 96 c69224 (by decide +kernel)
-private theorem c69416 : Nat.primeCounting 69416 = 6890 := advance 96 c69320 (by decide +kernel)
-private theorem c69512 : Nat.primeCounting 69512 = 6902 := advance 96 c69416 (by decide +kernel)
-private theorem c69608 : Nat.primeCounting 69608 = 6905 := advance 96 c69512 (by decide +kernel)
-private theorem c69704 : Nat.primeCounting 69704 = 6911 := advance 96 c69608 (by decide +kernel)
-private theorem c69800 : Nat.primeCounting 69800 = 6918 := advance 96 c69704 (by decide +kernel)
-private theorem c69896 : Nat.primeCounting 69896 = 6927 := advance 96 c69800 (by decide +kernel)
-private theorem c69992 : Nat.primeCounting 69992 = 6934 := advance 96 c69896 (by decide +kernel)
-private theorem c70088 : Nat.primeCounting 70088 = 6944 := advance 96 c69992 (by decide +kernel)
-private theorem c70184 : Nat.primeCounting 70184 = 6956 := advance 96 c70088 (by decide +kernel)
-private theorem c70280 : Nat.primeCounting 70280 = 6965 := advance 96 c70184 (by decide +kernel)
-private theorem c70376 : Nat.primeCounting 70376 = 6973 := advance 96 c70280 (by decide +kernel)
-private theorem c70472 : Nat.primeCounting 70472 = 6982 := advance 96 c70376 (by decide +kernel)
-private theorem c70568 : Nat.primeCounting 70568 = 6990 := advance 96 c70472 (by decide +kernel)
-private theorem c70664 : Nat.primeCounting 70664 = 7001 := advance 96 c70568 (by decide +kernel)
-private theorem c70760 : Nat.primeCounting 70760 = 7007 := advance 96 c70664 (by decide +kernel)
-private theorem c70856 : Nat.primeCounting 70856 = 7015 := advance 96 c70760 (by decide +kernel)
-private theorem c70952 : Nat.primeCounting 70952 = 7026 := advance 96 c70856 (by decide +kernel)
-private theorem c71048 : Nat.primeCounting 71048 = 7036 := advance 96 c70952 (by decide +kernel)
-private theorem c71144 : Nat.primeCounting 71144 = 7043 := advance 96 c71048 (by decide +kernel)
-private theorem c71240 : Nat.primeCounting 71240 = 7052 := advance 96 c71144 (by decide +kernel)
-private theorem c71336 : Nat.primeCounting 71336 = 7062 := advance 96 c71240 (by decide +kernel)
-private theorem c71432 : Nat.primeCounting 71432 = 7075 := advance 96 c71336 (by decide +kernel)
-private theorem c71528 : Nat.primeCounting 71528 = 7084 := advance 96 c71432 (by decide +kernel)
-private theorem c71624 : Nat.primeCounting 71624 = 7091 := advance 96 c71528 (by decide +kernel)
-private theorem c71630 : Nat.primeCounting 71630 = 7091 := advance 6 c71624 (by decide +kernel)
-private theorem c71726 : Nat.primeCounting 71726 = 7101 := advance 96 c71630 (by decide +kernel)
-private theorem c71822 : Nat.primeCounting 71822 = 7108 := advance 96 c71726 (by decide +kernel)
-private theorem c71918 : Nat.primeCounting 71918 = 7119 := advance 96 c71822 (by decide +kernel)
-private theorem c72014 : Nat.primeCounting 72014 = 7128 := advance 96 c71918 (by decide +kernel)
-private theorem c72110 : Nat.primeCounting 72110 = 7140 := advance 96 c72014 (by decide +kernel)
-private theorem c72206 : Nat.primeCounting 72206 = 7145 := advance 96 c72110 (by decide +kernel)
-private theorem c72302 : Nat.primeCounting 72302 = 7156 := advance 96 c72206 (by decide +kernel)
-private theorem c72398 : Nat.primeCounting 72398 = 7164 := advance 96 c72302 (by decide +kernel)
-private theorem c72494 : Nat.primeCounting 72494 = 7171 := advance 96 c72398 (by decide +kernel)
-private theorem c72590 : Nat.primeCounting 72590 = 7178 := advance 96 c72494 (by decide +kernel)
-private theorem c72686 : Nat.primeCounting 72686 = 7188 := advance 96 c72590 (by decide +kernel)
-private theorem c72782 : Nat.primeCounting 72782 = 7197 := advance 96 c72686 (by decide +kernel)
-private theorem c72878 : Nat.primeCounting 72878 = 7203 := advance 96 c72782 (by decide +kernel)
-private theorem c72974 : Nat.primeCounting 72974 = 7216 := advance 96 c72878 (by decide +kernel)
-private theorem c73070 : Nat.primeCounting 73070 = 7226 := advance 96 c72974 (by decide +kernel)
-private theorem c73166 : Nat.primeCounting 73166 = 7232 := advance 96 c73070 (by decide +kernel)
-private theorem c73262 : Nat.primeCounting 73262 = 7237 := advance 96 c73166 (by decide +kernel)
-private theorem c73358 : Nat.primeCounting 73358 = 7244 := advance 96 c73262 (by decide +kernel)
-private theorem c73454 : Nat.primeCounting 73454 = 7253 := advance 96 c73358 (by decide +kernel)
-private theorem c73550 : Nat.primeCounting 73550 = 7261 := advance 96 c73454 (by decide +kernel)
-private theorem c73646 : Nat.primeCounting 73646 = 7272 := advance 96 c73550 (by decide +kernel)
-private theorem c73742 : Nat.primeCounting 73742 = 7281 := advance 96 c73646 (by decide +kernel)
-private theorem c73832 : Nat.primeCounting 73832 = 7287 := advance 90 c73742 (by decide +kernel)
-private theorem c73928 : Nat.primeCounting 73928 = 7295 := advance 96 c73832 (by decide +kernel)
-private theorem c74024 : Nat.primeCounting 74024 = 7303 := advance 96 c73928 (by decide +kernel)
-private theorem c74120 : Nat.primeCounting 74120 = 7311 := advance 96 c74024 (by decide +kernel)
-private theorem c74216 : Nat.primeCounting 74216 = 7323 := advance 96 c74120 (by decide +kernel)
-private theorem c74312 : Nat.primeCounting 74312 = 7331 := advance 96 c74216 (by decide +kernel)
-private theorem c74408 : Nat.primeCounting 74408 = 7339 := advance 96 c74312 (by decide +kernel)
-private theorem c74504 : Nat.primeCounting 74504 = 7347 := advance 96 c74408 (by decide +kernel)
-private theorem c74600 : Nat.primeCounting 74600 = 7358 := advance 96 c74504 (by decide +kernel)
-private theorem c74696 : Nat.primeCounting 74696 = 7363 := advance 96 c74600 (by decide +kernel)
-private theorem c74792 : Nat.primeCounting 74792 = 7375 := advance 96 c74696 (by decide +kernel)
-private theorem c74888 : Nat.primeCounting 74888 = 7385 := advance 96 c74792 (by decide +kernel)
-private theorem c74984 : Nat.primeCounting 74984 = 7393 := advance 96 c74888 (by decide +kernel)
-private theorem c75080 : Nat.primeCounting 75080 = 7400 := advance 96 c74984 (by decide +kernel)
-private theorem c75176 : Nat.primeCounting 75176 = 7407 := advance 96 c75080 (by decide +kernel)
-private theorem c75272 : Nat.primeCounting 75272 = 7417 := advance 96 c75176 (by decide +kernel)
-private theorem c75368 : Nat.primeCounting 75368 = 7426 := advance 96 c75272 (by decide +kernel)
-private theorem c75464 : Nat.primeCounting 75464 = 7434 := advance 96 c75368 (by decide +kernel)
-private theorem c75560 : Nat.primeCounting 75560 = 7444 := advance 96 c75464 (by decide +kernel)
-private theorem c75656 : Nat.primeCounting 75656 = 7453 := advance 96 c75560 (by decide +kernel)
-private theorem c75752 : Nat.primeCounting 75752 = 7463 := advance 96 c75656 (by decide +kernel)
-private theorem c75848 : Nat.primeCounting 75848 = 7471 := advance 96 c75752 (by decide +kernel)
-private theorem c75944 : Nat.primeCounting 75944 = 7478 := advance 96 c75848 (by decide +kernel)
-private theorem c76040 : Nat.primeCounting 76040 = 7488 := advance 96 c75944 (by decide +kernel)
-private theorem c76136 : Nat.primeCounting 76136 = 7495 := advance 96 c76040 (by decide +kernel)
-private theorem c76232 : Nat.primeCounting 76232 = 7502 := advance 96 c76136 (by decide +kernel)
-private theorem c76328 : Nat.primeCounting 76328 = 7510 := advance 96 c76232 (by decide +kernel)
-private theorem c76424 : Nat.primeCounting 76424 = 7519 := advance 96 c76328 (by decide +kernel)
-private theorem c76520 : Nat.primeCounting 76520 = 7528 := advance 96 c76424 (by decide +kernel)
-private theorem c76616 : Nat.primeCounting 76616 = 7536 := advance 96 c76520 (by decide +kernel)
-private theorem c76712 : Nat.primeCounting 76712 = 7543 := advance 96 c76616 (by decide +kernel)
-private theorem c76808 : Nat.primeCounting 76808 = 7551 := advance 96 c76712 (by decide +kernel)
-private theorem c76904 : Nat.primeCounting 76904 = 7559 := advance 96 c76808 (by decide +kernel)
-private theorem c77000 : Nat.primeCounting 77000 = 7567 := advance 96 c76904 (by decide +kernel)
-private theorem c77096 : Nat.primeCounting 77096 = 7576 := advance 96 c77000 (by decide +kernel)
-private theorem c77192 : Nat.primeCounting 77192 = 7583 := advance 96 c77096 (by decide +kernel)
-private theorem c77288 : Nat.primeCounting 77288 = 7594 := advance 96 c77192 (by decide +kernel)
-private theorem c77384 : Nat.primeCounting 77384 = 7604 := advance 96 c77288 (by decide +kernel)
-private theorem c77480 : Nat.primeCounting 77480 = 7611 := advance 96 c77384 (by decide +kernel)
-private theorem c77576 : Nat.primeCounting 77576 = 7624 := advance 96 c77480 (by decide +kernel)
-private theorem c77672 : Nat.primeCounting 77672 = 7632 := advance 96 c77576 (by decide +kernel)
-private theorem c77768 : Nat.primeCounting 77768 = 7644 := advance 96 c77672 (by decide +kernel)
-private theorem c77864 : Nat.primeCounting 77864 = 7652 := advance 96 c77768 (by decide +kernel)
-private theorem c77960 : Nat.primeCounting 77960 = 7658 := advance 96 c77864 (by decide +kernel)
-private theorem c78056 : Nat.primeCounting 78056 = 7667 := advance 96 c77960 (by decide +kernel)
-private theorem c78152 : Nat.primeCounting 78152 = 7673 := advance 96 c78056 (by decide +kernel)
-private theorem c78248 : Nat.primeCounting 78248 = 7684 := advance 96 c78152 (by decide +kernel)
-private theorem c78320 : Nat.primeCounting 78320 = 7691 := advance 72 c78248 (by decide +kernel)
-private theorem c78416 : Nat.primeCounting 78416 = 7695 := advance 96 c78320 (by decide +kernel)
-private theorem c78512 : Nat.primeCounting 78512 = 7704 := advance 96 c78416 (by decide +kernel)
-private theorem c78608 : Nat.primeCounting 78608 = 7714 := advance 96 c78512 (by decide +kernel)
-private theorem c78704 : Nat.primeCounting 78704 = 7720 := advance 96 c78608 (by decide +kernel)
-private theorem c78800 : Nat.primeCounting 78800 = 7729 := advance 96 c78704 (by decide +kernel)
-private theorem c78896 : Nat.primeCounting 78896 = 7739 := advance 96 c78800 (by decide +kernel)
-private theorem c78992 : Nat.primeCounting 78992 = 7746 := advance 96 c78896 (by decide +kernel)
-private theorem c79088 : Nat.primeCounting 79088 = 7751 := advance 96 c78992 (by decide +kernel)
-private theorem c79184 : Nat.primeCounting 79184 = 7760 := advance 96 c79088 (by decide +kernel)
-private theorem c79280 : Nat.primeCounting 79280 = 7769 := advance 96 c79184 (by decide +kernel)
-private theorem c79376 : Nat.primeCounting 79376 = 7778 := advance 96 c79280 (by decide +kernel)
-private theorem c79472 : Nat.primeCounting 79472 = 7787 := advance 96 c79376 (by decide +kernel)
-private theorem c79568 : Nat.primeCounting 79568 = 7794 := advance 96 c79472 (by decide +kernel)
-private theorem c79664 : Nat.primeCounting 79664 = 7804 := advance 96 c79568 (by decide +kernel)
-private theorem c79760 : Nat.primeCounting 79760 = 7811 := advance 96 c79664 (by decide +kernel)
-private theorem c79856 : Nat.primeCounting 79856 = 7822 := advance 96 c79760 (by decide +kernel)
-private theorem c79952 : Nat.primeCounting 79952 = 7831 := advance 96 c79856 (by decide +kernel)
-private theorem c80048 : Nat.primeCounting 80048 = 7839 := advance 96 c79952 (by decide +kernel)
-private theorem c80144 : Nat.primeCounting 80144 = 7845 := advance 96 c80048 (by decide +kernel)
-private theorem c80240 : Nat.primeCounting 80240 = 7858 := advance 96 c80144 (by decide +kernel)
-private theorem c80336 : Nat.primeCounting 80336 = 7866 := advance 96 c80240 (by decide +kernel)
-private theorem c80432 : Nat.primeCounting 80432 = 7873 := advance 96 c80336 (by decide +kernel)
-private theorem c80528 : Nat.primeCounting 80528 = 7881 := advance 96 c80432 (by decide +kernel)
-private theorem c80624 : Nat.primeCounting 80624 = 7888 := advance 96 c80528 (by decide +kernel)
-private theorem c80720 : Nat.primeCounting 80720 = 7900 := advance 96 c80624 (by decide +kernel)
-private theorem c80816 : Nat.primeCounting 80816 = 7910 := advance 96 c80720 (by decide +kernel)
-private theorem c80912 : Nat.primeCounting 80912 = 7918 := advance 96 c80816 (by decide +kernel)
-private theorem c81008 : Nat.primeCounting 81008 = 7926 := advance 96 c80912 (by decide +kernel)
-private theorem c81104 : Nat.primeCounting 81104 = 7940 := advance 96 c81008 (by decide +kernel)
-private theorem c81200 : Nat.primeCounting 81200 = 7948 := advance 96 c81104 (by decide +kernel)
-private theorem c81296 : Nat.primeCounting 81296 = 7955 := advance 96 c81200 (by decide +kernel)
-private theorem c81392 : Nat.primeCounting 81392 = 7964 := advance 96 c81296 (by decide +kernel)
-private theorem c81426 : Nat.primeCounting 81426 = 7967 := advance 34 c81392 (by decide +kernel)
-private theorem c81522 : Nat.primeCounting 81522 = 7972 := advance 96 c81426 (by decide +kernel)
-private theorem c81618 : Nat.primeCounting 81618 = 7981 := advance 96 c81522 (by decide +kernel)
-private theorem c81714 : Nat.primeCounting 81714 = 7993 := advance 96 c81618 (by decide +kernel)
-private theorem c81810 : Nat.primeCounting 81810 = 8000 := advance 96 c81714 (by decide +kernel)
-private theorem c81906 : Nat.primeCounting 81906 = 8008 := advance 96 c81810 (by decide +kernel)
-private theorem c82002 : Nat.primeCounting 82002 = 8017 := advance 96 c81906 (by decide +kernel)
-private theorem c82098 : Nat.primeCounting 82098 = 8028 := advance 96 c82002 (by decide +kernel)
-private theorem c82170 : Nat.primeCounting 82170 = 8033 := advance 72 c82098 (by decide +kernel)
-private theorem c82266 : Nat.primeCounting 82266 = 8045 := advance 96 c82170 (by decide +kernel)
-private theorem c82362 : Nat.primeCounting 82362 = 8053 := advance 96 c82266 (by decide +kernel)
-private theorem c82458 : Nat.primeCounting 82458 = 8058 := advance 96 c82362 (by decide +kernel)
-private theorem c82554 : Nat.primeCounting 82554 = 8069 := advance 96 c82458 (by decide +kernel)
-private theorem c82650 : Nat.primeCounting 82650 = 8079 := advance 96 c82554 (by decide +kernel)
-private theorem c82746 : Nat.primeCounting 82746 = 8086 := advance 96 c82650 (by decide +kernel)
-private theorem c82842 : Nat.primeCounting 82842 = 8096 := advance 96 c82746 (by decide +kernel)
-private theorem c82938 : Nat.primeCounting 82938 = 8102 := advance 96 c82842 (by decide +kernel)
-private theorem c83034 : Nat.primeCounting 83034 = 8109 := advance 96 c82938 (by decide +kernel)
-private theorem c83130 : Nat.primeCounting 83130 = 8118 := advance 96 c83034 (by decide +kernel)
-private theorem c83226 : Nat.primeCounting 83226 = 8124 := advance 96 c83130 (by decide +kernel)
-private theorem c83322 : Nat.primeCounting 83322 = 8134 := advance 96 c83226 (by decide +kernel)
-private theorem c83418 : Nat.primeCounting 83418 = 8143 := advance 96 c83322 (by decide +kernel)
-private theorem c83514 : Nat.primeCounting 83514 = 8152 := advance 96 c83418 (by decide +kernel)
-private theorem c83610 : Nat.primeCounting 83610 = 8160 := advance 96 c83514 (by decide +kernel)
-private theorem c83706 : Nat.primeCounting 83706 = 8168 := advance 96 c83610 (by decide +kernel)
-private theorem c83750 : Nat.primeCounting 83750 = 8171 := advance 44 c83706 (by decide +kernel)
-private theorem c83846 : Nat.primeCounting 83846 = 8178 := advance 96 c83750 (by decide +kernel)
-private theorem c83942 : Nat.primeCounting 83942 = 8187 := advance 96 c83846 (by decide +kernel)
-private theorem c84038 : Nat.primeCounting 84038 = 8192 := advance 96 c83942 (by decide +kernel)
-private theorem c84134 : Nat.primeCounting 84134 = 8201 := advance 96 c84038 (by decide +kernel)
-private theorem c84230 : Nat.primeCounting 84230 = 8212 := advance 96 c84134 (by decide +kernel)
-private theorem c84326 : Nat.primeCounting 84326 = 8220 := advance 96 c84230 (by decide +kernel)
-private theorem c84422 : Nat.primeCounting 84422 = 8228 := advance 96 c84326 (by decide +kernel)
-private theorem c84518 : Nat.primeCounting 84518 = 8239 := advance 96 c84422 (by decide +kernel)
-private theorem c84614 : Nat.primeCounting 84614 = 8245 := advance 96 c84518 (by decide +kernel)
-private theorem c84710 : Nat.primeCounting 84710 = 8254 := advance 96 c84614 (by decide +kernel)
-private theorem c84806 : Nat.primeCounting 84806 = 8262 := advance 96 c84710 (by decide +kernel)
-private theorem c84902 : Nat.primeCounting 84902 = 8269 := advance 96 c84806 (by decide +kernel)
-private theorem c84998 : Nat.primeCounting 84998 = 8277 := advance 96 c84902 (by decide +kernel)
-private theorem c85094 : Nat.primeCounting 85094 = 8287 := advance 96 c84998 (by decide +kernel)
-private theorem c85190 : Nat.primeCounting 85190 = 8293 := advance 96 c85094 (by decide +kernel)
-private theorem c85286 : Nat.primeCounting 85286 = 8303 := advance 96 c85190 (by decide +kernel)
-private theorem c85382 : Nat.primeCounting 85382 = 8312 := advance 96 c85286 (by decide +kernel)
-private theorem c85478 : Nat.primeCounting 85478 = 8320 := advance 96 c85382 (by decide +kernel)
-private theorem c85574 : Nat.primeCounting 85574 = 8327 := advance 96 c85478 (by decide +kernel)
-private theorem c85670 : Nat.primeCounting 85670 = 8339 := advance 96 c85574 (by decide +kernel)
-private theorem c85766 : Nat.primeCounting 85766 = 8345 := advance 96 c85670 (by decide +kernel)
-private theorem c85862 : Nat.primeCounting 85862 = 8355 := advance 96 c85766 (by decide +kernel)
-private theorem c85958 : Nat.primeCounting 85958 = 8360 := advance 96 c85862 (by decide +kernel)
-private theorem c86054 : Nat.primeCounting 86054 = 8366 := advance 96 c85958 (by decide +kernel)
-private theorem c86150 : Nat.primeCounting 86150 = 8375 := advance 96 c86054 (by decide +kernel)
-private theorem c86246 : Nat.primeCounting 86246 = 8384 := advance 96 c86150 (by decide +kernel)
-private theorem c86342 : Nat.primeCounting 86342 = 8395 := advance 96 c86246 (by decide +kernel)
-private theorem c86438 : Nat.primeCounting 86438 = 8405 := advance 96 c86342 (by decide +kernel)
-private theorem c86534 : Nat.primeCounting 86534 = 8415 := advance 96 c86438 (by decide +kernel)
-private theorem c86630 : Nat.primeCounting 86630 = 8423 := advance 96 c86534 (by decide +kernel)
-private theorem c86726 : Nat.primeCounting 86726 = 8428 := advance 96 c86630 (by decide +kernel)
-private theorem c86822 : Nat.primeCounting 86822 = 8435 := advance 96 c86726 (by decide +kernel)
-private theorem c86918 : Nat.primeCounting 86918 = 8441 := advance 96 c86822 (by decide +kernel)
-private theorem c87014 : Nat.primeCounting 87014 = 8452 := advance 96 c86918 (by decide +kernel)
-private theorem c87110 : Nat.primeCounting 87110 = 8459 := advance 96 c87014 (by decide +kernel)
-private theorem c87206 : Nat.primeCounting 87206 = 8467 := advance 96 c87110 (by decide +kernel)
-private theorem c87302 : Nat.primeCounting 87302 = 8477 := advance 96 c87206 (by decide +kernel)
-private theorem c87398 : Nat.primeCounting 87398 = 8483 := advance 96 c87302 (by decide +kernel)
-private theorem c87494 : Nat.primeCounting 87494 = 8492 := advance 96 c87398 (by decide +kernel)
-private theorem c87590 : Nat.primeCounting 87590 = 8505 := advance 96 c87494 (by decide +kernel)
-private theorem c87686 : Nat.primeCounting 87686 = 8515 := advance 96 c87590 (by decide +kernel)
-private theorem c87782 : Nat.primeCounting 87782 = 8524 := advance 96 c87686 (by decide +kernel)
-private theorem c87878 : Nat.primeCounting 87878 = 8532 := advance 96 c87782 (by decide +kernel)
-private theorem c87974 : Nat.primeCounting 87974 = 8541 := advance 96 c87878 (by decide +kernel)
-private theorem c88070 : Nat.primeCounting 88070 = 8549 := advance 96 c87974 (by decide +kernel)
-private theorem c88110 : Nat.primeCounting 88110 = 8551 := advance 40 c88070 (by decide +kernel)
-private theorem c88206 : Nat.primeCounting 88206 = 8555 := advance 96 c88110 (by decide +kernel)
-private theorem c88302 : Nat.primeCounting 88302 = 8563 := advance 96 c88206 (by decide +kernel)
-private theorem c88398 : Nat.primeCounting 88398 = 8569 := advance 96 c88302 (by decide +kernel)
-private theorem c88494 : Nat.primeCounting 88494 = 8576 := advance 96 c88398 (by decide +kernel)
-private theorem c88590 : Nat.primeCounting 88590 = 8581 := advance 96 c88494 (by decide +kernel)
-private theorem c88686 : Nat.primeCounting 88686 = 8591 := advance 96 c88590 (by decide +kernel)
-private theorem c88782 : Nat.primeCounting 88782 = 8596 := advance 96 c88686 (by decide +kernel)
-private theorem c88878 : Nat.primeCounting 88878 = 8610 := advance 96 c88782 (by decide +kernel)
-private theorem c88974 : Nat.primeCounting 88974 = 8617 := advance 96 c88878 (by decide +kernel)
-private theorem c89070 : Nat.primeCounting 89070 = 8627 := advance 96 c88974 (by decide +kernel)
-private theorem c89166 : Nat.primeCounting 89166 = 8637 := advance 96 c89070 (by decide +kernel)
-private theorem c89262 : Nat.primeCounting 89262 = 8645 := advance 96 c89166 (by decide +kernel)
-private theorem c89358 : Nat.primeCounting 89358 = 8651 := advance 96 c89262 (by decide +kernel)
-private theorem c89454 : Nat.primeCounting 89454 = 8662 := advance 96 c89358 (by decide +kernel)
-private theorem c89550 : Nat.primeCounting 89550 = 8671 := advance 96 c89454 (by decide +kernel)
-private theorem c89646 : Nat.primeCounting 89646 = 8681 := advance 96 c89550 (by decide +kernel)
-private theorem c89742 : Nat.primeCounting 89742 = 8688 := advance 96 c89646 (by decide +kernel)
-private theorem c89835 : Nat.primeCounting 89835 = 8698 := advance 93 c89742 (by decide +kernel)
-private theorem c89931 : Nat.primeCounting 89931 = 8707 := advance 96 c89835 (by decide +kernel)
-private theorem c90027 : Nat.primeCounting 90027 = 8719 := advance 96 c89931 (by decide +kernel)
-private theorem c90123 : Nat.primeCounting 90123 = 8728 := advance 96 c90027 (by decide +kernel)
-private theorem c90219 : Nat.primeCounting 90219 = 8738 := advance 96 c90123 (by decide +kernel)
-private theorem c90315 : Nat.primeCounting 90315 = 8746 := advance 96 c90219 (by decide +kernel)
-private theorem c90411 : Nat.primeCounting 90411 = 8755 := advance 96 c90315 (by decide +kernel)
-private theorem c90507 : Nat.primeCounting 90507 = 8761 := advance 96 c90411 (by decide +kernel)
-private theorem c90603 : Nat.primeCounting 90603 = 8769 := advance 96 c90507 (by decide +kernel)
-private theorem c90699 : Nat.primeCounting 90699 = 8778 := advance 96 c90603 (by decide +kernel)
-private theorem c90795 : Nat.primeCounting 90795 = 8784 := advance 96 c90699 (by decide +kernel)
-private theorem c90891 : Nat.primeCounting 90891 = 8792 := advance 96 c90795 (by decide +kernel)
-private theorem c90987 : Nat.primeCounting 90987 = 8800 := advance 96 c90891 (by decide +kernel)
-private theorem c91083 : Nat.primeCounting 91083 = 8807 := advance 96 c90987 (by decide +kernel)
-private theorem c91179 : Nat.primeCounting 91179 = 8818 := advance 96 c91083 (by decide +kernel)
-private theorem c91275 : Nat.primeCounting 91275 = 8826 := advance 96 c91179 (by decide +kernel)
-private theorem c91371 : Nat.primeCounting 91371 = 8834 := advance 96 c91275 (by decide +kernel)
-private theorem c91467 : Nat.primeCounting 91467 = 8846 := advance 96 c91371 (by decide +kernel)
-private theorem c91563 : Nat.primeCounting 91563 = 8851 := advance 96 c91467 (by decide +kernel)
-private theorem c91659 : Nat.primeCounting 91659 = 8859 := advance 96 c91563 (by decide +kernel)
-private theorem c91755 : Nat.primeCounting 91755 = 8865 := advance 96 c91659 (by decide +kernel)
-private theorem c91851 : Nat.primeCounting 91851 = 8875 := advance 96 c91755 (by decide +kernel)
-private theorem c91947 : Nat.primeCounting 91947 = 8881 := advance 96 c91851 (by decide +kernel)
-private theorem c92043 : Nat.primeCounting 92043 = 8891 := advance 96 c91947 (by decide +kernel)
-private theorem c92139 : Nat.primeCounting 92139 = 8897 := advance 96 c92043 (by decide +kernel)
-private theorem c92235 : Nat.primeCounting 92235 = 8908 := advance 96 c92139 (by decide +kernel)
-private theorem c92331 : Nat.primeCounting 92331 = 8915 := advance 96 c92235 (by decide +kernel)
-private theorem c92427 : Nat.primeCounting 92427 = 8929 := advance 96 c92331 (by decide +kernel)
-private theorem c92523 : Nat.primeCounting 92523 = 8937 := advance 96 c92427 (by decide +kernel)
-private theorem c92619 : Nat.primeCounting 92619 = 8943 := advance 96 c92523 (by decide +kernel)
-private theorem c92715 : Nat.primeCounting 92715 = 8956 := advance 96 c92619 (by decide +kernel)
-private theorem c92811 : Nat.primeCounting 92811 = 8967 := advance 96 c92715 (by decide +kernel)
-private theorem c92907 : Nat.primeCounting 92907 = 8976 := advance 96 c92811 (by decide +kernel)
-private theorem c93003 : Nat.primeCounting 93003 = 8985 := advance 96 c92907 (by decide +kernel)
-private theorem c93099 : Nat.primeCounting 93099 = 8992 := advance 96 c93003 (by decide +kernel)
-private theorem c93195 : Nat.primeCounting 93195 = 9001 := advance 96 c93099 (by decide +kernel)
-private theorem c93291 : Nat.primeCounting 93291 = 9012 := advance 96 c93195 (by decide +kernel)
-private theorem c93387 : Nat.primeCounting 93387 = 9020 := advance 96 c93291 (by decide +kernel)
-private theorem c93483 : Nat.primeCounting 93483 = 9026 := advance 96 c93387 (by decide +kernel)
-private theorem c93579 : Nat.primeCounting 93579 = 9037 := advance 96 c93483 (by decide +kernel)
-private theorem c93675 : Nat.primeCounting 93675 = 9042 := advance 96 c93579 (by decide +kernel)
-private theorem c93771 : Nat.primeCounting 93771 = 9049 := advance 96 c93675 (by decide +kernel)
-private theorem c93867 : Nat.primeCounting 93867 = 9054 := advance 96 c93771 (by decide +kernel)
-private theorem c93963 : Nat.primeCounting 93963 = 9065 := advance 96 c93867 (by decide +kernel)
-private theorem c94059 : Nat.primeCounting 94059 = 9075 := advance 96 c93963 (by decide +kernel)
-private theorem c94155 : Nat.primeCounting 94155 = 9084 := advance 96 c94059 (by decide +kernel)
-private theorem c94251 : Nat.primeCounting 94251 = 9089 := advance 96 c94155 (by decide +kernel)
-private theorem c94347 : Nat.primeCounting 94347 = 9099 := advance 96 c94251 (by decide +kernel)
-private theorem c94443 : Nat.primeCounting 94443 = 9109 := advance 96 c94347 (by decide +kernel)
-private theorem c94539 : Nat.primeCounting 94539 = 9116 := advance 96 c94443 (by decide +kernel)
-private theorem c94635 : Nat.primeCounting 94635 = 9127 := advance 96 c94539 (by decide +kernel)
-private theorem c94731 : Nat.primeCounting 94731 = 9134 := advance 96 c94635 (by decide +kernel)
-private theorem c94827 : Nat.primeCounting 94827 = 9143 := advance 96 c94731 (by decide +kernel)
-private theorem c94923 : Nat.primeCounting 94923 = 9151 := advance 96 c94827 (by decide +kernel)
-private theorem c95019 : Nat.primeCounting 95019 = 9159 := advance 96 c94923 (by decide +kernel)
-private theorem c95115 : Nat.primeCounting 95115 = 9170 := advance 96 c95019 (by decide +kernel)
-private theorem c95211 : Nat.primeCounting 95211 = 9177 := advance 96 c95115 (by decide +kernel)
-private theorem c95307 : Nat.primeCounting 95307 = 9188 := advance 96 c95211 (by decide +kernel)
-private theorem c95403 : Nat.primeCounting 95403 = 9196 := advance 96 c95307 (by decide +kernel)
-private theorem c95499 : Nat.primeCounting 95499 = 9206 := advance 96 c95403 (by decide +kernel)
-private theorem c95595 : Nat.primeCounting 95595 = 9214 := advance 96 c95499 (by decide +kernel)
-private theorem c95691 : Nat.primeCounting 95691 = 9221 := advance 96 c95595 (by decide +kernel)
-private theorem c95787 : Nat.primeCounting 95787 = 9231 := advance 96 c95691 (by decide +kernel)
-private theorem c95883 : Nat.primeCounting 95883 = 9241 := advance 96 c95787 (by decide +kernel)
-private theorem c95979 : Nat.primeCounting 95979 = 9250 := advance 96 c95883 (by decide +kernel)
-private theorem c96075 : Nat.primeCounting 96075 = 9258 := advance 96 c95979 (by decide +kernel)
-private theorem c96171 : Nat.primeCounting 96171 = 9264 := advance 96 c96075 (by decide +kernel)
-private theorem c96267 : Nat.primeCounting 96267 = 9273 := advance 96 c96171 (by decide +kernel)
-private theorem c96363 : Nat.primeCounting 96363 = 9282 := advance 96 c96267 (by decide +kernel)
-private theorem c96459 : Nat.primeCounting 96459 = 9289 := advance 96 c96363 (by decide +kernel)
-private theorem c96555 : Nat.primeCounting 96555 = 9298 := advance 96 c96459 (by decide +kernel)
-private theorem c96651 : Nat.primeCounting 96651 = 9304 := advance 96 c96555 (by decide +kernel)
-private theorem c96747 : Nat.primeCounting 96747 = 9312 := advance 96 c96651 (by decide +kernel)
-private theorem c96843 : Nat.primeCounting 96843 = 9323 := advance 96 c96747 (by decide +kernel)
-private theorem c96939 : Nat.primeCounting 96939 = 9330 := advance 96 c96843 (by decide +kernel)
-private theorem c97035 : Nat.primeCounting 97035 = 9340 := advance 96 c96939 (by decide +kernel)
-private theorem c97131 : Nat.primeCounting 97131 = 9346 := advance 96 c97035 (by decide +kernel)
-private theorem c97227 : Nat.primeCounting 97227 = 9354 := advance 96 c97131 (by decide +kernel)
-private theorem c97323 : Nat.primeCounting 97323 = 9360 := advance 96 c97227 (by decide +kernel)
-private theorem c97419 : Nat.primeCounting 97419 = 9368 := advance 96 c97323 (by decide +kernel)
-private theorem c97515 : Nat.primeCounting 97515 = 9377 := advance 96 c97419 (by decide +kernel)
-private theorem c97611 : Nat.primeCounting 97611 = 9388 := advance 96 c97515 (by decide +kernel)
-private theorem c97707 : Nat.primeCounting 97707 = 9393 := advance 96 c97611 (by decide +kernel)
-private theorem c97725 : Nat.primeCounting 97725 = 9394 := advance 18 c97707 (by decide +kernel)
-private theorem c97821 : Nat.primeCounting 97821 = 9400 := advance 96 c97725 (by decide +kernel)
-private theorem c97917 : Nat.primeCounting 97917 = 9410 := advance 96 c97821 (by decide +kernel)
-private theorem c98013 : Nat.primeCounting 98013 = 9420 := advance 96 c97917 (by decide +kernel)
-private theorem c98109 : Nat.primeCounting 98109 = 9426 := advance 96 c98013 (by decide +kernel)
-private theorem c98205 : Nat.primeCounting 98205 = 9430 := advance 96 c98109 (by decide +kernel)
-private theorem c98301 : Nat.primeCounting 98301 = 9439 := advance 96 c98205 (by decide +kernel)
-private theorem c98397 : Nat.primeCounting 98397 = 9448 := advance 96 c98301 (by decide +kernel)
-private theorem c98493 : Nat.primeCounting 98493 = 9459 := advance 96 c98397 (by decide +kernel)
-private theorem c98589 : Nat.primeCounting 98589 = 9466 := advance 96 c98493 (by decide +kernel)
-private theorem c98685 : Nat.primeCounting 98685 = 9473 := advance 96 c98589 (by decide +kernel)
-private theorem c98781 : Nat.primeCounting 98781 = 9482 := advance 96 c98685 (by decide +kernel)
-private theorem c98877 : Nat.primeCounting 98877 = 9490 := advance 96 c98781 (by decide +kernel)
-private theorem c98973 : Nat.primeCounting 98973 = 9502 := advance 96 c98877 (by decide +kernel)
-private theorem c99069 : Nat.primeCounting 99069 = 9510 := advance 96 c98973 (by decide +kernel)
-private theorem c99165 : Nat.primeCounting 99165 = 9521 := advance 96 c99069 (by decide +kernel)
-private theorem c99261 : Nat.primeCounting 99261 = 9530 := advance 96 c99165 (by decide +kernel)
-private theorem c99357 : Nat.primeCounting 99357 = 9535 := advance 96 c99261 (by decide +kernel)
-private theorem c99453 : Nat.primeCounting 99453 = 9544 := advance 96 c99357 (by decide +kernel)
-private theorem c99549 : Nat.primeCounting 99549 = 9550 := advance 96 c99453 (by decide +kernel)
-private theorem c99645 : Nat.primeCounting 99645 = 9560 := advance 96 c99549 (by decide +kernel)
-private theorem c99741 : Nat.primeCounting 99741 = 9570 := advance 96 c99645 (by decide +kernel)
-private theorem c99837 : Nat.primeCounting 99837 = 9579 := advance 96 c99741 (by decide +kernel)
-private theorem c99933 : Nat.primeCounting 99933 = 9588 := advance 96 c99837 (by decide +kernel)
-private theorem c100029 : Nat.primeCounting 100029 = 9594 := advance 96 c99933 (by decide +kernel)
-private theorem c100125 : Nat.primeCounting 100125 = 9600 := advance 96 c100029 (by decide +kernel)
-private theorem c100221 : Nat.primeCounting 100221 = 9609 := advance 96 c100125 (by decide +kernel)
-private theorem c100317 : Nat.primeCounting 100317 = 9616 := advance 96 c100221 (by decide +kernel)
-private theorem c100413 : Nat.primeCounting 100413 = 9626 := advance 96 c100317 (by decide +kernel)
-private theorem c100509 : Nat.primeCounting 100509 = 9633 := advance 96 c100413 (by decide +kernel)
-private theorem c100605 : Nat.primeCounting 100605 = 9642 := advance 96 c100509 (by decide +kernel)
-private theorem c100701 : Nat.primeCounting 100701 = 9650 := advance 96 c100605 (by decide +kernel)
-private theorem c100797 : Nat.primeCounting 100797 = 9656 := advance 96 c100701 (by decide +kernel)
-private theorem c100893 : Nat.primeCounting 100893 = 9663 := advance 96 c100797 (by decide +kernel)
-private theorem c100989 : Nat.primeCounting 100989 = 9672 := advance 96 c100893 (by decide +kernel)
-private theorem c101085 : Nat.primeCounting 101085 = 9679 := advance 96 c100989 (by decide +kernel)
-private theorem c101181 : Nat.primeCounting 101181 = 9690 := advance 96 c101085 (by decide +kernel)
-private theorem c101277 : Nat.primeCounting 101277 = 9698 := advance 96 c101181 (by decide +kernel)
-private theorem c101373 : Nat.primeCounting 101373 = 9708 := advance 96 c101277 (by decide +kernel)
-private theorem c101469 : Nat.primeCounting 101469 = 9716 := advance 96 c101373 (by decide +kernel)
-private theorem c101565 : Nat.primeCounting 101565 = 9727 := advance 96 c101469 (by decide +kernel)
-private theorem c101661 : Nat.primeCounting 101661 = 9735 := advance 96 c101565 (by decide +kernel)
-private theorem c101757 : Nat.primeCounting 101757 = 9745 := advance 96 c101661 (by decide +kernel)
-private theorem c101853 : Nat.primeCounting 101853 = 9752 := advance 96 c101757 (by decide +kernel)
-private theorem c101949 : Nat.primeCounting 101949 = 9761 := advance 96 c101853 (by decide +kernel)
-private theorem c102045 : Nat.primeCounting 102045 = 9772 := advance 96 c101949 (by decide +kernel)
-private theorem c102141 : Nat.primeCounting 102141 = 9782 := advance 96 c102045 (by decide +kernel)
-private theorem c102237 : Nat.primeCounting 102237 = 9792 := advance 96 c102141 (by decide +kernel)
-private theorem c102333 : Nat.primeCounting 102333 = 9801 := advance 96 c102237 (by decide +kernel)
-private theorem c102429 : Nat.primeCounting 102429 = 9807 := advance 96 c102333 (by decide +kernel)
-private theorem c102525 : Nat.primeCounting 102525 = 9816 := advance 96 c102429 (by decide +kernel)
-private theorem c102621 : Nat.primeCounting 102621 = 9826 := advance 96 c102525 (by decide +kernel)
-private theorem c102717 : Nat.primeCounting 102717 = 9834 := advance 96 c102621 (by decide +kernel)
-private theorem c102813 : Nat.primeCounting 102813 = 9840 := advance 96 c102717 (by decide +kernel)
-private theorem c102909 : Nat.primeCounting 102909 = 9846 := advance 96 c102813 (by decide +kernel)
-private theorem c103005 : Nat.primeCounting 103005 = 9854 := advance 96 c102909 (by decide +kernel)
-private theorem c103101 : Nat.primeCounting 103101 = 9864 := advance 96 c103005 (by decide +kernel)
-private theorem c103197 : Nat.primeCounting 103197 = 9869 := advance 96 c103101 (by decide +kernel)
-private theorem c103293 : Nat.primeCounting 103293 = 9874 := advance 96 c103197 (by decide +kernel)
-private theorem c103389 : Nat.primeCounting 103389 = 9880 := advance 96 c103293 (by decide +kernel)
-private theorem c103485 : Nat.primeCounting 103485 = 9890 := advance 96 c103389 (by decide +kernel)
-private theorem c103581 : Nat.primeCounting 103581 = 9898 := advance 96 c103485 (by decide +kernel)
-private theorem c103677 : Nat.primeCounting 103677 = 9906 := advance 96 c103581 (by decide +kernel)
-private theorem c103773 : Nat.primeCounting 103773 = 9912 := advance 96 c103677 (by decide +kernel)
-private theorem c103869 : Nat.primeCounting 103869 = 9920 := advance 96 c103773 (by decide +kernel)
-private theorem c103965 : Nat.primeCounting 103965 = 9926 := advance 96 c103869 (by decide +kernel)
-private theorem c104061 : Nat.primeCounting 104061 = 9940 := advance 96 c103965 (by decide +kernel)
-private theorem c104157 : Nat.primeCounting 104157 = 9948 := advance 96 c104061 (by decide +kernel)
-private theorem c104253 : Nat.primeCounting 104253 = 9957 := advance 96 c104157 (by decide +kernel)
-private theorem c104349 : Nat.primeCounting 104349 = 9965 := advance 96 c104253 (by decide +kernel)
-private theorem c104445 : Nat.primeCounting 104445 = 9971 := advance 96 c104349 (by decide +kernel)
-private theorem c104541 : Nat.primeCounting 104541 = 9979 := advance 96 c104445 (by decide +kernel)
-private theorem c104637 : Nat.primeCounting 104637 = 9987 := advance 96 c104541 (by decide +kernel)
-private theorem c104733 : Nat.primeCounting 104733 = 10000 := advance 96 c104637 (by decide +kernel)
-private theorem c104829 : Nat.primeCounting 104829 = 10009 := advance 96 c104733 (by decide +kernel)
-private theorem c104925 : Nat.primeCounting 104925 = 10017 := advance 96 c104829 (by decide +kernel)
-private theorem c105021 : Nat.primeCounting 105021 = 10025 := advance 96 c104925 (by decide +kernel)
-private theorem c105117 : Nat.primeCounting 105117 = 10031 := advance 96 c105021 (by decide +kernel)
-private theorem c105213 : Nat.primeCounting 105213 = 10037 := advance 96 c105117 (by decide +kernel)
-private theorem c105309 : Nat.primeCounting 105309 = 10045 := advance 96 c105213 (by decide +kernel)
-private theorem c105405 : Nat.primeCounting 105405 = 10058 := advance 96 c105309 (by decide +kernel)
-private theorem c105501 : Nat.primeCounting 105501 = 10064 := advance 96 c105405 (by decide +kernel)
-private theorem c105597 : Nat.primeCounting 105597 = 10073 := advance 96 c105501 (by decide +kernel)
-private theorem c105693 : Nat.primeCounting 105693 = 10083 := advance 96 c105597 (by decide +kernel)
-private theorem c105789 : Nat.primeCounting 105789 = 10090 := advance 96 c105693 (by decide +kernel)
-private theorem c105885 : Nat.primeCounting 105885 = 10095 := advance 96 c105789 (by decide +kernel)
-private theorem c105981 : Nat.primeCounting 105981 = 10104 := advance 96 c105885 (by decide +kernel)
-private theorem c106077 : Nat.primeCounting 106077 = 10110 := advance 96 c105981 (by decide +kernel)
-private theorem c106173 : Nat.primeCounting 106173 = 10117 := advance 96 c106077 (by decide +kernel)
-private theorem c106269 : Nat.primeCounting 106269 = 10126 := advance 96 c106173 (by decide +kernel)
-private theorem c106365 : Nat.primeCounting 106365 = 10139 := advance 96 c106269 (by decide +kernel)
-private theorem c106461 : Nat.primeCounting 106461 = 10150 := advance 96 c106365 (by decide +kernel)
-private theorem c106557 : Nat.primeCounting 106557 = 10156 := advance 96 c106461 (by decide +kernel)
-private theorem c106653 : Nat.primeCounting 106653 = 10162 := advance 96 c106557 (by decide +kernel)
-private theorem c106749 : Nat.primeCounting 106749 = 10174 := advance 96 c106653 (by decide +kernel)
-private theorem c106845 : Nat.primeCounting 106845 = 10182 := advance 96 c106749 (by decide +kernel)
-private theorem c106941 : Nat.primeCounting 106941 = 10192 := advance 96 c106845 (by decide +kernel)
-private theorem c107037 : Nat.primeCounting 107037 = 10200 := advance 96 c106941 (by decide +kernel)
-private theorem c107133 : Nat.primeCounting 107133 = 10210 := advance 96 c107037 (by decide +kernel)
-private theorem c107229 : Nat.primeCounting 107229 = 10217 := advance 96 c107133 (by decide +kernel)
-private theorem c107325 : Nat.primeCounting 107325 = 10224 := advance 96 c107229 (by decide +kernel)
-private theorem c107421 : Nat.primeCounting 107421 = 10229 := advance 96 c107325 (by decide +kernel)
-private theorem c107517 : Nat.primeCounting 107517 = 10236 := advance 96 c107421 (by decide +kernel)
-private theorem c107613 : Nat.primeCounting 107613 = 10241 := advance 96 c107517 (by decide +kernel)
-private theorem c107709 : Nat.primeCounting 107709 = 10248 := advance 96 c107613 (by decide +kernel)
-private theorem c107805 : Nat.primeCounting 107805 = 10257 := advance 96 c107709 (by decide +kernel)
-private theorem c107901 : Nat.primeCounting 107901 = 10266 := advance 96 c107805 (by decide +kernel)
-private theorem c107997 : Nat.primeCounting 107997 = 10273 := advance 96 c107901 (by decide +kernel)
-private theorem c108093 : Nat.primeCounting 108093 = 10283 := advance 96 c107997 (by decide +kernel)
-private theorem c108189 : Nat.primeCounting 108189 = 10291 := advance 96 c108093 (by decide +kernel)
-private theorem c108285 : Nat.primeCounting 108285 = 10301 := advance 96 c108189 (by decide +kernel)
-private theorem c108381 : Nat.primeCounting 108381 = 10310 := advance 96 c108285 (by decide +kernel)
-private theorem c108477 : Nat.primeCounting 108477 = 10317 := advance 96 c108381 (by decide +kernel)
-private theorem c108573 : Nat.primeCounting 108573 = 10327 := advance 96 c108477 (by decide +kernel)
-private theorem c108669 : Nat.primeCounting 108669 = 10332 := advance 96 c108573 (by decide +kernel)
-private theorem c108765 : Nat.primeCounting 108765 = 10339 := advance 96 c108669 (by decide +kernel)
-private theorem c108861 : Nat.primeCounting 108861 = 10346 := advance 96 c108765 (by decide +kernel)
-private theorem c108957 : Nat.primeCounting 108957 = 10360 := advance 96 c108861 (by decide +kernel)
-private theorem c109053 : Nat.primeCounting 109053 = 10369 := advance 96 c108957 (by decide +kernel)
-private theorem c109149 : Nat.primeCounting 109149 = 10379 := advance 96 c109053 (by decide +kernel)
-private theorem c109245 : Nat.primeCounting 109245 = 10386 := advance 96 c109149 (by decide +kernel)
-private theorem c109341 : Nat.primeCounting 109341 = 10394 := advance 96 c109245 (by decide +kernel)
-private theorem c109437 : Nat.primeCounting 109437 = 10403 := advance 96 c109341 (by decide +kernel)
-private theorem c109533 : Nat.primeCounting 109533 = 10412 := advance 96 c109437 (by decide +kernel)
-private theorem c109629 : Nat.primeCounting 109629 = 10423 := advance 96 c109533 (by decide +kernel)
-private theorem c109725 : Nat.primeCounting 109725 = 10429 := advance 96 c109629 (by decide +kernel)
-private theorem c109821 : Nat.primeCounting 109821 = 10435 := advance 96 c109725 (by decide +kernel)
-private theorem c109917 : Nat.primeCounting 109917 = 10448 := advance 96 c109821 (by decide +kernel)
-private theorem c110013 : Nat.primeCounting 110013 = 10453 := advance 96 c109917 (by decide +kernel)
-private theorem c110109 : Nat.primeCounting 110109 = 10461 := advance 96 c110013 (by decide +kernel)
-private theorem c110205 : Nat.primeCounting 110205 = 10465 := advance 96 c110109 (by decide +kernel)
-private theorem c110301 : Nat.primeCounting 110301 = 10474 := advance 96 c110205 (by decide +kernel)
-private theorem c110397 : Nat.primeCounting 110397 = 10479 := advance 96 c110301 (by decide +kernel)
-private theorem c110493 : Nat.primeCounting 110493 = 10487 := advance 96 c110397 (by decide +kernel)
-private theorem c110589 : Nat.primeCounting 110589 = 10499 := advance 96 c110493 (by decide +kernel)
-private theorem c110685 : Nat.primeCounting 110685 = 10508 := advance 96 c110589 (by decide +kernel)
-private theorem c110781 : Nat.primeCounting 110781 = 10515 := advance 96 c110685 (by decide +kernel)
-private theorem c110877 : Nat.primeCounting 110877 = 10521 := advance 96 c110781 (by decide +kernel)
-private theorem c110973 : Nat.primeCounting 110973 = 10534 := advance 96 c110877 (by decide +kernel)
-private theorem c111069 : Nat.primeCounting 111069 = 10541 := advance 96 c110973 (by decide +kernel)
-private theorem c111165 : Nat.primeCounting 111165 = 10549 := advance 96 c111069 (by decide +kernel)
-private theorem c111261 : Nat.primeCounting 111261 = 10556 := advance 96 c111165 (by decide +kernel)
-private theorem c111357 : Nat.primeCounting 111357 = 10565 := advance 96 c111261 (by decide +kernel)
-private theorem c111453 : Nat.primeCounting 111453 = 10571 := advance 96 c111357 (by decide +kernel)
-private theorem c111549 : Nat.primeCounting 111549 = 10580 := advance 96 c111453 (by decide +kernel)
-private theorem c111645 : Nat.primeCounting 111645 = 10588 := advance 96 c111549 (by decide +kernel)
-private theorem c111741 : Nat.primeCounting 111741 = 10595 := advance 96 c111645 (by decide +kernel)
-private theorem c111837 : Nat.primeCounting 111837 = 10606 := advance 96 c111741 (by decide +kernel)
-private theorem c111933 : Nat.primeCounting 111933 = 10614 := advance 96 c111837 (by decide +kernel)
-private theorem c112029 : Nat.primeCounting 112029 = 10621 := advance 96 c111933 (by decide +kernel)
-private theorem c112125 : Nat.primeCounting 112125 = 10630 := advance 96 c112029 (by decide +kernel)
-private theorem c112221 : Nat.primeCounting 112221 = 10638 := advance 96 c112125 (by decide +kernel)
-private theorem c112317 : Nat.primeCounting 112317 = 10650 := advance 96 c112221 (by decide +kernel)
-private theorem c112413 : Nat.primeCounting 112413 = 10659 := advance 96 c112317 (by decide +kernel)
-private theorem c112509 : Nat.primeCounting 112509 = 10664 := advance 96 c112413 (by decide +kernel)
-private theorem c112605 : Nat.primeCounting 112605 = 10673 := advance 96 c112509 (by decide +kernel)
-private theorem c112701 : Nat.primeCounting 112701 = 10679 := advance 96 c112605 (by decide +kernel)
-private theorem c112797 : Nat.primeCounting 112797 = 10684 := advance 96 c112701 (by decide +kernel)
-private theorem c112893 : Nat.primeCounting 112893 = 10690 := advance 96 c112797 (by decide +kernel)
-private theorem c112989 : Nat.primeCounting 112989 = 10700 := advance 96 c112893 (by decide +kernel)
-private theorem c113085 : Nat.primeCounting 113085 = 10712 := advance 96 c112989 (by decide +kernel)
-private theorem c113181 : Nat.primeCounting 113181 = 10728 := advance 96 c113085 (by decide +kernel)
-private theorem c113277 : Nat.primeCounting 113277 = 10733 := advance 96 c113181 (by decide +kernel)
-private theorem c113373 : Nat.primeCounting 113373 = 10742 := advance 96 c113277 (by decide +kernel)
-private theorem c113469 : Nat.primeCounting 113469 = 10748 := advance 96 c113373 (by decide +kernel)
-private theorem c113565 : Nat.primeCounting 113565 = 10755 := advance 96 c113469 (by decide +kernel)
-private theorem c113661 : Nat.primeCounting 113661 = 10761 := advance 96 c113565 (by decide +kernel)
-private theorem c113757 : Nat.primeCounting 113757 = 10767 := advance 96 c113661 (by decide +kernel)
-private theorem c113826 : Nat.primeCounting 113826 = 10775 := advance 69 c113757 (by decide +kernel)
-private theorem c113922 : Nat.primeCounting 113922 = 10782 := advance 96 c113826 (by decide +kernel)
-private theorem c114018 : Nat.primeCounting 114018 = 10791 := advance 96 c113922 (by decide +kernel)
-private theorem c114114 : Nat.primeCounting 114114 = 10800 := advance 96 c114018 (by decide +kernel)
-private theorem c114210 : Nat.primeCounting 114210 = 10808 := advance 96 c114114 (by decide +kernel)
-private theorem c114306 : Nat.primeCounting 114306 = 10816 := advance 96 c114210 (by decide +kernel)
-private theorem c114402 : Nat.primeCounting 114402 = 10822 := advance 96 c114306 (by decide +kernel)
-private theorem c114498 : Nat.primeCounting 114498 = 10830 := advance 96 c114402 (by decide +kernel)
-private theorem c114594 : Nat.primeCounting 114594 = 10835 := advance 96 c114498 (by decide +kernel)
-private theorem c114690 : Nat.primeCounting 114690 = 10847 := advance 96 c114594 (by decide +kernel)
-private theorem c114786 : Nat.primeCounting 114786 = 10856 := advance 96 c114690 (by decide +kernel)
-private theorem c114882 : Nat.primeCounting 114882 = 10863 := advance 96 c114786 (by decide +kernel)
-private theorem c114978 : Nat.primeCounting 114978 = 10870 := advance 96 c114882 (by decide +kernel)
-private theorem c115074 : Nat.primeCounting 115074 = 10878 := advance 96 c114978 (by decide +kernel)
-private theorem c115170 : Nat.primeCounting 115170 = 10887 := advance 96 c115074 (by decide +kernel)
-private theorem c115266 : Nat.primeCounting 115266 = 10894 := advance 96 c115170 (by decide +kernel)
-private theorem c115362 : Nat.primeCounting 115362 = 10905 := advance 96 c115266 (by decide +kernel)
-private theorem c115458 : Nat.primeCounting 115458 = 10909 := advance 96 c115362 (by decide +kernel)
-private theorem c115554 : Nat.primeCounting 115554 = 10917 := advance 96 c115458 (by decide +kernel)
-private theorem c115650 : Nat.primeCounting 115650 = 10926 := advance 96 c115554 (by decide +kernel)
-private theorem c115746 : Nat.primeCounting 115746 = 10933 := advance 96 c115650 (by decide +kernel)
-private theorem c115842 : Nat.primeCounting 115842 = 10947 := advance 96 c115746 (by decide +kernel)
-private theorem c115938 : Nat.primeCounting 115938 = 10960 := advance 96 c115842 (by decide +kernel)
-private theorem c116034 : Nat.primeCounting 116034 = 10966 := advance 96 c115938 (by decide +kernel)
-private theorem c116130 : Nat.primeCounting 116130 = 10973 := advance 96 c116034 (by decide +kernel)
-private theorem c116226 : Nat.primeCounting 116226 = 10981 := advance 96 c116130 (by decide +kernel)
-private theorem c116322 : Nat.primeCounting 116322 = 10988 := advance 96 c116226 (by decide +kernel)
-private theorem c116418 : Nat.primeCounting 116418 = 10996 := advance 96 c116322 (by decide +kernel)
-private theorem c116514 : Nat.primeCounting 116514 = 11005 := advance 96 c116418 (by decide +kernel)
-private theorem c116610 : Nat.primeCounting 116610 = 11012 := advance 96 c116514 (by decide +kernel)
-private theorem c116706 : Nat.primeCounting 116706 = 11018 := advance 96 c116610 (by decide +kernel)
-private theorem c116802 : Nat.primeCounting 116802 = 11026 := advance 96 c116706 (by decide +kernel)
-private theorem c116898 : Nat.primeCounting 116898 = 11033 := advance 96 c116802 (by decide +kernel)
-private theorem c116994 : Nat.primeCounting 116994 = 11045 := advance 96 c116898 (by decide +kernel)
-private theorem c117090 : Nat.primeCounting 117090 = 11052 := advance 96 c116994 (by decide +kernel)
-private theorem c117186 : Nat.primeCounting 117186 = 11059 := advance 96 c117090 (by decide +kernel)
-private theorem c117282 : Nat.primeCounting 117282 = 11070 := advance 96 c117186 (by decide +kernel)
-private theorem c117378 : Nat.primeCounting 117378 = 11078 := advance 96 c117282 (by decide +kernel)
-private theorem c117474 : Nat.primeCounting 117474 = 11084 := advance 96 c117378 (by decide +kernel)
-private theorem c117570 : Nat.primeCounting 117570 = 11093 := advance 96 c117474 (by decide +kernel)
-private theorem c117666 : Nat.primeCounting 117666 = 11099 := advance 96 c117570 (by decide +kernel)
-private theorem c117762 : Nat.primeCounting 117762 = 11110 := advance 96 c117666 (by decide +kernel)
-private theorem c117858 : Nat.primeCounting 117858 = 11121 := advance 96 c117762 (by decide +kernel)
-private theorem c117954 : Nat.primeCounting 117954 = 11129 := advance 96 c117858 (by decide +kernel)
-private theorem c118050 : Nat.primeCounting 118050 = 11138 := advance 96 c117954 (by decide +kernel)
-private theorem c118146 : Nat.primeCounting 118146 = 11144 := advance 96 c118050 (by decide +kernel)
-private theorem c118242 : Nat.primeCounting 118242 = 11152 := advance 96 c118146 (by decide +kernel)
-private theorem c118338 : Nat.primeCounting 118338 = 11159 := advance 96 c118242 (by decide +kernel)
-private theorem c118434 : Nat.primeCounting 118434 = 11169 := advance 96 c118338 (by decide +kernel)
-private theorem c118530 : Nat.primeCounting 118530 = 11175 := advance 96 c118434 (by decide +kernel)
-private theorem c118626 : Nat.primeCounting 118626 = 11183 := advance 96 c118530 (by decide +kernel)
-private theorem c118722 : Nat.primeCounting 118722 = 11192 := advance 96 c118626 (by decide +kernel)
-private theorem c118818 : Nat.primeCounting 118818 = 11199 := advance 96 c118722 (by decide +kernel)
-private theorem c118914 : Nat.primeCounting 118914 = 11210 := advance 96 c118818 (by decide +kernel)
-private theorem c119010 : Nat.primeCounting 119010 = 11214 := advance 96 c118914 (by decide +kernel)
-private theorem c119106 : Nat.primeCounting 119106 = 11225 := advance 96 c119010 (by decide +kernel)
-private theorem c119202 : Nat.primeCounting 119202 = 11233 := advance 96 c119106 (by decide +kernel)
-private theorem c119298 : Nat.primeCounting 119298 = 11241 := advance 96 c119202 (by decide +kernel)
-private theorem c119394 : Nat.primeCounting 119394 = 11247 := advance 96 c119298 (by decide +kernel)
-private theorem c119490 : Nat.primeCounting 119490 = 11252 := advance 96 c119394 (by decide +kernel)
-private theorem c119586 : Nat.primeCounting 119586 = 11260 := advance 96 c119490 (by decide +kernel)
-private theorem c119682 : Nat.primeCounting 119682 = 11270 := advance 96 c119586 (by decide +kernel)
-private theorem c119778 : Nat.primeCounting 119778 = 11280 := advance 96 c119682 (by decide +kernel)
-private theorem c119874 : Nat.primeCounting 119874 = 11290 := advance 96 c119778 (by decide +kernel)
-private theorem c119970 : Nat.primeCounting 119970 = 11297 := advance 96 c119874 (by decide +kernel)
-private theorem c120066 : Nat.primeCounting 120066 = 11306 := advance 96 c119970 (by decide +kernel)
-private theorem c120162 : Nat.primeCounting 120162 = 11314 := advance 96 c120066 (by decide +kernel)
-private theorem c120258 : Nat.primeCounting 120258 = 11323 := advance 96 c120162 (by decide +kernel)
-private theorem c120354 : Nat.primeCounting 120354 = 11330 := advance 96 c120258 (by decide +kernel)
-private theorem c120450 : Nat.primeCounting 120450 = 11338 := advance 96 c120354 (by decide +kernel)
-private theorem c120546 : Nat.primeCounting 120546 = 11342 := advance 96 c120450 (by decide +kernel)
-private theorem c120642 : Nat.primeCounting 120642 = 11352 := advance 96 c120546 (by decide +kernel)
-private theorem c120738 : Nat.primeCounting 120738 = 11362 := advance 96 c120642 (by decide +kernel)
-private theorem c120834 : Nat.primeCounting 120834 = 11372 := advance 96 c120738 (by decide +kernel)
-private theorem c120930 : Nat.primeCounting 120930 = 11383 := advance 96 c120834 (by decide +kernel)
-private theorem c121026 : Nat.primeCounting 121026 = 11394 := advance 96 c120930 (by decide +kernel)
-private theorem c121122 : Nat.primeCounting 121122 = 11399 := advance 96 c121026 (by decide +kernel)
-private theorem c121218 : Nat.primeCounting 121218 = 11407 := advance 96 c121122 (by decide +kernel)
-private theorem c121314 : Nat.primeCounting 121314 = 11415 := advance 96 c121218 (by decide +kernel)
-private theorem c121410 : Nat.primeCounting 121410 = 11426 := advance 96 c121314 (by decide +kernel)
-private theorem c121506 : Nat.primeCounting 121506 = 11435 := advance 96 c121410 (by decide +kernel)
-private theorem c121602 : Nat.primeCounting 121602 = 11445 := advance 96 c121506 (by decide +kernel)
-private theorem c121698 : Nat.primeCounting 121698 = 11454 := advance 96 c121602 (by decide +kernel)
-private theorem c121794 : Nat.primeCounting 121794 = 11460 := advance 96 c121698 (by decide +kernel)
-private theorem c121890 : Nat.primeCounting 121890 = 11465 := advance 96 c121794 (by decide +kernel)
-private theorem c121986 : Nat.primeCounting 121986 = 11473 := advance 96 c121890 (by decide +kernel)
-private theorem c122082 : Nat.primeCounting 122082 = 11486 := advance 96 c121986 (by decide +kernel)
-private theorem c122178 : Nat.primeCounting 122178 = 11493 := advance 96 c122082 (by decide +kernel)
-private theorem c122274 : Nat.primeCounting 122274 = 11503 := advance 96 c122178 (by decide +kernel)
-private theorem c122370 : Nat.primeCounting 122370 = 11510 := advance 96 c122274 (by decide +kernel)
-private theorem c122466 : Nat.primeCounting 122466 = 11518 := advance 96 c122370 (by decide +kernel)
-private theorem c122562 : Nat.primeCounting 122562 = 11529 := advance 96 c122466 (by decide +kernel)
-private theorem c122658 : Nat.primeCounting 122658 = 11536 := advance 96 c122562 (by decide +kernel)
-private theorem c122754 : Nat.primeCounting 122754 = 11543 := advance 96 c122658 (by decide +kernel)
-private theorem c122850 : Nat.primeCounting 122850 = 11551 := advance 96 c122754 (by decide +kernel)
-private theorem c122946 : Nat.primeCounting 122946 = 11559 := advance 96 c122850 (by decide +kernel)
-private theorem c123042 : Nat.primeCounting 123042 = 11567 := advance 96 c122946 (by decide +kernel)
-private theorem c123138 : Nat.primeCounting 123138 = 11575 := advance 96 c123042 (by decide +kernel)
-private theorem c123234 : Nat.primeCounting 123234 = 11582 := advance 96 c123138 (by decide +kernel)
-private theorem c123330 : Nat.primeCounting 123330 = 11589 := advance 96 c123234 (by decide +kernel)
-private theorem c123426 : Nat.primeCounting 123426 = 11597 := advance 96 c123330 (by decide +kernel)
-private theorem c123522 : Nat.primeCounting 123522 = 11608 := advance 96 c123426 (by decide +kernel)
-private theorem c123618 : Nat.primeCounting 123618 = 11616 := advance 96 c123522 (by decide +kernel)
-private theorem c123714 : Nat.primeCounting 123714 = 11625 := advance 96 c123618 (by decide +kernel)
-private theorem c123810 : Nat.primeCounting 123810 = 11634 := advance 96 c123714 (by decide +kernel)
-private theorem c123906 : Nat.primeCounting 123906 = 11641 := advance 96 c123810 (by decide +kernel)
-private theorem c124002 : Nat.primeCounting 124002 = 11652 := advance 96 c123906 (by decide +kernel)
-private theorem c124098 : Nat.primeCounting 124098 = 11656 := advance 96 c124002 (by decide +kernel)
-private theorem c124194 : Nat.primeCounting 124194 = 11666 := advance 96 c124098 (by decide +kernel)
-private theorem c124290 : Nat.primeCounting 124290 = 11672 := advance 96 c124194 (by decide +kernel)
-private theorem c124386 : Nat.primeCounting 124386 = 11684 := advance 96 c124290 (by decide +kernel)
-private theorem c124482 : Nat.primeCounting 124482 = 11691 := advance 96 c124386 (by decide +kernel)
-private theorem c124578 : Nat.primeCounting 124578 = 11700 := advance 96 c124482 (by decide +kernel)
-private theorem c124674 : Nat.primeCounting 124674 = 11705 := advance 96 c124578 (by decide +kernel)
-private theorem c124770 : Nat.primeCounting 124770 = 11715 := advance 96 c124674 (by decide +kernel)
-private theorem c124866 : Nat.primeCounting 124866 = 11725 := advance 96 c124770 (by decide +kernel)
-private theorem c124962 : Nat.primeCounting 124962 = 11730 := advance 96 c124866 (by decide +kernel)
-private theorem c125058 : Nat.primeCounting 125058 = 11738 := advance 96 c124962 (by decide +kernel)
-private theorem c125154 : Nat.primeCounting 125154 = 11748 := advance 96 c125058 (by decide +kernel)
-private theorem c125250 : Nat.primeCounting 125250 = 11756 := advance 96 c125154 (by decide +kernel)
-private theorem c125346 : Nat.primeCounting 125346 = 11764 := advance 96 c125250 (by decide +kernel)
-private theorem c125442 : Nat.primeCounting 125442 = 11773 := advance 96 c125346 (by decide +kernel)
-private theorem c125538 : Nat.primeCounting 125538 = 11779 := advance 96 c125442 (by decide +kernel)
-private theorem c125634 : Nat.primeCounting 125634 = 11786 := advance 96 c125538 (by decide +kernel)
-private theorem c125730 : Nat.primeCounting 125730 = 11797 := advance 96 c125634 (by decide +kernel)
-private theorem c125826 : Nat.primeCounting 125826 = 11807 := advance 96 c125730 (by decide +kernel)
-private theorem c125922 : Nat.primeCounting 125922 = 11812 := advance 96 c125826 (by decide +kernel)
-private theorem c126018 : Nat.primeCounting 126018 = 11821 := advance 96 c125922 (by decide +kernel)
-private theorem c126114 : Nat.primeCounting 126114 = 11831 := advance 96 c126018 (by decide +kernel)
-private theorem c126210 : Nat.primeCounting 126210 = 11837 := advance 96 c126114 (by decide +kernel)
-private theorem c126306 : Nat.primeCounting 126306 = 11845 := advance 96 c126210 (by decide +kernel)
-private theorem c126402 : Nat.primeCounting 126402 = 11854 := advance 96 c126306 (by decide +kernel)
-private theorem c126498 : Nat.primeCounting 126498 = 11864 := advance 96 c126402 (by decide +kernel)
-private theorem c126594 : Nat.primeCounting 126594 = 11870 := advance 96 c126498 (by decide +kernel)
-private theorem c126690 : Nat.primeCounting 126690 = 11877 := advance 96 c126594 (by decide +kernel)
-private theorem c126786 : Nat.primeCounting 126786 = 11888 := advance 96 c126690 (by decide +kernel)
-private theorem c126882 : Nat.primeCounting 126882 = 11894 := advance 96 c126786 (by decide +kernel)
-private theorem c126978 : Nat.primeCounting 126978 = 11900 := advance 96 c126882 (by decide +kernel)
-private theorem c127074 : Nat.primeCounting 127074 = 11905 := advance 96 c126978 (by decide +kernel)
-private theorem c127170 : Nat.primeCounting 127170 = 11913 := advance 96 c127074 (by decide +kernel)
-private theorem c127266 : Nat.primeCounting 127266 = 11921 := advance 96 c127170 (by decide +kernel)
-private theorem c127362 : Nat.primeCounting 127362 = 11930 := advance 96 c127266 (by decide +kernel)
-private theorem c127458 : Nat.primeCounting 127458 = 11937 := advance 96 c127362 (by decide +kernel)
-private theorem c127554 : Nat.primeCounting 127554 = 11944 := advance 96 c127458 (by decide +kernel)
-private theorem c127650 : Nat.primeCounting 127650 = 11954 := advance 96 c127554 (by decide +kernel)
-private theorem c127746 : Nat.primeCounting 127746 = 11967 := advance 96 c127650 (by decide +kernel)
-private theorem c127842 : Nat.primeCounting 127842 = 11974 := advance 96 c127746 (by decide +kernel)
-private theorem c127938 : Nat.primeCounting 127938 = 11983 := advance 96 c127842 (by decide +kernel)
-private theorem c128034 : Nat.primeCounting 128034 = 11989 := advance 96 c127938 (by decide +kernel)
-private theorem c128130 : Nat.primeCounting 128130 = 11995 := advance 96 c128034 (by decide +kernel)
-private theorem c128226 : Nat.primeCounting 128226 = 12004 := advance 96 c128130 (by decide +kernel)
-private theorem c128322 : Nat.primeCounting 128322 = 12012 := advance 96 c128226 (by decide +kernel)
-private theorem c128418 : Nat.primeCounting 128418 = 12023 := advance 96 c128322 (by decide +kernel)
-private theorem c128514 : Nat.primeCounting 128514 = 12033 := advance 96 c128418 (by decide +kernel)
-private theorem c128610 : Nat.primeCounting 128610 = 12041 := advance 96 c128514 (by decide +kernel)
-private theorem c128706 : Nat.primeCounting 128706 = 12050 := advance 96 c128610 (by decide +kernel)
-private theorem c128802 : Nat.primeCounting 128802 = 12055 := advance 96 c128706 (by decide +kernel)
-private theorem c128898 : Nat.primeCounting 128898 = 12064 := advance 96 c128802 (by decide +kernel)
-private theorem c128994 : Nat.primeCounting 128994 = 12076 := advance 96 c128898 (by decide +kernel)
-private theorem c129090 : Nat.primeCounting 129090 = 12084 := advance 96 c128994 (by decide +kernel)
-private theorem c129186 : Nat.primeCounting 129186 = 12090 := advance 96 c129090 (by decide +kernel)
-private theorem c129282 : Nat.primeCounting 129282 = 12100 := advance 96 c129186 (by decide +kernel)
-private theorem c129378 : Nat.primeCounting 129378 = 12107 := advance 96 c129282 (by decide +kernel)
-private theorem c129474 : Nat.primeCounting 129474 = 12117 := advance 96 c129378 (by decide +kernel)
-private theorem c129570 : Nat.primeCounting 129570 = 12127 := advance 96 c129474 (by decide +kernel)
-private theorem c129666 : Nat.primeCounting 129666 = 12136 := advance 96 c129570 (by decide +kernel)
-private theorem c129762 : Nat.primeCounting 129762 = 12143 := advance 96 c129666 (by decide +kernel)
-private theorem c129858 : Nat.primeCounting 129858 = 12149 := advance 96 c129762 (by decide +kernel)
-private theorem c129954 : Nat.primeCounting 129954 = 12156 := advance 96 c129858 (by decide +kernel)
-private theorem c130050 : Nat.primeCounting 130050 = 12163 := advance 96 c129954 (by decide +kernel)
-private theorem c130146 : Nat.primeCounting 130146 = 12172 := advance 96 c130050 (by decide +kernel)
-private theorem c130242 : Nat.primeCounting 130242 = 12180 := advance 96 c130146 (by decide +kernel)
-private theorem c130338 : Nat.primeCounting 130338 = 12188 := advance 96 c130242 (by decide +kernel)
-private theorem c130434 : Nat.primeCounting 130434 = 12198 := advance 96 c130338 (by decide +kernel)
-private theorem c130530 : Nat.primeCounting 130530 = 12208 := advance 96 c130434 (by decide +kernel)
-private theorem c130626 : Nat.primeCounting 130626 = 12215 := advance 96 c130530 (by decide +kernel)
-private theorem c130722 : Nat.primeCounting 130722 = 12226 := advance 96 c130626 (by decide +kernel)
-private theorem c130818 : Nat.primeCounting 130818 = 12233 := advance 96 c130722 (by decide +kernel)
-private theorem c130914 : Nat.primeCounting 130914 = 12238 := advance 96 c130818 (by decide +kernel)
-private theorem c131010 : Nat.primeCounting 131010 = 12245 := advance 96 c130914 (by decide +kernel)
-private theorem c131106 : Nat.primeCounting 131106 = 12252 := advance 96 c131010 (by decide +kernel)
-private theorem c131202 : Nat.primeCounting 131202 = 12258 := advance 96 c131106 (by decide +kernel)
-private theorem c131298 : Nat.primeCounting 131298 = 12267 := advance 96 c131202 (by decide +kernel)
-private theorem c131394 : Nat.primeCounting 131394 = 12275 := advance 96 c131298 (by decide +kernel)
-private theorem c131490 : Nat.primeCounting 131490 = 12284 := advance 96 c131394 (by decide +kernel)
-private theorem c131586 : Nat.primeCounting 131586 = 12291 := advance 96 c131490 (by decide +kernel)
-private theorem c131682 : Nat.primeCounting 131682 = 12298 := advance 96 c131586 (by decide +kernel)
-private theorem c131778 : Nat.primeCounting 131778 = 12309 := advance 96 c131682 (by decide +kernel)
-private theorem c131874 : Nat.primeCounting 131874 = 12316 := advance 96 c131778 (by decide +kernel)
-private theorem c131970 : Nat.primeCounting 131970 = 12327 := advance 96 c131874 (by decide +kernel)
-private theorem c132066 : Nat.primeCounting 132066 = 12332 := advance 96 c131970 (by decide +kernel)
-private theorem c132162 : Nat.primeCounting 132162 = 12339 := advance 96 c132066 (by decide +kernel)
-private theorem c132258 : Nat.primeCounting 132258 = 12347 := advance 96 c132162 (by decide +kernel)
-private theorem c132354 : Nat.primeCounting 132354 = 12355 := advance 96 c132258 (by decide +kernel)
-private theorem c132450 : Nat.primeCounting 132450 = 12364 := advance 96 c132354 (by decide +kernel)
-private theorem c132546 : Nat.primeCounting 132546 = 12373 := advance 96 c132450 (by decide +kernel)
-private theorem c132642 : Nat.primeCounting 132642 = 12381 := advance 96 c132546 (by decide +kernel)
-private theorem c132738 : Nat.primeCounting 132738 = 12391 := advance 96 c132642 (by decide +kernel)
-private theorem c132834 : Nat.primeCounting 132834 = 12399 := advance 96 c132738 (by decide +kernel)
-private theorem c132930 : Nat.primeCounting 132930 = 12407 := advance 96 c132834 (by decide +kernel)
-private theorem c133026 : Nat.primeCounting 133026 = 12415 := advance 96 c132930 (by decide +kernel)
-private theorem c133122 : Nat.primeCounting 133122 = 12426 := advance 96 c133026 (by decide +kernel)
-private theorem c133218 : Nat.primeCounting 133218 = 12433 := advance 96 c133122 (by decide +kernel)
-private theorem c133314 : Nat.primeCounting 133314 = 12441 := advance 96 c133218 (by decide +kernel)
-private theorem c133410 : Nat.primeCounting 133410 = 12451 := advance 96 c133314 (by decide +kernel)
-private theorem c133506 : Nat.primeCounting 133506 = 12458 := advance 96 c133410 (by decide +kernel)
-private theorem c133602 : Nat.primeCounting 133602 = 12465 := advance 96 c133506 (by decide +kernel)
-private theorem c133698 : Nat.primeCounting 133698 = 12473 := advance 96 c133602 (by decide +kernel)
-private theorem c133794 : Nat.primeCounting 133794 = 12480 := advance 96 c133698 (by decide +kernel)
-private theorem c133890 : Nat.primeCounting 133890 = 12488 := advance 96 c133794 (by decide +kernel)
-private theorem c133986 : Nat.primeCounting 133986 = 12494 := advance 96 c133890 (by decide +kernel)
-private theorem c134082 : Nat.primeCounting 134082 = 12503 := advance 96 c133986 (by decide +kernel)
-private theorem c134178 : Nat.primeCounting 134178 = 12511 := advance 96 c134082 (by decide +kernel)
-private theorem c134274 : Nat.primeCounting 134274 = 12520 := advance 96 c134178 (by decide +kernel)
-private theorem c134370 : Nat.primeCounting 134370 = 12531 := advance 96 c134274 (by decide +kernel)
-private theorem c134466 : Nat.primeCounting 134466 = 12537 := advance 96 c134370 (by decide +kernel)
-private theorem c134562 : Nat.primeCounting 134562 = 12542 := advance 96 c134466 (by decide +kernel)
-private theorem c134658 : Nat.primeCounting 134658 = 12549 := advance 96 c134562 (by decide +kernel)
-private theorem c134754 : Nat.primeCounting 134754 = 12558 := advance 96 c134658 (by decide +kernel)
-private theorem c134850 : Nat.primeCounting 134850 = 12563 := advance 96 c134754 (by decide +kernel)
-private theorem c134946 : Nat.primeCounting 134946 = 12572 := advance 96 c134850 (by decide +kernel)
-private theorem c135042 : Nat.primeCounting 135042 = 12580 := advance 96 c134946 (by decide +kernel)
-private theorem c135138 : Nat.primeCounting 135138 = 12588 := advance 96 c135042 (by decide +kernel)
-private theorem c135234 : Nat.primeCounting 135234 = 12596 := advance 96 c135138 (by decide +kernel)
-private theorem c135330 : Nat.primeCounting 135330 = 12605 := advance 96 c135234 (by decide +kernel)
-private theorem c135426 : Nat.primeCounting 135426 = 12613 := advance 96 c135330 (by decide +kernel)
-private theorem c135522 : Nat.primeCounting 135522 = 12624 := advance 96 c135426 (by decide +kernel)
-private theorem c135618 : Nat.primeCounting 135618 = 12635 := advance 96 c135522 (by decide +kernel)
-private theorem c135714 : Nat.primeCounting 135714 = 12643 := advance 96 c135618 (by decide +kernel)
-private theorem c135810 : Nat.primeCounting 135810 = 12652 := advance 96 c135714 (by decide +kernel)
-private theorem c135906 : Nat.primeCounting 135906 = 12659 := advance 96 c135810 (by decide +kernel)
-private theorem c136002 : Nat.primeCounting 136002 = 12665 := advance 96 c135906 (by decide +kernel)
-private theorem c136098 : Nat.primeCounting 136098 = 12673 := advance 96 c136002 (by decide +kernel)
-private theorem c136194 : Nat.primeCounting 136194 = 12681 := advance 96 c136098 (by decide +kernel)
-private theorem c136290 : Nat.primeCounting 136290 = 12689 := advance 96 c136194 (by decide +kernel)
-private theorem c136386 : Nat.primeCounting 136386 = 12700 := advance 96 c136290 (by decide +kernel)
-private theorem c136482 : Nat.primeCounting 136482 = 12712 := advance 96 c136386 (by decide +kernel)
-private theorem c136578 : Nat.primeCounting 136578 = 12723 := advance 96 c136482 (by decide +kernel)
-private theorem c136674 : Nat.primeCounting 136674 = 12730 := advance 96 c136578 (by decide +kernel)
-private theorem c136770 : Nat.primeCounting 136770 = 12740 := advance 96 c136674 (by decide +kernel)
-private theorem c136866 : Nat.primeCounting 136866 = 12747 := advance 96 c136770 (by decide +kernel)
-private theorem c136962 : Nat.primeCounting 136962 = 12754 := advance 96 c136866 (by decide +kernel)
-private theorem c137058 : Nat.primeCounting 137058 = 12762 := advance 96 c136962 (by decide +kernel)
-private theorem c137154 : Nat.primeCounting 137154 = 12771 := advance 96 c137058 (by decide +kernel)
-private theorem c137250 : Nat.primeCounting 137250 = 12779 := advance 96 c137154 (by decide +kernel)
-private theorem c137346 : Nat.primeCounting 137346 = 12786 := advance 96 c137250 (by decide +kernel)
-private theorem c137442 : Nat.primeCounting 137442 = 12796 := advance 96 c137346 (by decide +kernel)
-private theorem c137538 : Nat.primeCounting 137538 = 12805 := advance 96 c137442 (by decide +kernel)
-private theorem c137634 : Nat.primeCounting 137634 = 12812 := advance 96 c137538 (by decide +kernel)
-private theorem c137730 : Nat.primeCounting 137730 = 12819 := advance 96 c137634 (by decide +kernel)
-private theorem c137826 : Nat.primeCounting 137826 = 12825 := advance 96 c137730 (by decide +kernel)
-private theorem c137922 : Nat.primeCounting 137922 = 12833 := advance 96 c137826 (by decide +kernel)
-private theorem c138018 : Nat.primeCounting 138018 = 12842 := advance 96 c137922 (by decide +kernel)
-private theorem c138114 : Nat.primeCounting 138114 = 12851 := advance 96 c138018 (by decide +kernel)
-private theorem c138210 : Nat.primeCounting 138210 = 12860 := advance 96 c138114 (by decide +kernel)
-private theorem c138306 : Nat.primeCounting 138306 = 12866 := advance 96 c138210 (by decide +kernel)
-private theorem c138402 : Nat.primeCounting 138402 = 12875 := advance 96 c138306 (by decide +kernel)
-private theorem c138498 : Nat.primeCounting 138498 = 12885 := advance 96 c138402 (by decide +kernel)
-private theorem c138594 : Nat.primeCounting 138594 = 12895 := advance 96 c138498 (by decide +kernel)
-private theorem c138690 : Nat.primeCounting 138690 = 12904 := advance 96 c138594 (by decide +kernel)
-private theorem c138786 : Nat.primeCounting 138786 = 12908 := advance 96 c138690 (by decide +kernel)
-private theorem c138882 : Nat.primeCounting 138882 = 12916 := advance 96 c138786 (by decide +kernel)
-private theorem c138978 : Nat.primeCounting 138978 = 12926 := advance 96 c138882 (by decide +kernel)
-private theorem c139074 : Nat.primeCounting 139074 = 12929 := advance 96 c138978 (by decide +kernel)
-private theorem c139170 : Nat.primeCounting 139170 = 12936 := advance 96 c139074 (by decide +kernel)
-private theorem c139266 : Nat.primeCounting 139266 = 12941 := advance 96 c139170 (by decide +kernel)
-private theorem c139362 : Nat.primeCounting 139362 = 12953 := advance 96 c139266 (by decide +kernel)
-private theorem c139458 : Nat.primeCounting 139458 = 12963 := advance 96 c139362 (by decide +kernel)
-private theorem c139554 : Nat.primeCounting 139554 = 12971 := advance 96 c139458 (by decide +kernel)
-private theorem c139650 : Nat.primeCounting 139650 = 12978 := advance 96 c139554 (by decide +kernel)
-private theorem c139746 : Nat.primeCounting 139746 = 12987 := advance 96 c139650 (by decide +kernel)
-private theorem c139842 : Nat.primeCounting 139842 = 12995 := advance 96 c139746 (by decide +kernel)
-private theorem c139938 : Nat.primeCounting 139938 = 13002 := advance 96 c139842 (by decide +kernel)
-private theorem c140034 : Nat.primeCounting 140034 = 13011 := advance 96 c139938 (by decide +kernel)
-private theorem c140130 : Nat.primeCounting 140130 = 13017 := advance 96 c140034 (by decide +kernel)
-private theorem c140226 : Nat.primeCounting 140226 = 13026 := advance 96 c140130 (by decide +kernel)
-private theorem c140322 : Nat.primeCounting 140322 = 13035 := advance 96 c140226 (by decide +kernel)
-private theorem c140418 : Nat.primeCounting 140418 = 13044 := advance 96 c140322 (by decide +kernel)
-private theorem c140514 : Nat.primeCounting 140514 = 13051 := advance 96 c140418 (by decide +kernel)
-private theorem c140610 : Nat.primeCounting 140610 = 13060 := advance 96 c140514 (by decide +kernel)
-private theorem c140706 : Nat.primeCounting 140706 = 13071 := advance 96 c140610 (by decide +kernel)
-private theorem c140802 : Nat.primeCounting 140802 = 13080 := advance 96 c140706 (by decide +kernel)
-private theorem c140898 : Nat.primeCounting 140898 = 13091 := advance 96 c140802 (by decide +kernel)
-private theorem c140994 : Nat.primeCounting 140994 = 13097 := advance 96 c140898 (by decide +kernel)
-private theorem c141090 : Nat.primeCounting 141090 = 13103 := advance 96 c140994 (by decide +kernel)
-private theorem c141186 : Nat.primeCounting 141186 = 13111 := advance 96 c141090 (by decide +kernel)
-private theorem c141282 : Nat.primeCounting 141282 = 13121 := advance 96 c141186 (by decide +kernel)
-private theorem c141378 : Nat.primeCounting 141378 = 13129 := advance 96 c141282 (by decide +kernel)
-private theorem c141474 : Nat.primeCounting 141474 = 13135 := advance 96 c141378 (by decide +kernel)
-private theorem c141570 : Nat.primeCounting 141570 = 13143 := advance 96 c141474 (by decide +kernel)
-private theorem c141666 : Nat.primeCounting 141666 = 13152 := advance 96 c141570 (by decide +kernel)
-private theorem c141762 : Nat.primeCounting 141762 = 13163 := advance 96 c141666 (by decide +kernel)
-private theorem c141858 : Nat.primeCounting 141858 = 13173 := advance 96 c141762 (by decide +kernel)
-private theorem c141954 : Nat.primeCounting 141954 = 13180 := advance 96 c141858 (by decide +kernel)
-private theorem c142050 : Nat.primeCounting 142050 = 13189 := advance 96 c141954 (by decide +kernel)
-private theorem c142146 : Nat.primeCounting 142146 = 13196 := advance 96 c142050 (by decide +kernel)
-private theorem c142242 : Nat.primeCounting 142242 = 13208 := advance 96 c142146 (by decide +kernel)
-private theorem c142338 : Nat.primeCounting 142338 = 13212 := advance 96 c142242 (by decide +kernel)
-private theorem c142434 : Nat.primeCounting 142434 = 13220 := advance 96 c142338 (by decide +kernel)
-private theorem c142437 : Nat.primeCounting 142437 = 13220 := advance 3 c142434 (by decide +kernel)
-
-private theorem range6 (n : ℕ) (lo : 6 ≤ n) (hi : n ≤ 29) : Witness n := by
-  interval_cases n
-  · exact witness (k := 2) (by decide) c12 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c7 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c32 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c9 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c70 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c55 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c12 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c13 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c28 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c45 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c32 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c119 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c36 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c57 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c160 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c21 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c110 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c253 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c216 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c375 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c52 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c81 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c28 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c145 (by decide +kernel)
-
-private theorem range30 (n : ℕ) (lo : 30 ≤ n) (hi : n ≤ 53) : Witness n := by
-  interval_cases n
-  · exact witness (k := 13) (by decide) c390 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c155 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c32 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c231 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c70 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c36 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c185 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c76 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c195 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c160 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c205 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c84 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c86 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c572 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c45 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c987 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c288 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c147 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c52 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c636 (by decide +kernel)
-
-private theorem range54 (n : ℕ) (lo : 54 ≤ n) (hi : n ≤ 77) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c162 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c55 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c728 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c57 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c472 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c61 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c310 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c832 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c65 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c871 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c70 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c2272 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c216 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c292 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c222 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c375 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c76 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c231 (by decide +kernel)
-
-private theorem range78 (n : ℕ) (lo : 78 ≤ n) (hi : n ≤ 101) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c390 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c79 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c160 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c81 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c913 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c84 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c510 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c86 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c880 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c89 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c1350 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c273 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c651 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c3325 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c288 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c485 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c297 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c101 (by decide +kernel)
-
-private theorem range102 (n : ℕ) (lo : 102 ≤ n) (hi : n ≤ 125) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c824 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c104 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c1365 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c636 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c749 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c216 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c654 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c110 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c222 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c791 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c228 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c1495 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c351 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c472 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c119 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c121 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c1342 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c615 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c375 (by decide +kernel)
-
-private theorem range126 (n : ℕ) (lo : 126 ≤ n) (hi : n ≤ 149) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c1778 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c1280 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c258 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c390 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c131 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c532 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c938 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c135 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c411 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c139 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c987 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c2272 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c286 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c288 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c145 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c292 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c147 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1332 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c745 (by decide +kernel)
-
-private theorem range150 (n : ℕ) (lo : 150 ≤ n) (hi : n ≤ 173) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 40) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c608 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c459 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c155 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1248 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c314 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c948 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c636 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c160 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c644 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c162 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1467 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c4125 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c996 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c334 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c845 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c510 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c3078 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c172 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c1730 (by decide +kernel)
-
-private theorem range174 (n : ℕ) (lo : 174 ≤ n) (hi : n ≤ 197) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1575 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c880 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c5841 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c712 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c895 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c181 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c728 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c1830 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c185 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c187 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c3591 (by decide +kernel)
-  · exact witness (k := 46) (by decide) c8740 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c382 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1728 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1544 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1746 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c195 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c985 (by decide +kernel)
-
-private theorem range198 (n : ℕ) (lo : 198 ≤ n) (hi : n ≤ 221) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c1791 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c808 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c812 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c205 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c824 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c2484 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c832 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c5434 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c2100 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1266 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c636 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c3621 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1712 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c860 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c216 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c651 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c654 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c5037 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c880 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c2210 (by decide +kernel)
-
-private theorem range222 (n : ℕ) (lo : 222 ≤ n) (hi : n ≤ 245) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c222 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c223 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c675 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1130 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c454 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c228 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c687 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c231 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1398 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c2106 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c6815 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c472 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c948 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c478 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1920 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1928 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c5324 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c2440 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c3920 (by decide +kernel)
-
-private theorem range246 (n : ℕ) (lo : 246 ≤ n) (hi : n ≤ 269) : Witness n := by
-  interval_cases n
-  · exact witness (k := 6) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c2964 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c3968 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c996 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c3500 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1255 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c4788 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c253 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c1778 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c510 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1280 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c771 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c258 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c3626 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c520 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c4437 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c262 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1052 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1060 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c532 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c3738 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c3766 (by decide +kernel)
-
-private theorem range270 (n : ℕ) (lo : 270 ≤ n) (hi : n ≤ 293) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c1350 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c4878 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c273 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1096 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c4125 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c8033 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c278 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c2511 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1405 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1132 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c2272 (by decide +kernel)
-  · exact witness (k := 37) (by decide) c10545 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c286 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c7749 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c288 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c4046 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c2900 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1746 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c292 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1465 (by decide +kernel)
-
-private theorem range294 (n : ℕ) (lo : 294 ≤ n) (hi : n ≤ 317) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c3234 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1180 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c3552 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c297 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c4470 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c897 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c5117 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1212 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c608 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c305 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c5814 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1535 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1854 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c310 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c933 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1248 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1565 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c314 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1575 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c948 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c317 (by decide +kernel)
-
-private theorem range318 (n : ℕ) (lo : 318 ≤ n) (hi : n ≤ 341) : Witness n := by
-  interval_cases n
-  · exact witness (k := 2) (by decide) c636 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1276 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1280 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c2889 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c644 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c323 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1300 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c2282 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c654 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c6232 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c987 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c9570 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c8606 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c996 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c666 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c334 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c4690 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c3360 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c3033 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c5408 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1017 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c341 (by decide +kernel)
-
-private theorem range342 (n : ℕ) (lo : 342 ≤ n) (hi : n ≤ 365) : Witness n := by
-  interval_cases n
-  · exact witness (k := 9) (by decide) c3078 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1029 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1720 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c3105 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1730 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1388 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c349 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2100 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c351 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c6688 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1765 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c6018 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c5680 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c712 (by decide +kernel)
-  · exact witness (k := 37) (by decide) c13209 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c5728 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c359 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c361 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1810 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c9438 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c728 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c730 (by decide +kernel)
-
-private theorem range366 (n : ℕ) (lo : 366 ≤ n) (hi : n ≤ 389) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c1830 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c2936 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1104 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c370 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2226 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c2984 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c10846 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c375 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c754 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c7938 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c8717 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c8740 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c3810 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c382 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c4213 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1920 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c385 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1544 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c387 (by decide +kernel)
-  · exact witness (k := 48) (by decide) c18624 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1556 (by decide +kernel)
-
-private theorem range390 (n : ℕ) (lo : 390 ≤ n) (hi : n ≤ 413) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c390 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c782 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c4716 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1970 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c1975 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c13860 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c3573 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c4776 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c798 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c4400 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c802 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2418 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c808 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c812 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c8547 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c408 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1227 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c9020 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c411 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c824 (by decide +kernel)
-  · exact witness (k := 40) (by decide) c16520 (by decide +kernel)
-
-private theorem range414 (n : ℕ) (lo : 414 ≤ n) (hi : n ≤ 437) : Witness n := by
-  interval_cases n
-  · exact witness (k := 6) (by decide) c2484 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2490 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c832 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2085 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c5434 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c838 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2100 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c421 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1266 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c6768 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c8480 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c14025 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c7242 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c427 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1712 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c9438 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c860 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1724 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1728 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c11258 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c4340 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3480 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c4796 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c437 (by decide +kernel)
-
-private theorem range438 (n : ℕ) (lo : 438 ≤ n) (hi : n ≤ 461) : Witness n := by
-  interval_cases n
-  · exact witness (k := 12) (by decide) c5256 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1317 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c880 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c4851 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2210 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c886 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1332 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c10235 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c8474 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c4470 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2245 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1350 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1804 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1808 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c9513 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c454 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1365 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c14592 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c4113 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3206 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c459 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c5060 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2305 (by decide +kernel)
-
-private theorem range462 (n : ℕ) (lo : 462 ≤ n) (hi : n ≤ 485) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2315 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1392 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1398 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1868 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c938 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c9870 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c8949 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c472 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c6622 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c948 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3325 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1431 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c478 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c479 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1920 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c5772 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1928 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c5324 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c485 (by decide +kernel)
-
-private theorem range486 (n : ℕ) (lo : 486 ≤ n) (hi : n ≤ 509) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1461 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2440 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1467 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3920 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c5401 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c493 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c2964 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c13860 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c3968 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c9443 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c996 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c1996 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3500 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c4008 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c6526 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c503 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c505 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1012 (by decide +kernel)
-  · exact witness (k := 40) (by decide) c20280 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c6604 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2545 (by decide +kernel)
-
-private theorem range510 (n : ℕ) (lo : 510 ≤ n) (hi : n ≤ 533) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c510 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c5621 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2048 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3078 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c6168 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c12875 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c516 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c9306 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3626 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3114 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c520 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c521 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c8352 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c12029 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1048 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1575 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1052 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1054 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3696 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3174 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1060 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c5841 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c532 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c6396 (by decide +kernel)
-
-private theorem range534 (n : ℕ) (lo : 534 ≤ n) (hi : n ≤ 557) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c3738 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c9095 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c4833 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3766 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3234 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c541 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c4878 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c543 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c17985 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c13650 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1094 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1096 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c9333 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c4400 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c14877 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c552 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1106 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c11634 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3885 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c12232 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c557 (by decide +kernel)
-
-private theorem range558 (n : ℕ) (lo : 558 ≤ n) (hi : n ≤ 581) : Witness n := by
-  interval_cases n
-  · exact witness (k := 12) (by decide) c6696 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c559 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c10659 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1686 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c6193 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1130 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1132 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c7938 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2272 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c569 (by decide +kernel)
-  · exact witness (k := 38) (by decide) c21660 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c3997 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c572 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3438 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c14350 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c13225 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1728 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c577 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4046 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2895 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c2900 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5229 (by decide +kernel)
-
-private theorem range582 (n : ℕ) (lo : 582 ≤ n) (hi : n ≤ 605) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c1746 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4081 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c4672 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c585 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c11720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1174 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c19404 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c4712 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1180 (by decide +kernel)
-  · exact witness (k := 39) (by decide) c23049 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3552 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c593 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c16038 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c11305 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c16688 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1791 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5382 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5391 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c600 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1202 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5418 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4221 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c16335 (by decide +kernel)
-
-private theorem range606 (n : ℕ) (lo : 606 ≤ n) (hi : n ≤ 629) : Witness n := by
-  interval_cases n
-  · exact witness (k := 2) (by decide) c1212 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3035 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c608 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c9135 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1830 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3666 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c7356 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2456 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c615 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2468 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1854 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c619 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2484 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1244 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3738 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1248 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c625 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5634 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c8778 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c8792 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c629 (by decide +kernel)
-
-private theorem range630 (n : ℕ) (lo : 630 ≤ n) (hi : n ≤ 653) : Witness n := by
-  interval_cases n
-  · exact witness (k := 16) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c17668 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2528 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1266 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5072 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c3810 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c636 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1911 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1276 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c7029 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1280 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c641 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5136 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c10288 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c644 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1290 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5814 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c6470 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c5841 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1300 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c651 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c9128 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c9795 (by decide +kernel)
-
-private theorem range654 (n : ℕ) (lo : 654 ≤ n) (hi : n ≤ 677) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c654 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c15720 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c10496 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5256 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c7896 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c9226 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c11220 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3305 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c8606 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5304 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c11288 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3325 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c666 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c6670 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1336 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2007 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4690 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1342 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3360 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2692 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c10110 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c675 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5408 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1354 (by decide +kernel)
-
-private theorem range678 (n : ℕ) (lo : 678 ≤ n) (hi : n ≤ 701) : Witness n := by
-  interval_cases n
-  · exact witness (k := 39) (by decide) c26442 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4753 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2724 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3410 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c11611 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4788 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c685 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4802 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c687 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c11696 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4134 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c8983 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3460 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1388 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2085 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c696 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c16728 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c698 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1398 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2100 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c701 (by decide +kernel)
-
-private theorem range702 (n : ℕ) (lo : 702 ≤ n) (hi : n ≤ 725) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c2106 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c703 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c9856 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c9165 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2118 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1414 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c11328 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c6381 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5680 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2844 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c712 (by decide +kernel)
-  · exact witness (k := 41) (by decide) c29233 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c15708 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5720 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5728 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c13623 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1436 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c16537 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2884 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c12996 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c6507 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4344 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c725 (by decide +kernel)
-
-private theorem range726 (n : ℕ) (lo : 726 ≤ n) (hi : n ≤ 749) : Witness n := by
-  interval_cases n
-  · exact witness (k := 13) (by decide) c9438 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4362 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c728 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c7290 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c730 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c5117 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c15372 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c733 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2936 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c16170 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c7360 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4422 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c5912 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c20720 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2964 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2226 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1486 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c6696 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c745 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c2984 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c5229 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c11220 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c749 (by decide +kernel)
-
-private theorem range750 (n : ℕ) (lo : 750 ≤ n) (hi : n ≤ 773) : Witness n := by
-  interval_cases n
-  · exact witness (k := 39) (by decide) c29250 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1502 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c12801 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c754 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c17388 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8327 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c9854 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4554 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c19760 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8371 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3810 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4578 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3820 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8426 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c11505 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3072 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4614 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c7700 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c771 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1544 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1546 (by decide +kernel)
-
-private theorem range774 (n : ℕ) (lo : 774 ≤ n) (hi : n ≤ 797) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c774 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8525 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c18624 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3885 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1556 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3116 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c17940 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c7029 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c782 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c13311 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c14915 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4716 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2361 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c13396 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c7890 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c12640 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c791 (by decide +kernel)
-  · exact witness (k := 38) (by decide) c30096 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2379 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c3970 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c5565 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4776 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6376 (by decide +kernel)
-
-private theorem range798 (n : ℕ) (lo : 798 ≤ n) (hi : n ≤ 821) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c798 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2397 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8000 (by decide +kernel)
-  · exact witness (k := 57) (by decide) c45657 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c802 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c5621 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2418 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c7263 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1618 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1622 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c812 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4878 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8954 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8150 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c28560 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c8987 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c4908 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c13923 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c9020 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1642 (by decide +kernel)
-
-private theorem range822 (n : ℕ) (lo : 822 ≤ n) (hi : n ≤ 845) : Witness n := by
-  interval_cases n
-  · exact witness (k := 18) (by decide) c14796 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c11522 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c824 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4125 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c16520 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c827 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2484 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6632 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2490 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c11634 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c832 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6664 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c13344 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1670 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c6688 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2511 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c838 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c20975 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3360 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8410 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c19366 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1686 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1688 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c845 (by decide +kernel)
-
-private theorem range846 (n : ℕ) (lo : 846 ≤ n) (hi : n ≤ 869) : Witness n := by
-  interval_cases n
-  · exact witness (k := 8) (by decide) c6768 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c11011 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8480 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c11886 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c19550 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c851 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c9372 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c11089 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c13664 (by decide +kernel)
-  · exact witness (k := 40) (by decide) c34200 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1712 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5142 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c9438 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3436 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c860 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c7749 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1724 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c863 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1728 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1730 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c11258 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8670 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4340 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c869 (by decide +kernel)
-
-private theorem range870 (n : ℕ) (lo : 870 ≤ n) (hi : n ≤ 893) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c3480 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c871 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5232 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1746 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8740 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3500 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1754 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1756 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2637 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c880 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c881 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c7938 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c8830 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5304 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c7965 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c886 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c16853 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3552 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1778 (by decide +kernel)
-  · exact witness (k := 88) (by decide) c78320 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8019 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c16056 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2679 (by decide +kernel)
-
-private theorem range894 (n : ℕ) (lo : 894 ≤ n) (hi : n ≤ 917) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c4470 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c895 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4480 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c897 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4490 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2697 (by decide +kernel)
-  · exact witness (k := 38) (by decide) c34200 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1802 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1804 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5418 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1810 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c19026 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8163 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c908 (by decide +kernel)
-  · exact witness (k := 39) (by decide) c35451 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4550 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8199 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c14592 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c913 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4570 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1830 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5496 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6419 (by decide +kernel)
-
-private theorem range918 (n : ℕ) (lo : 918 ≤ n) (hi : n ≤ 941) : Witness n := by
-  interval_cases n
-  · exact witness (k := 19) (by decide) c17442 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c22056 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c7360 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6447 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4610 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8307 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c28675 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c10186 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1854 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8352 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c929 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3724 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c11184 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c933 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1868 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c935 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1874 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c938 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5634 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c21620 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c10351 (by decide +kernel)
-
-private theorem range942 (n : ℕ) (lo : 942 ≤ n) (hi : n ≤ 965) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c10362 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c943 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c11328 (by decide +kernel)
-  · exact witness (k := 43) (by decide) c40635 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6622 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2841 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c948 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6643 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c13300 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c9510 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c9530 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c10494 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c955 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c21032 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1914 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3832 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c14385 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1920 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c961 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5772 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2889 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1928 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2895 (by decide +kernel)
-
-private theorem range966 (n : ℕ) (lo : 966 ≤ n) (hi : n ≤ 989) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5802 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c12584 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5814 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2910 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1942 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6811 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1948 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2925 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c13664 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1954 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6846 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3916 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3920 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c5886 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c6874 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2949 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c16728 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c985 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1972 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c987 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c2964 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c8901 (by decide +kernel)
-
-private theorem range990 (n : ℕ) (lo : 990 ≤ n) (hi : n ≤ 1013) : Witness n := by
-  interval_cases n
-  · exact witness (k := 14) (by decide) c13860 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1982 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c3968 (by decide +kernel)
-  · exact witness (k := 65) (by decide) c64545 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c12922 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4975 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c996 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c4985 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c1996 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c10989 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5000 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c11011 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4008 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1003 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c10040 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9045 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8048 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6042 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3027 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4040 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3033 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1012 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9117 (by decide +kernel)
-
-private theorem range1014 (n : ℕ) (lo : 1014 ≤ n) (hi : n ≤ 1037) : Witness n := by
-  interval_cases n
-  · exact witness (k := 20) (by decide) c20280 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9135 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c12192 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1017 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3054 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4076 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1021 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7154 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c11253 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2048 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c14350 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3078 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4108 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6168 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1029 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c18540 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8248 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7224 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2066 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9306 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3105 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7252 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8296 (by decide +kernel)
-
-private theorem range1038 (n : ℕ) (lo : 1038 ≤ n) (hi : n ≤ 1061) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c3114 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c13507 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4160 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5205 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1042 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7301 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8352 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c20900 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c12552 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9423 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1048 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3147 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2100 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c11561 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1052 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2106 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1054 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c11605 (by decide +kernel)
-  · exact witness (k := 51) (by decide) c53856 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9513 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3174 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2118 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1060 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2122 (by decide +kernel)
-
-private theorem range1062 (n : ℕ) (lo : 1062 ≤ n) (hi : n ≤ 1085) : Witness n := by
-  interval_cases n
-  · exact witness (k := 17) (by decide) c18054 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c20197 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2128 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c12780 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6396 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c37345 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c14952 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1069 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c29960 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c13923 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c20368 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5365 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8592 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c18275 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8608 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c9693 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3234 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1079 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7567 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4328 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7581 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c10840 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4340 (by decide +kernel)
-
-private theorem range1086 (n : ℕ) (lo : 1086 ≤ n) (hi : n ≤ 1109) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c4344 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c21740 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c33728 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c14157 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c20710 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c17456 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c19656 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c12023 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1094 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5475 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1096 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2194 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c15372 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1099 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4400 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3303 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c19836 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c8824 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1104 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2210 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1106 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7749 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c14404 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5545 (by decide +kernel)
-
-private theorem range1110 (n : ℕ) (lo : 1110 ≤ n) (hi : n ≤ 1133) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c12210 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1111 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c12232 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2226 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c10026 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1115 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6696 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3351 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c6708 (by decide +kernel)
-  · exact witness (k := 40) (by decide) c44760 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1120 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5605 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11220 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4492 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3372 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3375 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c22520 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4508 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2258 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1130 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c15834 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1132 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3399 (by decide +kernel)
-
-private theorem range1134 (n : ℕ) (lo : 1134 ≤ n) (hi : n ≤ 1157) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c7938 (by decide +kernel)
-  · exact witness (k := 36) (by decide) c40860 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2272 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11370 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1138 (by decide +kernel)
-  · exact witness (k := 42) (by decide) c47838 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c21660 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2282 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c7994 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c32004 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5720 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c28625 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3438 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c9176 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c32144 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c9192 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c18400 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4604 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4608 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c12683 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c23080 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11550 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8092 (by decide +kernel)
-  · exact witness (k := 42) (by decide) c48594 (by decide +kernel)
-
-private theorem range1158 (n : ℕ) (lo : 1158 ≤ n) (hi : n ≤ 1181) : Witness n := by
-  interval_cases n
-  · exact witness (k := 10) (by decide) c11580 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8113 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3480 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c16254 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c18592 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4652 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c18624 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11650 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c10494 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c23340 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4672 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1169 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c18720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2342 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2346 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1174 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c11750 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c27048 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c14124 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4712 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4716 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1180 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c27163 (by decide +kernel)
-
-private theorem range1182 (n : ℕ) (lo : 1182 ≤ n) (hi : n ≤ 1205) : Witness n := by
-  interval_cases n
-  · exact witness (k := 39) (by decide) c46098 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8281 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3552 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5925 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5930 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4748 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c27324 (by decide +kernel)
-  · exact witness (k := 37) (by decide) c43993 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c16660 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3573 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c16688 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3579 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4776 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c37045 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c5980 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3591 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c17970 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4796 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c37200 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c27623 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1202 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8421 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7224 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2410 (by decide +kernel)
-
-private theorem range1206 (n : ℕ) (lo : 1206 ≤ n) (hi : n ≤ 1229) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c8442 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3621 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2418 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c18150 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c9688 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1212 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c24260 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c9712 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7290 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c14592 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4868 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c15834 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c26818 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2440 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8547 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3666 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1223 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8575 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7356 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1227 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2456 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3687 (by decide +kernel)
-
-private theorem range1230 (n : ℕ) (lo : 1230 ≤ n) (hi : n ≤ 1253) : Witness n := by
-  interval_cases n
-  · exact witness (k := 13) (by decide) c15990 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1231 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3696 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c14796 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2468 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8645 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2472 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3711 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7428 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c19824 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c4960 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c18615 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2484 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c12430 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1244 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2490 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3738 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2494 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1248 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1249 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5000 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c20016 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8764 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6265 (by decide +kernel)
-
-private theorem range1254 (n : ℕ) (lo : 1254 ≤ n) (hi : n ≤ 1277) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c8778 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1255 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c8792 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c12570 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c13838 (by decide +kernel)
-  · exact witness (k := 51) (by decide) c64209 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c17654 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c17668 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c11367 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2528 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5060 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1266 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6335 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5072 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7614 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3810 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c29233 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c11448 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c12730 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10192 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c14025 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1276 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1277 (by decide +kernel)
-
-private theorem range1278 (n : ℕ) (lo : 1278 ≤ n) (hi : n ≤ 1301) : Witness n := by
-  interval_cases n
-  · exact witness (k := 9) (by decide) c11502 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7674 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1280 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c11529 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1282 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c17962 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5136 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1285 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10288 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c14157 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c16744 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2578 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1290 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3873 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c23256 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5172 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6470 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3885 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2592 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c37613 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6490 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c12990 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1300 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13010 (by decide +kernel)
-
-private theorem range1302 (n : ℕ) (lo : 1302 ≤ n) (hi : n ≤ 1325) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c14322 (by decide +kernel)
-  · exact witness (k := 75) (by decide) c97725 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9128 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9135 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c11754 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c14377 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5232 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1309 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c15720 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c14421 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10496 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10504 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2630 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7896 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1317 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9226 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c29018 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c30360 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c11889 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7932 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c7938 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13240 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c19875 (by decide +kernel)
-
-private theorem range1326 (n : ℕ) (lo : 1326 ≤ n) (hi : n ≤ 1349) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c5304 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2654 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c18592 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13290 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13300 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5324 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1332 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c3999 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6670 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c22695 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1336 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2674 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c16056 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c24102 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c34840 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c12069 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1342 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c18802 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c21504 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10760 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2692 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6735 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10784 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9443 (by decide +kernel)
-
-private theorem range1350 (n : ℕ) (lo : 1350 ≤ n) (hi : n ≤ 1373) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c1350 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9457 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5408 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c29766 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1354 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10840 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c28476 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c25783 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c17654 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9513 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c28560 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1361 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2724 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4089 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10912 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1365 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c30052 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c10936 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c23256 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2738 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c15070 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4113 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9604 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5492 (by decide +kernel)
-
-private theorem range1374 (n : ℕ) (lo : 1374 ≤ n) (hi : n ≤ 1397) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c5496 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4125 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c15136 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1377 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4134 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c30338 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c11040 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13810 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9674 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c27660 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9688 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9695 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1386 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c31901 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1388 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c11112 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c13900 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c8346 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1392 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c12537 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c16728 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4185 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6980 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c6985 (by decide +kernel)
-
-private theorem range1398 (n : ℕ) (lo : 1398 ≤ n) (hi : n ≤ 1421) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c1398 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1399 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c22400 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c19614 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c8412 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c28060 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2808 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1405 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2812 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4221 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9856 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7045 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9870 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4233 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c16944 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c16956 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1414 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c19810 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c11328 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c46761 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9926 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c14190 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5680 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c9947 (by decide +kernel)
-
-private theorem range1422 (n : ℕ) (lo : 1422 ≤ n) (hi : n ≤ 1445) : Witness n := by
-  interval_cases n
-  · exact witness (k := 2) (by decide) c2844 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2846 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c15664 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c31350 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c35650 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c28540 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c15708 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7145 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5720 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1431 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5728 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4299 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c50190 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c14350 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1436 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c25866 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c20132 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1439 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c10080 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1441 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2884 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5772 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c12996 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c8670 (by decide +kernel)
-
-private theorem range1446 (n : ℕ) (lo : 1446 ≤ n) (hi : n ≤ 1469) : Witness n := by
-  interval_cases n
-  · exact witness (k := 21) (by decide) c30366 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5788 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4344 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7245 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2900 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c18863 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c21780 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c13077 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4362 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2910 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c10192 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4371 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7290 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c45229 (by decide +kernel)
-  · exact witness (k := 28) (by decide) c40880 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1461 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c11696 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c8778 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c27816 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1465 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7330 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1467 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2936 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2938 (by decide +kernel)
-
-private theorem range1470 (n : ℕ) (lo : 1470 ≤ n) (hi : n ≤ 1493) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c16170 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5884 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7360 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c14730 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4422 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c14750 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1476 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c19201 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c5912 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4437 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c20720 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c39987 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2964 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c14830 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c16324 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c16335 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1486 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1487 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c8928 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2978 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4470 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c16401 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c2984 (by decide +kernel)
-  · exact witness (k := 44) (by decide) c65692 (by decide +kernel)
-
-private theorem range1494 (n : ℕ) (lo : 1494 ≤ n) (hi : n ≤ 1517) : Witness n := by
-  interval_cases n
-  · exact witness (k := 55) (by decide) c82170 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1495 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c52360 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c17964 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c11984 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4497 (by decide +kernel)
-  · exact witness (k := 35) (by decide) c52500 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3002 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1502 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9018 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c30080 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c40635 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c18072 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c15070 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1508 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7545 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6040 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7555 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c19656 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1513 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9084 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c16665 (by decide +kernel)
-  · exact witness (k := 33) (by decide) c50028 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c25789 (by decide +kernel)
-
-private theorem range1518 (n : ℕ) (lo : 1518 ≤ n) (hi : n ≤ 1541) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c4554 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1519 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c19760 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c38025 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c10654 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9138 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12192 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c13725 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4578 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3054 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7640 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c10703 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6120 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12248 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9192 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9198 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c35282 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1535 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3072 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6148 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4614 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3078 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7700 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1541 (by decide +kernel)
-
-private theorem range1542 (n : ℕ) (lo : 1542 ≤ n) (hi : n ≤ 1565) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c6168 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3086 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1544 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c18540 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1546 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c13923 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c26316 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c30980 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12400 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9306 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c18624 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12424 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c32634 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c26435 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1556 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3114 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3116 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4677 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c18720 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c31220 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9372 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3126 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c10948 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1565 (by decide +kernel)
-
-private theorem range1566 (n : ℕ) (lo : 1566 ≤ n) (hi : n ≤ 1589) : Witness n := by
-  interval_cases n
-  · exact witness (k := 25) (by decide) c39150 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c40742 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3136 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12552 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c28260 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c17281 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4716 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9438 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7870 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1575 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c15760 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c15770 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7890 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11053 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12640 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12648 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1582 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3166 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c30096 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9510 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c31720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3174 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c12704 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c17479 (by decide +kernel)
-
-private theorem range1590 (n : ℕ) (lo : 1590 ≤ n) (hi : n ≤ 1613) : Witness n := by
-  interval_cases n
-  · exact witness (k := 12) (by decide) c19080 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6364 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4776 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c7965 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6376 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9570 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4788 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c14373 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11186 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6396 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8000 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c14409 (by decide +kernel)
-  · exact witness (k := 55) (by decide) c88110 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3206 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c20852 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c36915 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c33726 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c22498 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1608 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3218 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4830 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4833 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c35464 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c20969 (by decide +kernel)
-
-private theorem range1614 (n : ℕ) (lo : 1614 ≤ n) (hi : n ≤ 1637) : Witness n := by
-  interval_cases n
-  · exact witness (k := 8) (by decide) c12912 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11305 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1616 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3234 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1618 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4857 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3240 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c25936 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1622 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c22722 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c16240 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4875 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4878 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8135 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c19536 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9774 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8150 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1631 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c42432 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3266 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c21242 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c17985 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4908 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6548 (by decide +kernel)
-
-private theorem range1638 (n : ℕ) (lo : 1638 ≤ n) (hi : n ≤ 1661) : Witness n := by
-  interval_cases n
-  · exact witness (k := 12) (by decide) c19656 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4917 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c26240 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c22974 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1642 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c32860 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c14796 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9870 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11522 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11529 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1648 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c16490 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11550 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6604 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c16520 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c14877 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1654 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13240 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c9936 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8285 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6632 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11613 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c18260 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c14949 (by decide +kernel)
-
-private theorem range1662 (n : ℕ) (lo : 1662 ≤ n) (hi : n ≤ 1685) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c11634 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c18293 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c4992 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c28305 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6664 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c21671 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13344 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c26704 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1670 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10026 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6688 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c36806 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6696 (by decide +kernel)
-  · exact witness (k := 50) (by decide) c83750 (by decide +kernel)
-  · exact witness (k := 31) (by decide) c51956 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6708 (by decide +kernel)
-  · exact witness (k := 44) (by decide) c73832 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5037 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3360 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6724 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8410 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c30294 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c53888 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10110 (by decide +kernel)
-
-private theorem range1686 (n : ℕ) (lo : 1686 ≤ n) (hi : n ≤ 1709) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c1686 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c30366 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1688 (by decide +kernel)
-  · exact witness (k := 37) (by decide) c62493 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13520 (by decide +kernel)
-  · exact witness (k := 27) (by decide) c45657 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6768 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6772 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c25410 (by decide +kernel)
-  · exact witness (k := 53) (by decide) c89835 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8480 (by decide +kernel)
-  · exact witness (k := 38) (by decide) c64486 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11886 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13592 (by decide +kernel)
-  · exact witness (k := 26) (by decide) c44200 (by decide +kernel)
-  · exact witness (k := 36) (by decide) c61236 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c15318 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10218 (by decide +kernel)
-  · exact witness (k := 29) (by decide) c49416 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3410 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c35826 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1707 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13664 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c11963 (by decide +kernel)
-
-private theorem range1710 (n : ℕ) (lo : 1710 ≤ n) (hi : n ≤ 1733) : Witness n := by
-  interval_cases n
-  · exact witness (k := 20) (by decide) c34200 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c22243 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1712 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c27408 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5142 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8575 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c25740 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c13736 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3436 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3438 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3442 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c34440 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5169 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1724 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c37950 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5178 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10362 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1728 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8645 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1730 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c43275 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c22516 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1733 (by decide +kernel)
-
-private theorem range1734 (n : ℕ) (lo : 1734 ≤ n) (hi : n ≤ 1757) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c8670 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5205 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c38192 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c26055 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c20856 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c15651 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3480 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c15669 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c34840 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5229 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5232 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c6980 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1746 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c38434 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8740 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10494 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3500 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c40273 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5256 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c29801 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1754 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c19305 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1756 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c19327 (by decide +kernel)
-
-private theorem range1758 (n : ℕ) (lo : 1758 ≤ n) (hi : n ≤ 1781) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c19338 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c14072 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c14080 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3522 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5286 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c19393 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c19404 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1765 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8830 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c30039 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5304 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10614 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c21240 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7084 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c24808 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c23049 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c24836 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7100 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3552 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3554 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1778 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5337 (by decide +kernel)
-  · exact witness (k := 44) (by decide) c78320 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c17810 (by decide +kernel)
-
-private theorem range1782 (n : ℕ) (lo : 1782 ≤ n) (hi : n ≤ 1805) : Witness n := by
-  interval_cases n
-  · exact witness (k := 9) (by decide) c16038 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c30311 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c16056 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c28560 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c19646 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c14296 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c26820 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10734 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c21480 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1791 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c17920 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8965 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5382 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8975 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7184 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5391 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3596 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c8995 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c34200 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7204 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1802 (by decide +kernel)
-  · exact witness (k := 79) (by decide) c142437 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1804 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c12635 (by decide +kernel)
-
-private theorem range1806 (n : ℕ) (lo : 1806 ≤ n) (hi : n ≤ 1829) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c5418 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c28912 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1808 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5427 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1810 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c21732 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c45300 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3626 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18140 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c16335 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c58112 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10902 (by decide +kernel)
-  · exact witness (k := 30) (by decide) c54540 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1819 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c20020 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c10926 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c21864 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7292 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c14592 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5475 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18260 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9135 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9140 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c38409 (by decide +kernel)
-
-private theorem range1830 (n : ℕ) (lo : 1830 ≤ n) (hi : n ≤ 1853) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c1830 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1831 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5496 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3666 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18340 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c16515 (by decide +kernel)
-  · exact witness (k := 30) (by decide) c55080 (by decide +kernel)
-  · exact witness (k := 21) (by decide) c38577 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c22056 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7356 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7360 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c12887 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c33156 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9215 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c25816 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18450 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c12922 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c24011 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1848 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9245 (by decide +kernel)
-  · exact witness (k := 22) (by decide) c40700 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3702 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11112 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c27795 (by decide +kernel)
-
-private theorem range1854 (n : ℕ) (lo : 1854 ≤ n) (hi : n ≤ 1877) : Witness n := by
-  interval_cases n
-  · exact witness (k := 1) (by decide) c1854 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5565 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c16704 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7428 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1858 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18590 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1860 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3722 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3724 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c18630 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11184 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c26110 (by decide +kernel)
-  · exact witness (k := 61) (by decide) c113826 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c29872 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1868 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3738 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11220 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7484 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11232 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c22476 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1874 (by decide +kernel)
-  · exact witness (k := 18) (by decide) c33750 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5628 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c24401 (by decide +kernel)
-
-private theorem range1878 (n : ℕ) (lo : 1878 ≤ n) (hi : n ≤ 1901) : Witness n := by
-  interval_cases n
-  · exact witness (k := 3) (by decide) c5634 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7516 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c30080 (by decide +kernel)
-  · exact witness (k := 16) (by decide) c30096 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13174 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3766 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c15072 (by decide +kernel)
-  · exact witness (k := 38) (by decide) c71630 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3772 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13209 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11328 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1889 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c47250 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c20801 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c15136 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c20823 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7576 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11370 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c20856 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c22764 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17082 (by decide +kernel)
-  · exact witness (k := 15) (by decide) c28485 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13300 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17109 (by decide +kernel)
-
-private theorem range1902 (n : ℕ) (lo : 1902 ≤ n) (hi : n ≤ 1925) : Witness n := by
-  interval_cases n
-  · exact witness (k := 5) (by decide) c9510 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c19030 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3808 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3810 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9530 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11442 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11448 (by decide +kernel)
-  · exact witness (k := 20) (by decide) c38180 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3820 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1911 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c21032 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3826 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1914 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17235 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3832 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11502 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c24934 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c46056 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1920 (by decide +kernel)
-  · exact witness (k := 23) (by decide) c44183 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7688 (by decide +kernel)
-  · exact witness (k := 30) (by decide) c57690 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5772 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7700 (by decide +kernel)
-
-private theorem range1926 (n : ℕ) (lo : 1926 ≤ n) (hi : n ≤ 1949) : Witness n := by
-  interval_cases n
-  · exact witness (k := 11) (by decide) c21186 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c21197 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1928 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c48225 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7720 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3862 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17388 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7732 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5802 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17415 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c21296 (by decide +kernel)
-  · exact witness (k := 17) (by decide) c32929 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5814 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9695 (by decide +kernel)
-  · exact witness (k := 34) (by decide) c65960 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13587 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1942 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c27202 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1944 (by decide +kernel)
-  · exact witness (k := 12) (by decide) c23340 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c15568 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5841 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1948 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7796 (by decide +kernel)
-
-private theorem range1950 (n : ℕ) (lo : 1950 ≤ n) (hi : n ≤ 1973) : Witness n := by
-  interval_cases n
-  · exact witness (k := 7) (by decide) c13650 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3902 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13664 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17577 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1954 (by decide +kernel)
-  · exact witness (k := 10) (by decide) c19550 (by decide +kernel)
-  · exact witness (k := 11) (by decide) c21516 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13699 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3916 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9795 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3920 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c15688 (by decide +kernel)
-  · exact witness (k := 3) (by decide) c5886 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c47112 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13748 (by decide +kernel)
-  · exact witness (k := 8) (by decide) c15720 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c27524 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7868 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c37392 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9845 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1970 (by decide +kernel)
-  · exact witness (k := 19) (by decide) c37449 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1972 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3946 (by decide +kernel)
-
-private theorem range1974 (n : ℕ) (lo : 1974 ≤ n) (hi : n ≤ 1997) : Witness n := by
-  interval_cases n
-  · exact witness (k := 4) (by decide) c7896 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1975 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13832 (by decide +kernel)
-  · exact witness (k := 25) (by decide) c49425 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11868 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11874 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13860 (by decide +kernel)
-  · exact witness (k := 6) (by decide) c11886 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1982 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c7932 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3968 (by decide +kernel)
-  · exact witness (k := 2) (by decide) c3970 (by decide +kernel)
-  · exact witness (k := 41) (by decide) c81426 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1987 (by decide +kernel)
-  · exact witness (k := 13) (by decide) c25844 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9945 (by decide +kernel)
-  · exact witness (k := 5) (by decide) c9950 (by decide +kernel)
-  · exact witness (k := 24) (by decide) c47784 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c27888 (by decide +kernel)
-  · exact witness (k := 9) (by decide) c17937 (by decide +kernel)
-  · exact witness (k := 32) (by decide) c63808 (by decide +kernel)
-  · exact witness (k := 14) (by decide) c27930 (by decide +kernel)
-  · exact witness (k := 1) (by decide) c1996 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13979 (by decide +kernel)
-
-private theorem range1998 (n : ℕ) (lo : 1998 ≤ n) (hi : n ≤ 2000) : Witness n := by
-  interval_cases n
-  · exact witness (k := 12) (by decide) c23976 (by decide +kernel)
-  · exact witness (k := 7) (by decide) c13993 (by decide +kernel)
-  · exact witness (k := 4) (by decide) c8000 (by decide +kernel)
+-- Check a consecutive run of finite tests with a single kernel computation.
+private def each (f : ℕ → Bool) : ℕ → ℕ → Bool
+  | 0, _ => true
+  | len+1, a => f a && each f len (a+1)
+
+private theorem each_spec (f : ℕ → Bool) (len a : ℕ) (h : each f len a = true)
+    (i : ℕ) (lo : a ≤ i) (hi : i < a+len) : f i = true := by
+  induction len generalizing a with
+  | zero => omega
+  | succ len ih =>
+    simp only [each, Bool.and_eq_true] at h
+    obtain ⟨head,tail⟩ := h
+    by_cases he : i = a
+    · simpa only [he] using head
+    · exact ih (a+1) tail (by omega) (by omega)
+
+-- Each 14-bit digit stores π(64b). Successive differences certify these checkpoints.
+private def countDigits : ℕ :=
+  0xce8339cce67393ce33388ce0737ccddf371cdab365cd77357cd4b34dcd27345ccf7337ccc732bcca7324cc7b318cc4b30bcc132fecbef2f3cbbb2e8cb8b2dbcb5f2d3cb372c8cb0f2becae32b2cab32a9ca8b29cca5728dca2f287ca0727ec9ef274c9bf26bc9a3261c967254c93b247c90b23dc8df232c8af227c88721cc863213c83f20ac8131ffc7eb1f2c7bb1e9c78b1dcc7671d2c73b1c7c70f1bcc6df1b3c6af1a4c673194c63b188c60f17ec5e7176c5c316cc5a3161c56b151c53b145c50313ac4d312dc4ab124c47b119c44f10fc42f105c4070fec3e70f5c3b70e8c3870dbc35b0d0c32b0c8c30f0bec2e30b2c2bb0aac29709fc267092c23b089c20b07ec1db073c1b7067c183058c15704dc127043c0fb036c0cf02dc0a7026c07f01ac05300ec027003c002ff9bfcefefbfa2fe2bf7efdbbf52fcfbf3afc8bf0efc0bedefb3beb6fa6be82f9abe4ef8ebe2af83bdfef7abdd6f71bdaef68bd8ef5dbd56f4ebd26f43bcfaf39bccef2fbc9af20bc6af17bc4af0bbc1af01bbe6ef2bbaeee6bb82edbbb5eed3bb3eecabb0eebfbadaeafbaa2ea3ba7ee9aba56e8dba26e84ba02e7cb9dae73b9c2e69b992e5eb96ae53b93ae49b916e3db8eae35b8b6e28b886e1fb866e12b82ae05b802dfcb7dadf2b7b2de5b786ddab75add1b736dc9b6fedb8b6d6db1b6aeda4b68ad98b652d8eb61ed85b5fad79b5dad6fb5a6d63b57ad58b546d49b516d40b4ead37b4c6d2db49ed22b46ad16b446d0eb422d01b3eecf6b3c6cebb396cdfb36acd1b32acc6b312cc1b2f2cb5b2baca8b28ac9bb24ec8fb22ac87b20ac7bb1cac6bb19ac5eb15ec52b136c4ab112c40b0eec35b0c6c2ab096c1fb06ac12b032c06affabf9afcebf1afb6be8af8abddaf66bd1af3abc9af0abbcaee2bb0aeb2ba6ae92b9dae5eb94ae36b88ae16b7fade6b74adb6b66ad7ab59ad56b4fad2eb46acfeb3aacceb2facaeb24ac76b17ac4ab0dac1eb04ac06afaabd2aefabaeae5ab82ad9ab5aad1ab3aac3aaeaab2aabaaa7aa8aa9daa6aa95aa3aa88aa12a7ea9e2a74a9bea6ba98ea5ea95ea50a93aa48a912a40a8eea34a8bea2aa892a1da866a14a836a09a816a00a7f29f8a7ca9eea7ae9e1a7629d1a72a9c2a6fe9baa6de9b2a6b29a8a6929a1a66a994a62e986a5fe97ca5da973a5aa963a57e959a55294da51e945a4fe93ba4d692fa4aa926a476917a44e90da42e903a3ea8f4a3be8eda39e8e1a37e8dca3568d3a3328c3a2fe8bba2de8b0a2a68a3a276897a24a88ea21a881a1f6874a1ae867a18285ca162854a136848a10e83ea0e6830a0ae826a07e81ba05280fa0228049ffa7fc9fe27f59fc27eb9f9a7e29f727d69f427cc9f167bf9ede7af9eb27a79e8a79c9e5278c9e167819dfa7799dca76c9daa7659d7e7599d5a74e9d2e7429cf67359cc672d9caa7259c7e71a9c4e70b9c126ff9be26f39bc26ea9b966e09b6a6d49b366c49b026ba9ade6b29ab66a59a8a69e9a5e6929a3e68a9a2267f99f267799ca66d99aa665997e658994e64d992664498f663698c6628988661c9856611982a60597fe5f997ca5ec979a5e0976e5d597365c8970a5bf96e65b496be5aa969a59e966a5929636589960e57e95ea57595c656c959255e9562554952e548950e53d94ea53494ba526948651b944a50d942250193f24f793ce4ec93924df936a4d5934a4cf93264c392f64b792ca4af92aa4a2927a498924648d922a48391fe47c91d246f91ae4639176457914e44f911e44390f643790ca42c90aa424907a417904e40c90164008fee3f68fba3e88f923dc8f563d08f263c38efe3ba8eca3ac8ea63a38e6a3978e4238a8e0e37f8dea3758dc23698d8235c8d5e3538d4634d8d1e33f8cea3358cb63288c8a31b8c5e3128c363058bfa2f78bbe2e98b9a2e08b562d08b2a2c38afa2b98ad62ad8aaa2a38a7e29b8a5e2918a2e28589fe27a89d626c89962628976257894624e892624388fe23888ce22c88a622488722178842208880a1fc87d61f087b21e5877e1d787461cb871e1c186f21b686be1a8868e19d864e18f8622184860617c85e217385be16b85a2164857e159854e14f852a14284ea13384ae126848a11c845a110842a10584020f983d60f283b20e783920dd83620d3832a0c482f60b782c20ab82a20a38276099825208e821a08181f207781c606e8196061816a055813e04b811a04180ea03580ca02b808e01e805e013802e0068001ffb7fddff17fb5fe87f91fdd7f61fd47f2dfc67f05fb87ed9fb17eadfa77e85f9f7e59f917e39f867e01f797dd5f707dadf627d71f597d45f497d11f3f7ce9f327cb1f267c89f1d7c5df107c35f067c09efa7bcdeeb7ba1ee07b6ded27b31ec77b09ebe7ae5eb37ab1ea47a81e9d7a55e907a19e8279f5e7779c1e6c79a1e617969e55793de487911e3f78f1e3578b9e2a7899e207865e127839e0b7815e0177e5df577bddea7795de1776ddd37735dc676f5db776c9dab7691d9e7665d95763dd8a7611d7e75e5d7475c1d6b7589d5d7561d547535d4a750dd3f74ddd3274bdd297491d1c745dd0d7429d0573f5cf873c5ceb739dce17381cd87341ccb730dcc172e5cb372b9ca87289c9d7255c8f7225c8471fdc7971d5c7171a5c637171c577145c4b7119c427101c3b70d5c2f7099c207075c167035c097015bfe6ff1bf66fc1be96f91bdd6f61bd06f25bc26ef9bb76ecdbaf6ea9ba26e6db926e29b876e01b7c6dd1b6c6d95b616d75b576d49b4b6d19b406cedb356cbdb276c81b1a6c51b0f6c21b026bf9afa6be1af66bb5ae56b81add6b55ad06b2dac56b0daba6ad9aaf6aa5aa46a85a986a49a8f6a31a876a05a7c69dda7369ada656979a57694da4e6919a4068dda3268b9a27687da1a6851a0e6821a0267f99f667c99ec67959e067699d567499ce67299c366f99b666cd9ac669d99f666198e662998465f997965d596e659595f656d955653d94a651994164e193564c192c64a19226479918644d90d642990663fd8f963c18e963858db63558cc63118c062f18b862c98ac62998a06271896624988b621587e61e987761c186d61a186061698526139849611984060e183260a98236079818604d810602980760057fd5fd17f15fa97e45f6d7d85f497ce5f257c35efd7b95ec97ac5e997a25e7d79a5e5178c5e1d7825df17735dad7695d8575b5d5174b5d1973d5cf17375cc572c5c997225c717145c3970c5c0d6fd5bd56f05bad6e65b7d6d85b416cb5b196c15af56b65ac56aa5a9169c5a596915a2168359ed67559bd669598d65a595164f592964458fd63858cd62f589d61e5865612582560558015fb57dd5f057b15e557815d957515ce57255c556fd5ba56d15ac569559c565d5905635588560957f55e557155ad565558155a554554d552554254f953854c952c549151f5461512543150854014fb53d54ee53ad4e553814db53514cf53294c352f94b852c54ab529949f5265491522148151f947751c146d519d460516d454513d44c511d44250e943750c542a50954205065411502940450013f94fc93ec4f993e14f6d3d34f393c94f113bb4ed53ae4ea13a54e793964e4138a4e1537e4dd93714db13664d8535c4d593524d2d3464d0133b4cc932c4c9931d4c693134c313064c0d2fa4bd12f14bb92e84b892db4b552cf4b252c24af12b74ac52ac4a9529f4a652944a4528a4a1127f49e527349b926a498d25c49592524929246490d23c48d523048a5223486d217483520a481520347ed1f447b51e747791d847511cd47251c346f11b746c91ab46a51a3467919a465918f462518345f117745b5167458915e454d14c451914144dd13344b51274479117444510b441d0fd43dd0f143b10e643890da43490cc43190c042e90b342b10a7429109c425d090422d087421107e41dd07141ad0654181057414504c411504140e903640bd028408d01c405100d40250023ff0ff73fc0fe83f80fdb3f68fd43f40fc63f04fb93ed8fb23ea8fa63e80f9b3e60f913e28f813de8f763db8f693d8cf5e3d64f523d30f443cfcf363cbcf2a3c88f1c3c54f113c28f043bfcef93bd0eeb3b98ee03b64ed33b44ecc3b10ec03ae0eb43ab0ea73a88e9a3a50e903a2ce8439fce7939c8e6c3990e5e3964e523924e4438f0e3a38d4e2f38a4e23386ce173838e0637fcdf937c8dea37a0de1376cdd43730dc53700db836ccdaf36a0da1366cd943624d8335f8d7735c0d68358cd5f356cd56353cd493510d3c34e4d3434b4d253474d163440d0a3414cfd33dccf233a8ce5337ccd83350ccf3328cc332f4cb332bccaa3298c9e3268c95323cc883210c7f31d8c7131acc64316cc573144c4d3118c4030e8c3430a8c203068c14303cc083010bfe2fe0bf32fb4be52f80bd72f38bc82f10bbd2ee0bb12eb4ba82e8cb9f2e60b912e28b842df4b782db8b662d88b5d2d60b502d28b432cf0b362cc4b2a2c8cb1d2c58b102c28b022becafa2bc0aeb2b90add2b5cad12b2cac52afcab92ad0aaf2aa4aa52a7ca9a2a4ca8d2a2ca8429f8a7429b0a672978a572940a4b290ca3a28d0a3028b0a252880a192850a0b280c9fd27d89f227a89e327709d527409cb27109bd26e49b226ac9a226709972640989260897d25d096d259895d255c954253494524fc93824c492a249891e24609132438908240c8fa23d08ee23a08df23688d123288c322f88b722c48ae229889d225088e222088021e887521bc86a21948622170855214484d211883e20e083120a8822206881420388051ffc7fa1fc87ed1fa07e01f647d21f287c21efc7b71ec47aa1e8c79c1e5c7921e347841dfc7781dc876c1d947611d687551d307461d047381cd072c1c9871c1c587101c247021be86f11bac6e41b746d91b486cb1b146ba1ad06ad1a906a01a586911a2c6871a0067b19d867019a46611970653192c645190063818c862c18986211860613182c60417f05f617bc5ea17845da17445ca170c5bd16d05af16985a01668592163458115f457715c456d159455e1564552153054514f853814c452a148c51e145c50f142450313f04f713c04e613844da13444cd13184bf12e04af12a44a01270495122c48511f047611b84671184459115044c111443c10cc42c10904211064414102c4040ff83f50fbc3ea0f843db0f583cd0f1c3be0ed03ad0ea43a10e703940e383890e003790dc43690d8c3590d5034b0d183420ce03300c9c3210c643110c303070bf02f50bb82e30b782d70b382c40b002b90ac82ad0a9029b0a4428b0a1827f09dc26f099c25f0960252093024208f423408b4225086c214083420607f81f607ac1e207781d407341c406f41b706bc1a80684199064418605f417705bc1680578156053414604f813504ac125046c116043410503ec0f203a40de03640cf03180be02d40ac028809a024408701f807301a4061015804c010803600ac01f0048000
+
+private def checkpoint (b : ℕ) : ℕ := (countDigits >>> (14*b)) % 16384
+private def goodStep (b : ℕ) : Bool :=
+  decide (checkpoint b + countGap (b*64) 64 = checkpoint (b+1))
+
+private theorem gap0 : each goodStep 12 0 = true := by decide +kernel
+private theorem gap12 : each goodStep 12 12 = true := by decide +kernel
+private theorem gap24 : each goodStep 12 24 = true := by decide +kernel
+private theorem gap36 : each goodStep 12 36 = true := by decide +kernel
+private theorem gap48 : each goodStep 12 48 = true := by decide +kernel
+private theorem gap60 : each goodStep 12 60 = true := by decide +kernel
+private theorem gap72 : each goodStep 12 72 = true := by decide +kernel
+private theorem gap84 : each goodStep 12 84 = true := by decide +kernel
+private theorem gap96 : each goodStep 12 96 = true := by decide +kernel
+private theorem gap108 : each goodStep 12 108 = true := by decide +kernel
+private theorem gap120 : each goodStep 12 120 = true := by decide +kernel
+private theorem gap132 : each goodStep 12 132 = true := by decide +kernel
+private theorem gap144 : each goodStep 12 144 = true := by decide +kernel
+private theorem gap156 : each goodStep 12 156 = true := by decide +kernel
+private theorem gap168 : each goodStep 12 168 = true := by decide +kernel
+private theorem gap180 : each goodStep 12 180 = true := by decide +kernel
+private theorem gap192 : each goodStep 12 192 = true := by decide +kernel
+private theorem gap204 : each goodStep 12 204 = true := by decide +kernel
+private theorem gap216 : each goodStep 12 216 = true := by decide +kernel
+private theorem gap228 : each goodStep 12 228 = true := by decide +kernel
+private theorem gap240 : each goodStep 12 240 = true := by decide +kernel
+private theorem gap252 : each goodStep 12 252 = true := by decide +kernel
+private theorem gap264 : each goodStep 12 264 = true := by decide +kernel
+private theorem gap276 : each goodStep 12 276 = true := by decide +kernel
+private theorem gap288 : each goodStep 12 288 = true := by decide +kernel
+private theorem gap300 : each goodStep 12 300 = true := by decide +kernel
+private theorem gap312 : each goodStep 12 312 = true := by decide +kernel
+private theorem gap324 : each goodStep 12 324 = true := by decide +kernel
+private theorem gap336 : each goodStep 12 336 = true := by decide +kernel
+private theorem gap348 : each goodStep 12 348 = true := by decide +kernel
+private theorem gap360 : each goodStep 12 360 = true := by decide +kernel
+private theorem gap372 : each goodStep 12 372 = true := by decide +kernel
+private theorem gap384 : each goodStep 12 384 = true := by decide +kernel
+private theorem gap396 : each goodStep 12 396 = true := by decide +kernel
+private theorem gap408 : each goodStep 12 408 = true := by decide +kernel
+private theorem gap420 : each goodStep 12 420 = true := by decide +kernel
+private theorem gap432 : each goodStep 12 432 = true := by decide +kernel
+private theorem gap444 : each goodStep 12 444 = true := by decide +kernel
+private theorem gap456 : each goodStep 12 456 = true := by decide +kernel
+private theorem gap468 : each goodStep 12 468 = true := by decide +kernel
+private theorem gap480 : each goodStep 12 480 = true := by decide +kernel
+private theorem gap492 : each goodStep 12 492 = true := by decide +kernel
+private theorem gap504 : each goodStep 12 504 = true := by decide +kernel
+private theorem gap516 : each goodStep 12 516 = true := by decide +kernel
+private theorem gap528 : each goodStep 12 528 = true := by decide +kernel
+private theorem gap540 : each goodStep 12 540 = true := by decide +kernel
+private theorem gap552 : each goodStep 12 552 = true := by decide +kernel
+private theorem gap564 : each goodStep 12 564 = true := by decide +kernel
+private theorem gap576 : each goodStep 12 576 = true := by decide +kernel
+private theorem gap588 : each goodStep 12 588 = true := by decide +kernel
+private theorem gap600 : each goodStep 12 600 = true := by decide +kernel
+private theorem gap612 : each goodStep 12 612 = true := by decide +kernel
+private theorem gap624 : each goodStep 12 624 = true := by decide +kernel
+private theorem gap636 : each goodStep 12 636 = true := by decide +kernel
+private theorem gap648 : each goodStep 12 648 = true := by decide +kernel
+private theorem gap660 : each goodStep 12 660 = true := by decide +kernel
+private theorem gap672 : each goodStep 12 672 = true := by decide +kernel
+private theorem gap684 : each goodStep 12 684 = true := by decide +kernel
+private theorem gap696 : each goodStep 12 696 = true := by decide +kernel
+private theorem gap708 : each goodStep 12 708 = true := by decide +kernel
+private theorem gap720 : each goodStep 12 720 = true := by decide +kernel
+private theorem gap732 : each goodStep 12 732 = true := by decide +kernel
+private theorem gap744 : each goodStep 12 744 = true := by decide +kernel
+private theorem gap756 : each goodStep 12 756 = true := by decide +kernel
+private theorem gap768 : each goodStep 12 768 = true := by decide +kernel
+private theorem gap780 : each goodStep 12 780 = true := by decide +kernel
+private theorem gap792 : each goodStep 12 792 = true := by decide +kernel
+private theorem gap804 : each goodStep 12 804 = true := by decide +kernel
+private theorem gap816 : each goodStep 12 816 = true := by decide +kernel
+private theorem gap828 : each goodStep 12 828 = true := by decide +kernel
+private theorem gap840 : each goodStep 12 840 = true := by decide +kernel
+private theorem gap852 : each goodStep 12 852 = true := by decide +kernel
+private theorem gap864 : each goodStep 12 864 = true := by decide +kernel
+private theorem gap876 : each goodStep 12 876 = true := by decide +kernel
+private theorem gap888 : each goodStep 12 888 = true := by decide +kernel
+private theorem gap900 : each goodStep 12 900 = true := by decide +kernel
+private theorem gap912 : each goodStep 12 912 = true := by decide +kernel
+private theorem gap924 : each goodStep 12 924 = true := by decide +kernel
+private theorem gap936 : each goodStep 12 936 = true := by decide +kernel
+private theorem gap948 : each goodStep 12 948 = true := by decide +kernel
+private theorem gap960 : each goodStep 12 960 = true := by decide +kernel
+private theorem gap972 : each goodStep 12 972 = true := by decide +kernel
+private theorem gap984 : each goodStep 12 984 = true := by decide +kernel
+private theorem gap996 : each goodStep 12 996 = true := by decide +kernel
+private theorem gap1008 : each goodStep 12 1008 = true := by decide +kernel
+private theorem gap1020 : each goodStep 12 1020 = true := by decide +kernel
+private theorem gap1032 : each goodStep 12 1032 = true := by decide +kernel
+private theorem gap1044 : each goodStep 12 1044 = true := by decide +kernel
+private theorem gap1056 : each goodStep 12 1056 = true := by decide +kernel
+private theorem gap1068 : each goodStep 12 1068 = true := by decide +kernel
+private theorem gap1080 : each goodStep 12 1080 = true := by decide +kernel
+private theorem gap1092 : each goodStep 12 1092 = true := by decide +kernel
+private theorem gap1104 : each goodStep 12 1104 = true := by decide +kernel
+private theorem gap1116 : each goodStep 12 1116 = true := by decide +kernel
+private theorem gap1128 : each goodStep 12 1128 = true := by decide +kernel
+private theorem gap1140 : each goodStep 12 1140 = true := by decide +kernel
+private theorem gap1152 : each goodStep 12 1152 = true := by decide +kernel
+private theorem gap1164 : each goodStep 12 1164 = true := by decide +kernel
+private theorem gap1176 : each goodStep 12 1176 = true := by decide +kernel
+private theorem gap1188 : each goodStep 12 1188 = true := by decide +kernel
+private theorem gap1200 : each goodStep 12 1200 = true := by decide +kernel
+private theorem gap1212 : each goodStep 12 1212 = true := by decide +kernel
+private theorem gap1224 : each goodStep 12 1224 = true := by decide +kernel
+private theorem gap1236 : each goodStep 12 1236 = true := by decide +kernel
+private theorem gap1248 : each goodStep 12 1248 = true := by decide +kernel
+private theorem gap1260 : each goodStep 12 1260 = true := by decide +kernel
+private theorem gap1272 : each goodStep 12 1272 = true := by decide +kernel
+private theorem gap1284 : each goodStep 12 1284 = true := by decide +kernel
+private theorem gap1296 : each goodStep 12 1296 = true := by decide +kernel
+private theorem gap1308 : each goodStep 12 1308 = true := by decide +kernel
+private theorem gap1320 : each goodStep 12 1320 = true := by decide +kernel
+private theorem gap1332 : each goodStep 12 1332 = true := by decide +kernel
+private theorem gap1344 : each goodStep 12 1344 = true := by decide +kernel
+private theorem gap1356 : each goodStep 12 1356 = true := by decide +kernel
+private theorem gap1368 : each goodStep 12 1368 = true := by decide +kernel
+private theorem gap1380 : each goodStep 12 1380 = true := by decide +kernel
+private theorem gap1392 : each goodStep 12 1392 = true := by decide +kernel
+private theorem gap1404 : each goodStep 12 1404 = true := by decide +kernel
+private theorem gap1416 : each goodStep 12 1416 = true := by decide +kernel
+private theorem gap1428 : each goodStep 12 1428 = true := by decide +kernel
+private theorem gap1440 : each goodStep 12 1440 = true := by decide +kernel
+private theorem gap1452 : each goodStep 12 1452 = true := by decide +kernel
+private theorem gap1464 : each goodStep 12 1464 = true := by decide +kernel
+private theorem gap1476 : each goodStep 12 1476 = true := by decide +kernel
+private theorem gap1488 : each goodStep 12 1488 = true := by decide +kernel
+private theorem gap1500 : each goodStep 12 1500 = true := by decide +kernel
+private theorem gap1512 : each goodStep 12 1512 = true := by decide +kernel
+private theorem gap1524 : each goodStep 12 1524 = true := by decide +kernel
+private theorem gap1536 : each goodStep 12 1536 = true := by decide +kernel
+private theorem gap1548 : each goodStep 12 1548 = true := by decide +kernel
+private theorem gap1560 : each goodStep 12 1560 = true := by decide +kernel
+private theorem gap1572 : each goodStep 12 1572 = true := by decide +kernel
+private theorem gap1584 : each goodStep 12 1584 = true := by decide +kernel
+private theorem gap1596 : each goodStep 12 1596 = true := by decide +kernel
+private theorem gap1608 : each goodStep 12 1608 = true := by decide +kernel
+private theorem gap1620 : each goodStep 12 1620 = true := by decide +kernel
+private theorem gap1632 : each goodStep 12 1632 = true := by decide +kernel
+private theorem gap1644 : each goodStep 12 1644 = true := by decide +kernel
+private theorem gap1656 : each goodStep 12 1656 = true := by decide +kernel
+private theorem gap1668 : each goodStep 12 1668 = true := by decide +kernel
+private theorem gap1680 : each goodStep 12 1680 = true := by decide +kernel
+private theorem gap1692 : each goodStep 12 1692 = true := by decide +kernel
+private theorem gap1704 : each goodStep 12 1704 = true := by decide +kernel
+private theorem gap1716 : each goodStep 12 1716 = true := by decide +kernel
+private theorem gap1728 : each goodStep 12 1728 = true := by decide +kernel
+private theorem gap1740 : each goodStep 12 1740 = true := by decide +kernel
+private theorem gap1752 : each goodStep 12 1752 = true := by decide +kernel
+private theorem gap1764 : each goodStep 12 1764 = true := by decide +kernel
+private theorem gap1776 : each goodStep 12 1776 = true := by decide +kernel
+private theorem gap1788 : each goodStep 12 1788 = true := by decide +kernel
+private theorem gap1800 : each goodStep 12 1800 = true := by decide +kernel
+private theorem gap1812 : each goodStep 12 1812 = true := by decide +kernel
+private theorem gap1824 : each goodStep 12 1824 = true := by decide +kernel
+private theorem gap1836 : each goodStep 12 1836 = true := by decide +kernel
+private theorem gap1848 : each goodStep 12 1848 = true := by decide +kernel
+private theorem gap1860 : each goodStep 12 1860 = true := by decide +kernel
+private theorem gap1872 : each goodStep 12 1872 = true := by decide +kernel
+private theorem gap1884 : each goodStep 12 1884 = true := by decide +kernel
+private theorem gap1896 : each goodStep 12 1896 = true := by decide +kernel
+private theorem gap1908 : each goodStep 12 1908 = true := by decide +kernel
+private theorem gap1920 : each goodStep 12 1920 = true := by decide +kernel
+private theorem gap1932 : each goodStep 12 1932 = true := by decide +kernel
+private theorem gap1944 : each goodStep 12 1944 = true := by decide +kernel
+private theorem gap1956 : each goodStep 12 1956 = true := by decide +kernel
+private theorem gap1968 : each goodStep 12 1968 = true := by decide +kernel
+private theorem gap1980 : each goodStep 12 1980 = true := by decide +kernel
+private theorem gap1992 : each goodStep 12 1992 = true := by decide +kernel
+private theorem gap2004 : each goodStep 12 2004 = true := by decide +kernel
+private theorem gap2016 : each goodStep 12 2016 = true := by decide +kernel
+private theorem gap2028 : each goodStep 12 2028 = true := by decide +kernel
+private theorem gap2040 : each goodStep 12 2040 = true := by decide +kernel
+private theorem gap2052 : each goodStep 12 2052 = true := by decide +kernel
+private theorem gap2064 : each goodStep 12 2064 = true := by decide +kernel
+private theorem gap2076 : each goodStep 12 2076 = true := by decide +kernel
+private theorem gap2088 : each goodStep 12 2088 = true := by decide +kernel
+private theorem gap2100 : each goodStep 12 2100 = true := by decide +kernel
+private theorem gap2112 : each goodStep 12 2112 = true := by decide +kernel
+private theorem gap2124 : each goodStep 12 2124 = true := by decide +kernel
+private theorem gap2136 : each goodStep 12 2136 = true := by decide +kernel
+private theorem gap2148 : each goodStep 12 2148 = true := by decide +kernel
+private theorem gap2160 : each goodStep 12 2160 = true := by decide +kernel
+private theorem gap2172 : each goodStep 12 2172 = true := by decide +kernel
+private theorem gap2184 : each goodStep 12 2184 = true := by decide +kernel
+private theorem gap2196 : each goodStep 12 2196 = true := by decide +kernel
+private theorem gap2208 : each goodStep 12 2208 = true := by decide +kernel
+private theorem gap2220 : each goodStep 5 2220 = true := by decide +kernel
+
+private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = true := by
+  by_cases hb93_0 : i < 1116
+  ·
+    by_cases hb46_0 : i < 552
+    ·
+      by_cases hb23_0 : i < 276
+      ·
+        by_cases hb11_0 : i < 132
+        ·
+          by_cases hb5_0 : i < 60
+          ·
+            by_cases hb2_0 : i < 24
+            ·
+              by_cases hb1_0 : i < 12
+              ·
+                exact each_spec goodStep 12 0 gap0 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 12 gap12 i (by omega) (by omega)
+            ·
+              by_cases hb1_24 : i < 36
+              ·
+                exact each_spec goodStep 12 24 gap24 i (by omega) (by omega)
+              ·
+                by_cases hb1_36 : i < 48
+                ·
+                  exact each_spec goodStep 12 36 gap36 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 48 gap48 i (by omega) (by omega)
+          ·
+            by_cases hb3_60 : i < 96
+            ·
+              by_cases hb1_60 : i < 72
+              ·
+                exact each_spec goodStep 12 60 gap60 i (by omega) (by omega)
+              ·
+                by_cases hb1_72 : i < 84
+                ·
+                  exact each_spec goodStep 12 72 gap72 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 84 gap84 i (by omega) (by omega)
+            ·
+              by_cases hb1_96 : i < 108
+              ·
+                exact each_spec goodStep 12 96 gap96 i (by omega) (by omega)
+              ·
+                by_cases hb1_108 : i < 120
+                ·
+                  exact each_spec goodStep 12 108 gap108 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 120 gap120 i (by omega) (by omega)
+        ·
+          by_cases hb6_132 : i < 204
+          ·
+            by_cases hb3_132 : i < 168
+            ·
+              by_cases hb1_132 : i < 144
+              ·
+                exact each_spec goodStep 12 132 gap132 i (by omega) (by omega)
+              ·
+                by_cases hb1_144 : i < 156
+                ·
+                  exact each_spec goodStep 12 144 gap144 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 156 gap156 i (by omega) (by omega)
+            ·
+              by_cases hb1_168 : i < 180
+              ·
+                exact each_spec goodStep 12 168 gap168 i (by omega) (by omega)
+              ·
+                by_cases hb1_180 : i < 192
+                ·
+                  exact each_spec goodStep 12 180 gap180 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 192 gap192 i (by omega) (by omega)
+          ·
+            by_cases hb3_204 : i < 240
+            ·
+              by_cases hb1_204 : i < 216
+              ·
+                exact each_spec goodStep 12 204 gap204 i (by omega) (by omega)
+              ·
+                by_cases hb1_216 : i < 228
+                ·
+                  exact each_spec goodStep 12 216 gap216 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 228 gap228 i (by omega) (by omega)
+            ·
+              by_cases hb1_240 : i < 252
+              ·
+                exact each_spec goodStep 12 240 gap240 i (by omega) (by omega)
+              ·
+                by_cases hb1_252 : i < 264
+                ·
+                  exact each_spec goodStep 12 252 gap252 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 264 gap264 i (by omega) (by omega)
+      ·
+        by_cases hb11_276 : i < 408
+        ·
+          by_cases hb5_276 : i < 336
+          ·
+            by_cases hb2_276 : i < 300
+            ·
+              by_cases hb1_276 : i < 288
+              ·
+                exact each_spec goodStep 12 276 gap276 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 288 gap288 i (by omega) (by omega)
+            ·
+              by_cases hb1_300 : i < 312
+              ·
+                exact each_spec goodStep 12 300 gap300 i (by omega) (by omega)
+              ·
+                by_cases hb1_312 : i < 324
+                ·
+                  exact each_spec goodStep 12 312 gap312 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 324 gap324 i (by omega) (by omega)
+          ·
+            by_cases hb3_336 : i < 372
+            ·
+              by_cases hb1_336 : i < 348
+              ·
+                exact each_spec goodStep 12 336 gap336 i (by omega) (by omega)
+              ·
+                by_cases hb1_348 : i < 360
+                ·
+                  exact each_spec goodStep 12 348 gap348 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 360 gap360 i (by omega) (by omega)
+            ·
+              by_cases hb1_372 : i < 384
+              ·
+                exact each_spec goodStep 12 372 gap372 i (by omega) (by omega)
+              ·
+                by_cases hb1_384 : i < 396
+                ·
+                  exact each_spec goodStep 12 384 gap384 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 396 gap396 i (by omega) (by omega)
+        ·
+          by_cases hb6_408 : i < 480
+          ·
+            by_cases hb3_408 : i < 444
+            ·
+              by_cases hb1_408 : i < 420
+              ·
+                exact each_spec goodStep 12 408 gap408 i (by omega) (by omega)
+              ·
+                by_cases hb1_420 : i < 432
+                ·
+                  exact each_spec goodStep 12 420 gap420 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 432 gap432 i (by omega) (by omega)
+            ·
+              by_cases hb1_444 : i < 456
+              ·
+                exact each_spec goodStep 12 444 gap444 i (by omega) (by omega)
+              ·
+                by_cases hb1_456 : i < 468
+                ·
+                  exact each_spec goodStep 12 456 gap456 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 468 gap468 i (by omega) (by omega)
+          ·
+            by_cases hb3_480 : i < 516
+            ·
+              by_cases hb1_480 : i < 492
+              ·
+                exact each_spec goodStep 12 480 gap480 i (by omega) (by omega)
+              ·
+                by_cases hb1_492 : i < 504
+                ·
+                  exact each_spec goodStep 12 492 gap492 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 504 gap504 i (by omega) (by omega)
+            ·
+              by_cases hb1_516 : i < 528
+              ·
+                exact each_spec goodStep 12 516 gap516 i (by omega) (by omega)
+              ·
+                by_cases hb1_528 : i < 540
+                ·
+                  exact each_spec goodStep 12 528 gap528 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 540 gap540 i (by omega) (by omega)
+    ·
+      by_cases hb23_552 : i < 828
+      ·
+        by_cases hb11_552 : i < 684
+        ·
+          by_cases hb5_552 : i < 612
+          ·
+            by_cases hb2_552 : i < 576
+            ·
+              by_cases hb1_552 : i < 564
+              ·
+                exact each_spec goodStep 12 552 gap552 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 564 gap564 i (by omega) (by omega)
+            ·
+              by_cases hb1_576 : i < 588
+              ·
+                exact each_spec goodStep 12 576 gap576 i (by omega) (by omega)
+              ·
+                by_cases hb1_588 : i < 600
+                ·
+                  exact each_spec goodStep 12 588 gap588 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 600 gap600 i (by omega) (by omega)
+          ·
+            by_cases hb3_612 : i < 648
+            ·
+              by_cases hb1_612 : i < 624
+              ·
+                exact each_spec goodStep 12 612 gap612 i (by omega) (by omega)
+              ·
+                by_cases hb1_624 : i < 636
+                ·
+                  exact each_spec goodStep 12 624 gap624 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 636 gap636 i (by omega) (by omega)
+            ·
+              by_cases hb1_648 : i < 660
+              ·
+                exact each_spec goodStep 12 648 gap648 i (by omega) (by omega)
+              ·
+                by_cases hb1_660 : i < 672
+                ·
+                  exact each_spec goodStep 12 660 gap660 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 672 gap672 i (by omega) (by omega)
+        ·
+          by_cases hb6_684 : i < 756
+          ·
+            by_cases hb3_684 : i < 720
+            ·
+              by_cases hb1_684 : i < 696
+              ·
+                exact each_spec goodStep 12 684 gap684 i (by omega) (by omega)
+              ·
+                by_cases hb1_696 : i < 708
+                ·
+                  exact each_spec goodStep 12 696 gap696 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 708 gap708 i (by omega) (by omega)
+            ·
+              by_cases hb1_720 : i < 732
+              ·
+                exact each_spec goodStep 12 720 gap720 i (by omega) (by omega)
+              ·
+                by_cases hb1_732 : i < 744
+                ·
+                  exact each_spec goodStep 12 732 gap732 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 744 gap744 i (by omega) (by omega)
+          ·
+            by_cases hb3_756 : i < 792
+            ·
+              by_cases hb1_756 : i < 768
+              ·
+                exact each_spec goodStep 12 756 gap756 i (by omega) (by omega)
+              ·
+                by_cases hb1_768 : i < 780
+                ·
+                  exact each_spec goodStep 12 768 gap768 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 780 gap780 i (by omega) (by omega)
+            ·
+              by_cases hb1_792 : i < 804
+              ·
+                exact each_spec goodStep 12 792 gap792 i (by omega) (by omega)
+              ·
+                by_cases hb1_804 : i < 816
+                ·
+                  exact each_spec goodStep 12 804 gap804 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 816 gap816 i (by omega) (by omega)
+      ·
+        by_cases hb12_828 : i < 972
+        ·
+          by_cases hb6_828 : i < 900
+          ·
+            by_cases hb3_828 : i < 864
+            ·
+              by_cases hb1_828 : i < 840
+              ·
+                exact each_spec goodStep 12 828 gap828 i (by omega) (by omega)
+              ·
+                by_cases hb1_840 : i < 852
+                ·
+                  exact each_spec goodStep 12 840 gap840 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 852 gap852 i (by omega) (by omega)
+            ·
+              by_cases hb1_864 : i < 876
+              ·
+                exact each_spec goodStep 12 864 gap864 i (by omega) (by omega)
+              ·
+                by_cases hb1_876 : i < 888
+                ·
+                  exact each_spec goodStep 12 876 gap876 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 888 gap888 i (by omega) (by omega)
+          ·
+            by_cases hb3_900 : i < 936
+            ·
+              by_cases hb1_900 : i < 912
+              ·
+                exact each_spec goodStep 12 900 gap900 i (by omega) (by omega)
+              ·
+                by_cases hb1_912 : i < 924
+                ·
+                  exact each_spec goodStep 12 912 gap912 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 924 gap924 i (by omega) (by omega)
+            ·
+              by_cases hb1_936 : i < 948
+              ·
+                exact each_spec goodStep 12 936 gap936 i (by omega) (by omega)
+              ·
+                by_cases hb1_948 : i < 960
+                ·
+                  exact each_spec goodStep 12 948 gap948 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 960 gap960 i (by omega) (by omega)
+        ·
+          by_cases hb6_972 : i < 1044
+          ·
+            by_cases hb3_972 : i < 1008
+            ·
+              by_cases hb1_972 : i < 984
+              ·
+                exact each_spec goodStep 12 972 gap972 i (by omega) (by omega)
+              ·
+                by_cases hb1_984 : i < 996
+                ·
+                  exact each_spec goodStep 12 984 gap984 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 996 gap996 i (by omega) (by omega)
+            ·
+              by_cases hb1_1008 : i < 1020
+              ·
+                exact each_spec goodStep 12 1008 gap1008 i (by omega) (by omega)
+              ·
+                by_cases hb1_1020 : i < 1032
+                ·
+                  exact each_spec goodStep 12 1020 gap1020 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1032 gap1032 i (by omega) (by omega)
+          ·
+            by_cases hb3_1044 : i < 1080
+            ·
+              by_cases hb1_1044 : i < 1056
+              ·
+                exact each_spec goodStep 12 1044 gap1044 i (by omega) (by omega)
+              ·
+                by_cases hb1_1056 : i < 1068
+                ·
+                  exact each_spec goodStep 12 1056 gap1056 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1068 gap1068 i (by omega) (by omega)
+            ·
+              by_cases hb1_1080 : i < 1092
+              ·
+                exact each_spec goodStep 12 1080 gap1080 i (by omega) (by omega)
+              ·
+                by_cases hb1_1092 : i < 1104
+                ·
+                  exact each_spec goodStep 12 1092 gap1092 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1104 gap1104 i (by omega) (by omega)
+  ·
+    by_cases hb46_1116 : i < 1668
+    ·
+      by_cases hb23_1116 : i < 1392
+      ·
+        by_cases hb11_1116 : i < 1248
+        ·
+          by_cases hb5_1116 : i < 1176
+          ·
+            by_cases hb2_1116 : i < 1140
+            ·
+              by_cases hb1_1116 : i < 1128
+              ·
+                exact each_spec goodStep 12 1116 gap1116 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 1128 gap1128 i (by omega) (by omega)
+            ·
+              by_cases hb1_1140 : i < 1152
+              ·
+                exact each_spec goodStep 12 1140 gap1140 i (by omega) (by omega)
+              ·
+                by_cases hb1_1152 : i < 1164
+                ·
+                  exact each_spec goodStep 12 1152 gap1152 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1164 gap1164 i (by omega) (by omega)
+          ·
+            by_cases hb3_1176 : i < 1212
+            ·
+              by_cases hb1_1176 : i < 1188
+              ·
+                exact each_spec goodStep 12 1176 gap1176 i (by omega) (by omega)
+              ·
+                by_cases hb1_1188 : i < 1200
+                ·
+                  exact each_spec goodStep 12 1188 gap1188 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1200 gap1200 i (by omega) (by omega)
+            ·
+              by_cases hb1_1212 : i < 1224
+              ·
+                exact each_spec goodStep 12 1212 gap1212 i (by omega) (by omega)
+              ·
+                by_cases hb1_1224 : i < 1236
+                ·
+                  exact each_spec goodStep 12 1224 gap1224 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1236 gap1236 i (by omega) (by omega)
+        ·
+          by_cases hb6_1248 : i < 1320
+          ·
+            by_cases hb3_1248 : i < 1284
+            ·
+              by_cases hb1_1248 : i < 1260
+              ·
+                exact each_spec goodStep 12 1248 gap1248 i (by omega) (by omega)
+              ·
+                by_cases hb1_1260 : i < 1272
+                ·
+                  exact each_spec goodStep 12 1260 gap1260 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1272 gap1272 i (by omega) (by omega)
+            ·
+              by_cases hb1_1284 : i < 1296
+              ·
+                exact each_spec goodStep 12 1284 gap1284 i (by omega) (by omega)
+              ·
+                by_cases hb1_1296 : i < 1308
+                ·
+                  exact each_spec goodStep 12 1296 gap1296 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1308 gap1308 i (by omega) (by omega)
+          ·
+            by_cases hb3_1320 : i < 1356
+            ·
+              by_cases hb1_1320 : i < 1332
+              ·
+                exact each_spec goodStep 12 1320 gap1320 i (by omega) (by omega)
+              ·
+                by_cases hb1_1332 : i < 1344
+                ·
+                  exact each_spec goodStep 12 1332 gap1332 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1344 gap1344 i (by omega) (by omega)
+            ·
+              by_cases hb1_1356 : i < 1368
+              ·
+                exact each_spec goodStep 12 1356 gap1356 i (by omega) (by omega)
+              ·
+                by_cases hb1_1368 : i < 1380
+                ·
+                  exact each_spec goodStep 12 1368 gap1368 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1380 gap1380 i (by omega) (by omega)
+      ·
+        by_cases hb11_1392 : i < 1524
+        ·
+          by_cases hb5_1392 : i < 1452
+          ·
+            by_cases hb2_1392 : i < 1416
+            ·
+              by_cases hb1_1392 : i < 1404
+              ·
+                exact each_spec goodStep 12 1392 gap1392 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 1404 gap1404 i (by omega) (by omega)
+            ·
+              by_cases hb1_1416 : i < 1428
+              ·
+                exact each_spec goodStep 12 1416 gap1416 i (by omega) (by omega)
+              ·
+                by_cases hb1_1428 : i < 1440
+                ·
+                  exact each_spec goodStep 12 1428 gap1428 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1440 gap1440 i (by omega) (by omega)
+          ·
+            by_cases hb3_1452 : i < 1488
+            ·
+              by_cases hb1_1452 : i < 1464
+              ·
+                exact each_spec goodStep 12 1452 gap1452 i (by omega) (by omega)
+              ·
+                by_cases hb1_1464 : i < 1476
+                ·
+                  exact each_spec goodStep 12 1464 gap1464 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1476 gap1476 i (by omega) (by omega)
+            ·
+              by_cases hb1_1488 : i < 1500
+              ·
+                exact each_spec goodStep 12 1488 gap1488 i (by omega) (by omega)
+              ·
+                by_cases hb1_1500 : i < 1512
+                ·
+                  exact each_spec goodStep 12 1500 gap1500 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1512 gap1512 i (by omega) (by omega)
+        ·
+          by_cases hb6_1524 : i < 1596
+          ·
+            by_cases hb3_1524 : i < 1560
+            ·
+              by_cases hb1_1524 : i < 1536
+              ·
+                exact each_spec goodStep 12 1524 gap1524 i (by omega) (by omega)
+              ·
+                by_cases hb1_1536 : i < 1548
+                ·
+                  exact each_spec goodStep 12 1536 gap1536 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1548 gap1548 i (by omega) (by omega)
+            ·
+              by_cases hb1_1560 : i < 1572
+              ·
+                exact each_spec goodStep 12 1560 gap1560 i (by omega) (by omega)
+              ·
+                by_cases hb1_1572 : i < 1584
+                ·
+                  exact each_spec goodStep 12 1572 gap1572 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1584 gap1584 i (by omega) (by omega)
+          ·
+            by_cases hb3_1596 : i < 1632
+            ·
+              by_cases hb1_1596 : i < 1608
+              ·
+                exact each_spec goodStep 12 1596 gap1596 i (by omega) (by omega)
+              ·
+                by_cases hb1_1608 : i < 1620
+                ·
+                  exact each_spec goodStep 12 1608 gap1608 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1620 gap1620 i (by omega) (by omega)
+            ·
+              by_cases hb1_1632 : i < 1644
+              ·
+                exact each_spec goodStep 12 1632 gap1632 i (by omega) (by omega)
+              ·
+                by_cases hb1_1644 : i < 1656
+                ·
+                  exact each_spec goodStep 12 1644 gap1644 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1656 gap1656 i (by omega) (by omega)
+    ·
+      by_cases hb23_1668 : i < 1944
+      ·
+        by_cases hb11_1668 : i < 1800
+        ·
+          by_cases hb5_1668 : i < 1728
+          ·
+            by_cases hb2_1668 : i < 1692
+            ·
+              by_cases hb1_1668 : i < 1680
+              ·
+                exact each_spec goodStep 12 1668 gap1668 i (by omega) (by omega)
+              ·
+                exact each_spec goodStep 12 1680 gap1680 i (by omega) (by omega)
+            ·
+              by_cases hb1_1692 : i < 1704
+              ·
+                exact each_spec goodStep 12 1692 gap1692 i (by omega) (by omega)
+              ·
+                by_cases hb1_1704 : i < 1716
+                ·
+                  exact each_spec goodStep 12 1704 gap1704 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1716 gap1716 i (by omega) (by omega)
+          ·
+            by_cases hb3_1728 : i < 1764
+            ·
+              by_cases hb1_1728 : i < 1740
+              ·
+                exact each_spec goodStep 12 1728 gap1728 i (by omega) (by omega)
+              ·
+                by_cases hb1_1740 : i < 1752
+                ·
+                  exact each_spec goodStep 12 1740 gap1740 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1752 gap1752 i (by omega) (by omega)
+            ·
+              by_cases hb1_1764 : i < 1776
+              ·
+                exact each_spec goodStep 12 1764 gap1764 i (by omega) (by omega)
+              ·
+                by_cases hb1_1776 : i < 1788
+                ·
+                  exact each_spec goodStep 12 1776 gap1776 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1788 gap1788 i (by omega) (by omega)
+        ·
+          by_cases hb6_1800 : i < 1872
+          ·
+            by_cases hb3_1800 : i < 1836
+            ·
+              by_cases hb1_1800 : i < 1812
+              ·
+                exact each_spec goodStep 12 1800 gap1800 i (by omega) (by omega)
+              ·
+                by_cases hb1_1812 : i < 1824
+                ·
+                  exact each_spec goodStep 12 1812 gap1812 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1824 gap1824 i (by omega) (by omega)
+            ·
+              by_cases hb1_1836 : i < 1848
+              ·
+                exact each_spec goodStep 12 1836 gap1836 i (by omega) (by omega)
+              ·
+                by_cases hb1_1848 : i < 1860
+                ·
+                  exact each_spec goodStep 12 1848 gap1848 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1860 gap1860 i (by omega) (by omega)
+          ·
+            by_cases hb3_1872 : i < 1908
+            ·
+              by_cases hb1_1872 : i < 1884
+              ·
+                exact each_spec goodStep 12 1872 gap1872 i (by omega) (by omega)
+              ·
+                by_cases hb1_1884 : i < 1896
+                ·
+                  exact each_spec goodStep 12 1884 gap1884 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1896 gap1896 i (by omega) (by omega)
+            ·
+              by_cases hb1_1908 : i < 1920
+              ·
+                exact each_spec goodStep 12 1908 gap1908 i (by omega) (by omega)
+              ·
+                by_cases hb1_1920 : i < 1932
+                ·
+                  exact each_spec goodStep 12 1920 gap1920 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1932 gap1932 i (by omega) (by omega)
+      ·
+        by_cases hb12_1944 : i < 2088
+        ·
+          by_cases hb6_1944 : i < 2016
+          ·
+            by_cases hb3_1944 : i < 1980
+            ·
+              by_cases hb1_1944 : i < 1956
+              ·
+                exact each_spec goodStep 12 1944 gap1944 i (by omega) (by omega)
+              ·
+                by_cases hb1_1956 : i < 1968
+                ·
+                  exact each_spec goodStep 12 1956 gap1956 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 1968 gap1968 i (by omega) (by omega)
+            ·
+              by_cases hb1_1980 : i < 1992
+              ·
+                exact each_spec goodStep 12 1980 gap1980 i (by omega) (by omega)
+              ·
+                by_cases hb1_1992 : i < 2004
+                ·
+                  exact each_spec goodStep 12 1992 gap1992 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2004 gap2004 i (by omega) (by omega)
+          ·
+            by_cases hb3_2016 : i < 2052
+            ·
+              by_cases hb1_2016 : i < 2028
+              ·
+                exact each_spec goodStep 12 2016 gap2016 i (by omega) (by omega)
+              ·
+                by_cases hb1_2028 : i < 2040
+                ·
+                  exact each_spec goodStep 12 2028 gap2028 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2040 gap2040 i (by omega) (by omega)
+            ·
+              by_cases hb1_2052 : i < 2064
+              ·
+                exact each_spec goodStep 12 2052 gap2052 i (by omega) (by omega)
+              ·
+                by_cases hb1_2064 : i < 2076
+                ·
+                  exact each_spec goodStep 12 2064 gap2064 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2076 gap2076 i (by omega) (by omega)
+        ·
+          by_cases hb6_2088 : i < 2160
+          ·
+            by_cases hb3_2088 : i < 2124
+            ·
+              by_cases hb1_2088 : i < 2100
+              ·
+                exact each_spec goodStep 12 2088 gap2088 i (by omega) (by omega)
+              ·
+                by_cases hb1_2100 : i < 2112
+                ·
+                  exact each_spec goodStep 12 2100 gap2100 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2112 gap2112 i (by omega) (by omega)
+            ·
+              by_cases hb1_2124 : i < 2136
+              ·
+                exact each_spec goodStep 12 2124 gap2124 i (by omega) (by omega)
+              ·
+                by_cases hb1_2136 : i < 2148
+                ·
+                  exact each_spec goodStep 12 2136 gap2136 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2148 gap2148 i (by omega) (by omega)
+          ·
+            by_cases hb3_2160 : i < 2196
+            ·
+              by_cases hb1_2160 : i < 2172
+              ·
+                exact each_spec goodStep 12 2160 gap2160 i (by omega) (by omega)
+              ·
+                by_cases hb1_2172 : i < 2184
+                ·
+                  exact each_spec goodStep 12 2172 gap2172 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 12 2184 gap2184 i (by omega) (by omega)
+            ·
+              by_cases hb1_2196 : i < 2208
+              ·
+                exact each_spec goodStep 12 2196 gap2196 i (by omega) (by omega)
+              ·
+                by_cases hb1_2208 : i < 2220
+                ·
+                  exact each_spec goodStep 12 2208 gap2208 i (by omega) (by omega)
+                ·
+                  exact each_spec goodStep 5 2220 gap2220 i (by omega) (by omega)
+
+private theorem checkpoint_spec (b : ℕ) (hb : b ≤ 2225) :
+    Nat.primeCounting (b*64) = checkpoint b := by
+  induction b with
+  | zero => decide +kernel
+  | succ b ih =>
+    have prev := ih (by omega)
+    have step := (of_decide_eq_true (gapAll b (by omega) (by omega)) :
+      checkpoint b + countGap (b*64) 64 = checkpoint (b+1))
+    rw [Nat.succ_mul, countGap_spec, prev, step]
+
+private def lookupCount (t : ℕ) : ℕ :=
+  checkpoint (t/64) + countGap ((t/64)*64) (t%64)
+
+private theorem lookup_spec (t : ℕ) (bound : t/64 ≤ 2225) :
+    Nat.primeCounting t = lookupCount t := by
+  have split : t/64*64 + t%64 = t := by omega
+  calc
+    Nat.primeCounting t = Nat.primeCounting (t/64*64 + t%64) := congrArg Nat.primeCounting split.symm
+    _ = lookupCount t := by rw [countGap_spec, checkpoint_spec _ bound]; rfl
+
+-- Each 7-bit digit stores an independent multiplier k, starting at n = 6.
+private def multiplierDigits : ℕ :=
+  0x1038c0e047201238c050a340a904082010c1c306321c08404049810a4c20e101cc0310082820e2c501121c107080418818047010e88283222c4830824104320458b080cf042e04c0d0c08481042c08228183050408505121c789182c304162059902183824c2010720402031a0c9011818206040483d1c18502040450108241811e181160a0468714382920e1020c2a7848a040c0812a1428a062020c0c2c09e0c8048a046460106048030e06781084c28206102830a2808c0c3c40b202488914b0181040820e1a3820c0c0c885022c583042040b1604581220cb820c14b01080c194120848c1e581850234c810a043032c041940404102103c28320046940e20095047430948684074c15a8f0810d884a049010c8090508081ac087d9042c103012020684220c587122c3840a18401122820714043870c24a011c4018c080c58d04680850c302830628701200818104043881a5818304047152e341371214207120c3040a0c20c16201140c4c101102038514280850c0c5921008d19021c10628301820404895103030828444811804104021410308080970c184040e1410312203073234083228458602342840a0450c3650301048c188188c0b758085830418081162c50236381841a04503141420b0408085024c3080270f85061c103123c6820a0c2150c24202021c08e240452306100840a2ca192c2c1020e10507422070118301870a1c1820208a061c400810a1418c120430a1004b810e1ca071420b03022c184081c18b04444160220182025438d26544012c103810e202821040701126890c0404885060420a14381041e28306125cb070218104102058c02105890e1e58b14045053a08185084818104345880210701120430902045881424b830c10281080848e1c2198b141c0870a1c804020410304045021e108060608382180c08d06080860e140830e08b0d0830308280440f041418704183812e7c20f0614f84063818e4a5c2050a0c3a72e04204185c50104281100210a0914402101c0c38a541c514161021010704033214e07044d501140920706047010408214060c20a0a054060618089042c08b0a343810404412061008e040428116488131a7ca0408283840e0c08312208880a4c69c02391861808991040410312cc5810404582060448c28203810a10683101c189041c41202182031c085870218203023049412041840628308122808416145820a0428d821010e120c08202441870c1020704381820e081030c3430506081860208784045808b141050e0e04187563008b165c301040c0820230202022410b3e084850e20c130e1810502404854e0449504083020498185021408506484d8041098112185090204182041820a0418084021450d0408082120420b0c094101a2c0971c2868802081171410c8106201101004703100c0940a04712042c886168c50b0c0410404044830c0838172281811018385069809014441862610881125c2020a60581040808a0c1078b1014305166830d165c401220c127023c384022410308704020c28b040254381140430d02184920838b822620416520420812401031a38083020c101300418204146870c44087021c88508243a7042008f081410706085010a4440d0a4470c1040c011e38082120c5090404808020858206043080410e1002387090208302080c083080c08418283031e0428236283890404489067099b0219382108411402203831214287020cb990c043a602107020410583260808c02583950404d882208119421c0890218307120c88718045820c1c1020608b9002043072404c8c0c105810a35402025008d101c2022620e06020c5880614184022c504181008106203821c049950418203080c2830a2c08712801812a102030a1c5132e0c105160818c022c40a34102022c100914250803021410d0a0830650080960604a821008304042c10c128c285182010108c00840214581145cb95041809d1014301080c4050408d0502240904a088110a4c0860208205121418902481901228701040cd1d064c10708180821210202020c2810a101810c182930208214220818f023020b0a0430a1c04d814a202080a104813a0878402389051c18702081c20122087010614107024c28e0840606202841610201100808e890c0c095060410506140811410b830604208220c30a34106040208204100c4870a40089102412e263008a020c5040248284421448414049030a2c10632244810804206042008906114040a2408202081100e20084060c0870838083042870b063c28b021408406186820e281010c083861a0440402181a00a0d1980e1818f02284010c0459202080850604283080d00110186950234b05022840c0234083180440c0618a8c02341020a102820a0410c0e0428d0a041821e2458502201820e0818202042870210082
+
+private def multiplier (n : ℕ) : ℕ := (multiplierDigits >>> (7*(n-6))) % 128
+
+private def validWitness (n : ℕ) : Bool :=
+  let k := multiplier n
+  let t := k*n
+  decide (0 < k ∧ k < n ∧ t/64 ≤ 2225) && isPrime (t + lookupCount t)
+
+private theorem row6 : each validWitness 16 6 = true := by decide +kernel
+private theorem row22 : each validWitness 16 22 = true := by decide +kernel
+private theorem row38 : each validWitness 16 38 = true := by decide +kernel
+private theorem row54 : each validWitness 16 54 = true := by decide +kernel
+private theorem row70 : each validWitness 16 70 = true := by decide +kernel
+private theorem row86 : each validWitness 16 86 = true := by decide +kernel
+private theorem row102 : each validWitness 16 102 = true := by decide +kernel
+private theorem row118 : each validWitness 16 118 = true := by decide +kernel
+private theorem row134 : each validWitness 16 134 = true := by decide +kernel
+private theorem row150 : each validWitness 16 150 = true := by decide +kernel
+private theorem row166 : each validWitness 16 166 = true := by decide +kernel
+private theorem row182 : each validWitness 16 182 = true := by decide +kernel
+private theorem row198 : each validWitness 16 198 = true := by decide +kernel
+private theorem row214 : each validWitness 16 214 = true := by decide +kernel
+private theorem row230 : each validWitness 16 230 = true := by decide +kernel
+private theorem row246 : each validWitness 16 246 = true := by decide +kernel
+private theorem row262 : each validWitness 16 262 = true := by decide +kernel
+private theorem row278 : each validWitness 16 278 = true := by decide +kernel
+private theorem row294 : each validWitness 16 294 = true := by decide +kernel
+private theorem row310 : each validWitness 16 310 = true := by decide +kernel
+private theorem row326 : each validWitness 16 326 = true := by decide +kernel
+private theorem row342 : each validWitness 16 342 = true := by decide +kernel
+private theorem row358 : each validWitness 16 358 = true := by decide +kernel
+private theorem row374 : each validWitness 16 374 = true := by decide +kernel
+private theorem row390 : each validWitness 16 390 = true := by decide +kernel
+private theorem row406 : each validWitness 16 406 = true := by decide +kernel
+private theorem row422 : each validWitness 16 422 = true := by decide +kernel
+private theorem row438 : each validWitness 16 438 = true := by decide +kernel
+private theorem row454 : each validWitness 16 454 = true := by decide +kernel
+private theorem row470 : each validWitness 16 470 = true := by decide +kernel
+private theorem row486 : each validWitness 16 486 = true := by decide +kernel
+private theorem row502 : each validWitness 16 502 = true := by decide +kernel
+private theorem row518 : each validWitness 16 518 = true := by decide +kernel
+private theorem row534 : each validWitness 16 534 = true := by decide +kernel
+private theorem row550 : each validWitness 16 550 = true := by decide +kernel
+private theorem row566 : each validWitness 16 566 = true := by decide +kernel
+private theorem row582 : each validWitness 16 582 = true := by decide +kernel
+private theorem row598 : each validWitness 16 598 = true := by decide +kernel
+private theorem row614 : each validWitness 16 614 = true := by decide +kernel
+private theorem row630 : each validWitness 16 630 = true := by decide +kernel
+private theorem row646 : each validWitness 16 646 = true := by decide +kernel
+private theorem row662 : each validWitness 16 662 = true := by decide +kernel
+private theorem row678 : each validWitness 16 678 = true := by decide +kernel
+private theorem row694 : each validWitness 16 694 = true := by decide +kernel
+private theorem row710 : each validWitness 16 710 = true := by decide +kernel
+private theorem row726 : each validWitness 16 726 = true := by decide +kernel
+private theorem row742 : each validWitness 16 742 = true := by decide +kernel
+private theorem row758 : each validWitness 16 758 = true := by decide +kernel
+private theorem row774 : each validWitness 16 774 = true := by decide +kernel
+private theorem row790 : each validWitness 16 790 = true := by decide +kernel
+private theorem row806 : each validWitness 16 806 = true := by decide +kernel
+private theorem row822 : each validWitness 16 822 = true := by decide +kernel
+private theorem row838 : each validWitness 16 838 = true := by decide +kernel
+private theorem row854 : each validWitness 16 854 = true := by decide +kernel
+private theorem row870 : each validWitness 16 870 = true := by decide +kernel
+private theorem row886 : each validWitness 16 886 = true := by decide +kernel
+private theorem row902 : each validWitness 16 902 = true := by decide +kernel
+private theorem row918 : each validWitness 16 918 = true := by decide +kernel
+private theorem row934 : each validWitness 16 934 = true := by decide +kernel
+private theorem row950 : each validWitness 16 950 = true := by decide +kernel
+private theorem row966 : each validWitness 16 966 = true := by decide +kernel
+private theorem row982 : each validWitness 16 982 = true := by decide +kernel
+private theorem row998 : each validWitness 16 998 = true := by decide +kernel
+private theorem row1014 : each validWitness 16 1014 = true := by decide +kernel
+private theorem row1030 : each validWitness 16 1030 = true := by decide +kernel
+private theorem row1046 : each validWitness 16 1046 = true := by decide +kernel
+private theorem row1062 : each validWitness 16 1062 = true := by decide +kernel
+private theorem row1078 : each validWitness 16 1078 = true := by decide +kernel
+private theorem row1094 : each validWitness 16 1094 = true := by decide +kernel
+private theorem row1110 : each validWitness 16 1110 = true := by decide +kernel
+private theorem row1126 : each validWitness 16 1126 = true := by decide +kernel
+private theorem row1142 : each validWitness 16 1142 = true := by decide +kernel
+private theorem row1158 : each validWitness 16 1158 = true := by decide +kernel
+private theorem row1174 : each validWitness 16 1174 = true := by decide +kernel
+private theorem row1190 : each validWitness 16 1190 = true := by decide +kernel
+private theorem row1206 : each validWitness 16 1206 = true := by decide +kernel
+private theorem row1222 : each validWitness 16 1222 = true := by decide +kernel
+private theorem row1238 : each validWitness 16 1238 = true := by decide +kernel
+private theorem row1254 : each validWitness 16 1254 = true := by decide +kernel
+private theorem row1270 : each validWitness 16 1270 = true := by decide +kernel
+private theorem row1286 : each validWitness 16 1286 = true := by decide +kernel
+private theorem row1302 : each validWitness 16 1302 = true := by decide +kernel
+private theorem row1318 : each validWitness 16 1318 = true := by decide +kernel
+private theorem row1334 : each validWitness 16 1334 = true := by decide +kernel
+private theorem row1350 : each validWitness 16 1350 = true := by decide +kernel
+private theorem row1366 : each validWitness 16 1366 = true := by decide +kernel
+private theorem row1382 : each validWitness 16 1382 = true := by decide +kernel
+private theorem row1398 : each validWitness 16 1398 = true := by decide +kernel
+private theorem row1414 : each validWitness 16 1414 = true := by decide +kernel
+private theorem row1430 : each validWitness 16 1430 = true := by decide +kernel
+private theorem row1446 : each validWitness 16 1446 = true := by decide +kernel
+private theorem row1462 : each validWitness 16 1462 = true := by decide +kernel
+private theorem row1478 : each validWitness 16 1478 = true := by decide +kernel
+private theorem row1494 : each validWitness 16 1494 = true := by decide +kernel
+private theorem row1510 : each validWitness 16 1510 = true := by decide +kernel
+private theorem row1526 : each validWitness 16 1526 = true := by decide +kernel
+private theorem row1542 : each validWitness 16 1542 = true := by decide +kernel
+private theorem row1558 : each validWitness 16 1558 = true := by decide +kernel
+private theorem row1574 : each validWitness 16 1574 = true := by decide +kernel
+private theorem row1590 : each validWitness 16 1590 = true := by decide +kernel
+private theorem row1606 : each validWitness 16 1606 = true := by decide +kernel
+private theorem row1622 : each validWitness 16 1622 = true := by decide +kernel
+private theorem row1638 : each validWitness 16 1638 = true := by decide +kernel
+private theorem row1654 : each validWitness 16 1654 = true := by decide +kernel
+private theorem row1670 : each validWitness 16 1670 = true := by decide +kernel
+private theorem row1686 : each validWitness 16 1686 = true := by decide +kernel
+private theorem row1702 : each validWitness 16 1702 = true := by decide +kernel
+private theorem row1718 : each validWitness 16 1718 = true := by decide +kernel
+private theorem row1734 : each validWitness 16 1734 = true := by decide +kernel
+private theorem row1750 : each validWitness 16 1750 = true := by decide +kernel
+private theorem row1766 : each validWitness 16 1766 = true := by decide +kernel
+private theorem row1782 : each validWitness 16 1782 = true := by decide +kernel
+private theorem row1798 : each validWitness 16 1798 = true := by decide +kernel
+private theorem row1814 : each validWitness 16 1814 = true := by decide +kernel
+private theorem row1830 : each validWitness 16 1830 = true := by decide +kernel
+private theorem row1846 : each validWitness 16 1846 = true := by decide +kernel
+private theorem row1862 : each validWitness 16 1862 = true := by decide +kernel
+private theorem row1878 : each validWitness 16 1878 = true := by decide +kernel
+private theorem row1894 : each validWitness 16 1894 = true := by decide +kernel
+private theorem row1910 : each validWitness 16 1910 = true := by decide +kernel
+private theorem row1926 : each validWitness 16 1926 = true := by decide +kernel
+private theorem row1942 : each validWitness 16 1942 = true := by decide +kernel
+private theorem row1958 : each validWitness 16 1958 = true := by decide +kernel
+private theorem row1974 : each validWitness 16 1974 = true := by decide +kernel
+private theorem row1990 : each validWitness 11 1990 = true := by decide +kernel
+
+private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i = true := by
+  by_cases hb62_6 : i < 998
+  ·
+    by_cases hb31_6 : i < 502
+    ·
+      by_cases hb15_6 : i < 246
+      ·
+        by_cases hb7_6 : i < 118
+        ·
+          by_cases hb3_6 : i < 54
+          ·
+            by_cases hb1_6 : i < 22
+            ·
+              exact each_spec validWitness 16 6 row6 i (by omega) (by omega)
+            ·
+              by_cases hb1_22 : i < 38
+              ·
+                exact each_spec validWitness 16 22 row22 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 38 row38 i (by omega) (by omega)
+          ·
+            by_cases hb2_54 : i < 86
+            ·
+              by_cases hb1_54 : i < 70
+              ·
+                exact each_spec validWitness 16 54 row54 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 70 row70 i (by omega) (by omega)
+            ·
+              by_cases hb1_86 : i < 102
+              ·
+                exact each_spec validWitness 16 86 row86 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 102 row102 i (by omega) (by omega)
+        ·
+          by_cases hb4_118 : i < 182
+          ·
+            by_cases hb2_118 : i < 150
+            ·
+              by_cases hb1_118 : i < 134
+              ·
+                exact each_spec validWitness 16 118 row118 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 134 row134 i (by omega) (by omega)
+            ·
+              by_cases hb1_150 : i < 166
+              ·
+                exact each_spec validWitness 16 150 row150 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 166 row166 i (by omega) (by omega)
+          ·
+            by_cases hb2_182 : i < 214
+            ·
+              by_cases hb1_182 : i < 198
+              ·
+                exact each_spec validWitness 16 182 row182 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 198 row198 i (by omega) (by omega)
+            ·
+              by_cases hb1_214 : i < 230
+              ·
+                exact each_spec validWitness 16 214 row214 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 230 row230 i (by omega) (by omega)
+      ·
+        by_cases hb8_246 : i < 374
+        ·
+          by_cases hb4_246 : i < 310
+          ·
+            by_cases hb2_246 : i < 278
+            ·
+              by_cases hb1_246 : i < 262
+              ·
+                exact each_spec validWitness 16 246 row246 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 262 row262 i (by omega) (by omega)
+            ·
+              by_cases hb1_278 : i < 294
+              ·
+                exact each_spec validWitness 16 278 row278 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 294 row294 i (by omega) (by omega)
+          ·
+            by_cases hb2_310 : i < 342
+            ·
+              by_cases hb1_310 : i < 326
+              ·
+                exact each_spec validWitness 16 310 row310 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 326 row326 i (by omega) (by omega)
+            ·
+              by_cases hb1_342 : i < 358
+              ·
+                exact each_spec validWitness 16 342 row342 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 358 row358 i (by omega) (by omega)
+        ·
+          by_cases hb4_374 : i < 438
+          ·
+            by_cases hb2_374 : i < 406
+            ·
+              by_cases hb1_374 : i < 390
+              ·
+                exact each_spec validWitness 16 374 row374 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 390 row390 i (by omega) (by omega)
+            ·
+              by_cases hb1_406 : i < 422
+              ·
+                exact each_spec validWitness 16 406 row406 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 422 row422 i (by omega) (by omega)
+          ·
+            by_cases hb2_438 : i < 470
+            ·
+              by_cases hb1_438 : i < 454
+              ·
+                exact each_spec validWitness 16 438 row438 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 454 row454 i (by omega) (by omega)
+            ·
+              by_cases hb1_470 : i < 486
+              ·
+                exact each_spec validWitness 16 470 row470 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 486 row486 i (by omega) (by omega)
+    ·
+      by_cases hb15_502 : i < 742
+      ·
+        by_cases hb7_502 : i < 614
+        ·
+          by_cases hb3_502 : i < 550
+          ·
+            by_cases hb1_502 : i < 518
+            ·
+              exact each_spec validWitness 16 502 row502 i (by omega) (by omega)
+            ·
+              by_cases hb1_518 : i < 534
+              ·
+                exact each_spec validWitness 16 518 row518 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 534 row534 i (by omega) (by omega)
+          ·
+            by_cases hb2_550 : i < 582
+            ·
+              by_cases hb1_550 : i < 566
+              ·
+                exact each_spec validWitness 16 550 row550 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 566 row566 i (by omega) (by omega)
+            ·
+              by_cases hb1_582 : i < 598
+              ·
+                exact each_spec validWitness 16 582 row582 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 598 row598 i (by omega) (by omega)
+        ·
+          by_cases hb4_614 : i < 678
+          ·
+            by_cases hb2_614 : i < 646
+            ·
+              by_cases hb1_614 : i < 630
+              ·
+                exact each_spec validWitness 16 614 row614 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 630 row630 i (by omega) (by omega)
+            ·
+              by_cases hb1_646 : i < 662
+              ·
+                exact each_spec validWitness 16 646 row646 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 662 row662 i (by omega) (by omega)
+          ·
+            by_cases hb2_678 : i < 710
+            ·
+              by_cases hb1_678 : i < 694
+              ·
+                exact each_spec validWitness 16 678 row678 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 694 row694 i (by omega) (by omega)
+            ·
+              by_cases hb1_710 : i < 726
+              ·
+                exact each_spec validWitness 16 710 row710 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 726 row726 i (by omega) (by omega)
+      ·
+        by_cases hb8_742 : i < 870
+        ·
+          by_cases hb4_742 : i < 806
+          ·
+            by_cases hb2_742 : i < 774
+            ·
+              by_cases hb1_742 : i < 758
+              ·
+                exact each_spec validWitness 16 742 row742 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 758 row758 i (by omega) (by omega)
+            ·
+              by_cases hb1_774 : i < 790
+              ·
+                exact each_spec validWitness 16 774 row774 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 790 row790 i (by omega) (by omega)
+          ·
+            by_cases hb2_806 : i < 838
+            ·
+              by_cases hb1_806 : i < 822
+              ·
+                exact each_spec validWitness 16 806 row806 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 822 row822 i (by omega) (by omega)
+            ·
+              by_cases hb1_838 : i < 854
+              ·
+                exact each_spec validWitness 16 838 row838 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 854 row854 i (by omega) (by omega)
+        ·
+          by_cases hb4_870 : i < 934
+          ·
+            by_cases hb2_870 : i < 902
+            ·
+              by_cases hb1_870 : i < 886
+              ·
+                exact each_spec validWitness 16 870 row870 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 886 row886 i (by omega) (by omega)
+            ·
+              by_cases hb1_902 : i < 918
+              ·
+                exact each_spec validWitness 16 902 row902 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 918 row918 i (by omega) (by omega)
+          ·
+            by_cases hb2_934 : i < 966
+            ·
+              by_cases hb1_934 : i < 950
+              ·
+                exact each_spec validWitness 16 934 row934 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 950 row950 i (by omega) (by omega)
+            ·
+              by_cases hb1_966 : i < 982
+              ·
+                exact each_spec validWitness 16 966 row966 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 982 row982 i (by omega) (by omega)
+  ·
+    by_cases hb31_998 : i < 1494
+    ·
+      by_cases hb15_998 : i < 1238
+      ·
+        by_cases hb7_998 : i < 1110
+        ·
+          by_cases hb3_998 : i < 1046
+          ·
+            by_cases hb1_998 : i < 1014
+            ·
+              exact each_spec validWitness 16 998 row998 i (by omega) (by omega)
+            ·
+              by_cases hb1_1014 : i < 1030
+              ·
+                exact each_spec validWitness 16 1014 row1014 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1030 row1030 i (by omega) (by omega)
+          ·
+            by_cases hb2_1046 : i < 1078
+            ·
+              by_cases hb1_1046 : i < 1062
+              ·
+                exact each_spec validWitness 16 1046 row1046 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1062 row1062 i (by omega) (by omega)
+            ·
+              by_cases hb1_1078 : i < 1094
+              ·
+                exact each_spec validWitness 16 1078 row1078 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1094 row1094 i (by omega) (by omega)
+        ·
+          by_cases hb4_1110 : i < 1174
+          ·
+            by_cases hb2_1110 : i < 1142
+            ·
+              by_cases hb1_1110 : i < 1126
+              ·
+                exact each_spec validWitness 16 1110 row1110 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1126 row1126 i (by omega) (by omega)
+            ·
+              by_cases hb1_1142 : i < 1158
+              ·
+                exact each_spec validWitness 16 1142 row1142 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1158 row1158 i (by omega) (by omega)
+          ·
+            by_cases hb2_1174 : i < 1206
+            ·
+              by_cases hb1_1174 : i < 1190
+              ·
+                exact each_spec validWitness 16 1174 row1174 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1190 row1190 i (by omega) (by omega)
+            ·
+              by_cases hb1_1206 : i < 1222
+              ·
+                exact each_spec validWitness 16 1206 row1206 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1222 row1222 i (by omega) (by omega)
+      ·
+        by_cases hb8_1238 : i < 1366
+        ·
+          by_cases hb4_1238 : i < 1302
+          ·
+            by_cases hb2_1238 : i < 1270
+            ·
+              by_cases hb1_1238 : i < 1254
+              ·
+                exact each_spec validWitness 16 1238 row1238 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1254 row1254 i (by omega) (by omega)
+            ·
+              by_cases hb1_1270 : i < 1286
+              ·
+                exact each_spec validWitness 16 1270 row1270 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1286 row1286 i (by omega) (by omega)
+          ·
+            by_cases hb2_1302 : i < 1334
+            ·
+              by_cases hb1_1302 : i < 1318
+              ·
+                exact each_spec validWitness 16 1302 row1302 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1318 row1318 i (by omega) (by omega)
+            ·
+              by_cases hb1_1334 : i < 1350
+              ·
+                exact each_spec validWitness 16 1334 row1334 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1350 row1350 i (by omega) (by omega)
+        ·
+          by_cases hb4_1366 : i < 1430
+          ·
+            by_cases hb2_1366 : i < 1398
+            ·
+              by_cases hb1_1366 : i < 1382
+              ·
+                exact each_spec validWitness 16 1366 row1366 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1382 row1382 i (by omega) (by omega)
+            ·
+              by_cases hb1_1398 : i < 1414
+              ·
+                exact each_spec validWitness 16 1398 row1398 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1414 row1414 i (by omega) (by omega)
+          ·
+            by_cases hb2_1430 : i < 1462
+            ·
+              by_cases hb1_1430 : i < 1446
+              ·
+                exact each_spec validWitness 16 1430 row1430 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1446 row1446 i (by omega) (by omega)
+            ·
+              by_cases hb1_1462 : i < 1478
+              ·
+                exact each_spec validWitness 16 1462 row1462 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1478 row1478 i (by omega) (by omega)
+    ·
+      by_cases hb16_1494 : i < 1750
+      ·
+        by_cases hb8_1494 : i < 1622
+        ·
+          by_cases hb4_1494 : i < 1558
+          ·
+            by_cases hb2_1494 : i < 1526
+            ·
+              by_cases hb1_1494 : i < 1510
+              ·
+                exact each_spec validWitness 16 1494 row1494 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1510 row1510 i (by omega) (by omega)
+            ·
+              by_cases hb1_1526 : i < 1542
+              ·
+                exact each_spec validWitness 16 1526 row1526 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1542 row1542 i (by omega) (by omega)
+          ·
+            by_cases hb2_1558 : i < 1590
+            ·
+              by_cases hb1_1558 : i < 1574
+              ·
+                exact each_spec validWitness 16 1558 row1558 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1574 row1574 i (by omega) (by omega)
+            ·
+              by_cases hb1_1590 : i < 1606
+              ·
+                exact each_spec validWitness 16 1590 row1590 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1606 row1606 i (by omega) (by omega)
+        ·
+          by_cases hb4_1622 : i < 1686
+          ·
+            by_cases hb2_1622 : i < 1654
+            ·
+              by_cases hb1_1622 : i < 1638
+              ·
+                exact each_spec validWitness 16 1622 row1622 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1638 row1638 i (by omega) (by omega)
+            ·
+              by_cases hb1_1654 : i < 1670
+              ·
+                exact each_spec validWitness 16 1654 row1654 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1670 row1670 i (by omega) (by omega)
+          ·
+            by_cases hb2_1686 : i < 1718
+            ·
+              by_cases hb1_1686 : i < 1702
+              ·
+                exact each_spec validWitness 16 1686 row1686 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1702 row1702 i (by omega) (by omega)
+            ·
+              by_cases hb1_1718 : i < 1734
+              ·
+                exact each_spec validWitness 16 1718 row1718 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1734 row1734 i (by omega) (by omega)
+      ·
+        by_cases hb8_1750 : i < 1878
+        ·
+          by_cases hb4_1750 : i < 1814
+          ·
+            by_cases hb2_1750 : i < 1782
+            ·
+              by_cases hb1_1750 : i < 1766
+              ·
+                exact each_spec validWitness 16 1750 row1750 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1766 row1766 i (by omega) (by omega)
+            ·
+              by_cases hb1_1782 : i < 1798
+              ·
+                exact each_spec validWitness 16 1782 row1782 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1798 row1798 i (by omega) (by omega)
+          ·
+            by_cases hb2_1814 : i < 1846
+            ·
+              by_cases hb1_1814 : i < 1830
+              ·
+                exact each_spec validWitness 16 1814 row1814 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1830 row1830 i (by omega) (by omega)
+            ·
+              by_cases hb1_1846 : i < 1862
+              ·
+                exact each_spec validWitness 16 1846 row1846 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1862 row1862 i (by omega) (by omega)
+        ·
+          by_cases hb4_1878 : i < 1942
+          ·
+            by_cases hb2_1878 : i < 1910
+            ·
+              by_cases hb1_1878 : i < 1894
+              ·
+                exact each_spec validWitness 16 1878 row1878 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1894 row1894 i (by omega) (by omega)
+            ·
+              by_cases hb1_1910 : i < 1926
+              ·
+                exact each_spec validWitness 16 1910 row1910 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1926 row1926 i (by omega) (by omega)
+          ·
+            by_cases hb2_1942 : i < 1974
+            ·
+              by_cases hb1_1942 : i < 1958
+              ·
+                exact each_spec validWitness 16 1942 row1942 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 16 1958 row1958 i (by omega) (by omega)
+            ·
+              by_cases hb1_1974 : i < 1990
+              ·
+                exact each_spec validWitness 16 1974 row1974 i (by omega) (by omega)
+              ·
+                exact each_spec validWitness 11 1990 row1990 i (by omega) (by omega)
 
 theorem OMA.solution : OMA.R_oeis_a237712_R1.H1 := by
-  intro n lo hi
-  by_cases h1013 : n ≤ 1013
-  ·
-    by_cases h509 : n ≤ 509
-    ·
-      by_cases h245 : n ≤ 245
-      ·
-        by_cases h125 : n ≤ 125
-        ·
-          by_cases h53 : n ≤ 53
-          ·
-            by_cases h29 : n ≤ 29
-            ·
-              exact range6 n (by omega) (by omega)
-            ·
-              exact range30 n (by omega) (by omega)
-          ·
-            by_cases h77 : n ≤ 77
-            ·
-              exact range54 n (by omega) (by omega)
-            ·
-              by_cases h101 : n ≤ 101
-              ·
-                exact range78 n (by omega) (by omega)
-              ·
-                exact range102 n (by omega) (by omega)
-        ·
-          by_cases h173 : n ≤ 173
-          ·
-            by_cases h149 : n ≤ 149
-            ·
-              exact range126 n (by omega) (by omega)
-            ·
-              exact range150 n (by omega) (by omega)
-          ·
-            by_cases h197 : n ≤ 197
-            ·
-              exact range174 n (by omega) (by omega)
-            ·
-              by_cases h221 : n ≤ 221
-              ·
-                exact range198 n (by omega) (by omega)
-              ·
-                exact range222 n (by omega) (by omega)
-      ·
-        by_cases h365 : n ≤ 365
-        ·
-          by_cases h293 : n ≤ 293
-          ·
-            by_cases h269 : n ≤ 269
-            ·
-              exact range246 n (by omega) (by omega)
-            ·
-              exact range270 n (by omega) (by omega)
-          ·
-            by_cases h317 : n ≤ 317
-            ·
-              exact range294 n (by omega) (by omega)
-            ·
-              by_cases h341 : n ≤ 341
-              ·
-                exact range318 n (by omega) (by omega)
-              ·
-                exact range342 n (by omega) (by omega)
-        ·
-          by_cases h437 : n ≤ 437
-          ·
-            by_cases h389 : n ≤ 389
-            ·
-              exact range366 n (by omega) (by omega)
-            ·
-              by_cases h413 : n ≤ 413
-              ·
-                exact range390 n (by omega) (by omega)
-              ·
-                exact range414 n (by omega) (by omega)
-          ·
-            by_cases h461 : n ≤ 461
-            ·
-              exact range438 n (by omega) (by omega)
-            ·
-              by_cases h485 : n ≤ 485
-              ·
-                exact range462 n (by omega) (by omega)
-              ·
-                exact range486 n (by omega) (by omega)
-    ·
-      by_cases h749 : n ≤ 749
-      ·
-        by_cases h629 : n ≤ 629
-        ·
-          by_cases h557 : n ≤ 557
-          ·
-            by_cases h533 : n ≤ 533
-            ·
-              exact range510 n (by omega) (by omega)
-            ·
-              exact range534 n (by omega) (by omega)
-          ·
-            by_cases h581 : n ≤ 581
-            ·
-              exact range558 n (by omega) (by omega)
-            ·
-              by_cases h605 : n ≤ 605
-              ·
-                exact range582 n (by omega) (by omega)
-              ·
-                exact range606 n (by omega) (by omega)
-        ·
-          by_cases h677 : n ≤ 677
-          ·
-            by_cases h653 : n ≤ 653
-            ·
-              exact range630 n (by omega) (by omega)
-            ·
-              exact range654 n (by omega) (by omega)
-          ·
-            by_cases h701 : n ≤ 701
-            ·
-              exact range678 n (by omega) (by omega)
-            ·
-              by_cases h725 : n ≤ 725
-              ·
-                exact range702 n (by omega) (by omega)
-              ·
-                exact range726 n (by omega) (by omega)
-      ·
-        by_cases h869 : n ≤ 869
-        ·
-          by_cases h797 : n ≤ 797
-          ·
-            by_cases h773 : n ≤ 773
-            ·
-              exact range750 n (by omega) (by omega)
-            ·
-              exact range774 n (by omega) (by omega)
-          ·
-            by_cases h821 : n ≤ 821
-            ·
-              exact range798 n (by omega) (by omega)
-            ·
-              by_cases h845 : n ≤ 845
-              ·
-                exact range822 n (by omega) (by omega)
-              ·
-                exact range846 n (by omega) (by omega)
-        ·
-          by_cases h941 : n ≤ 941
-          ·
-            by_cases h893 : n ≤ 893
-            ·
-              exact range870 n (by omega) (by omega)
-            ·
-              by_cases h917 : n ≤ 917
-              ·
-                exact range894 n (by omega) (by omega)
-              ·
-                exact range918 n (by omega) (by omega)
-          ·
-            by_cases h965 : n ≤ 965
-            ·
-              exact range942 n (by omega) (by omega)
-            ·
-              by_cases h989 : n ≤ 989
-              ·
-                exact range966 n (by omega) (by omega)
-              ·
-                exact range990 n (by omega) (by omega)
-  ·
-    by_cases h1517 : n ≤ 1517
-    ·
-      by_cases h1253 : n ≤ 1253
-      ·
-        by_cases h1133 : n ≤ 1133
-        ·
-          by_cases h1061 : n ≤ 1061
-          ·
-            by_cases h1037 : n ≤ 1037
-            ·
-              exact range1014 n (by omega) (by omega)
-            ·
-              exact range1038 n (by omega) (by omega)
-          ·
-            by_cases h1085 : n ≤ 1085
-            ·
-              exact range1062 n (by omega) (by omega)
-            ·
-              by_cases h1109 : n ≤ 1109
-              ·
-                exact range1086 n (by omega) (by omega)
-              ·
-                exact range1110 n (by omega) (by omega)
-        ·
-          by_cases h1181 : n ≤ 1181
-          ·
-            by_cases h1157 : n ≤ 1157
-            ·
-              exact range1134 n (by omega) (by omega)
-            ·
-              exact range1158 n (by omega) (by omega)
-          ·
-            by_cases h1205 : n ≤ 1205
-            ·
-              exact range1182 n (by omega) (by omega)
-            ·
-              by_cases h1229 : n ≤ 1229
-              ·
-                exact range1206 n (by omega) (by omega)
-              ·
-                exact range1230 n (by omega) (by omega)
-      ·
-        by_cases h1373 : n ≤ 1373
-        ·
-          by_cases h1301 : n ≤ 1301
-          ·
-            by_cases h1277 : n ≤ 1277
-            ·
-              exact range1254 n (by omega) (by omega)
-            ·
-              exact range1278 n (by omega) (by omega)
-          ·
-            by_cases h1325 : n ≤ 1325
-            ·
-              exact range1302 n (by omega) (by omega)
-            ·
-              by_cases h1349 : n ≤ 1349
-              ·
-                exact range1326 n (by omega) (by omega)
-              ·
-                exact range1350 n (by omega) (by omega)
-        ·
-          by_cases h1445 : n ≤ 1445
-          ·
-            by_cases h1397 : n ≤ 1397
-            ·
-              exact range1374 n (by omega) (by omega)
-            ·
-              by_cases h1421 : n ≤ 1421
-              ·
-                exact range1398 n (by omega) (by omega)
-              ·
-                exact range1422 n (by omega) (by omega)
-          ·
-            by_cases h1469 : n ≤ 1469
-            ·
-              exact range1446 n (by omega) (by omega)
-            ·
-              by_cases h1493 : n ≤ 1493
-              ·
-                exact range1470 n (by omega) (by omega)
-              ·
-                exact range1494 n (by omega) (by omega)
-    ·
-      by_cases h1757 : n ≤ 1757
-      ·
-        by_cases h1637 : n ≤ 1637
-        ·
-          by_cases h1565 : n ≤ 1565
-          ·
-            by_cases h1541 : n ≤ 1541
-            ·
-              exact range1518 n (by omega) (by omega)
-            ·
-              exact range1542 n (by omega) (by omega)
-          ·
-            by_cases h1589 : n ≤ 1589
-            ·
-              exact range1566 n (by omega) (by omega)
-            ·
-              by_cases h1613 : n ≤ 1613
-              ·
-                exact range1590 n (by omega) (by omega)
-              ·
-                exact range1614 n (by omega) (by omega)
-        ·
-          by_cases h1685 : n ≤ 1685
-          ·
-            by_cases h1661 : n ≤ 1661
-            ·
-              exact range1638 n (by omega) (by omega)
-            ·
-              exact range1662 n (by omega) (by omega)
-          ·
-            by_cases h1709 : n ≤ 1709
-            ·
-              exact range1686 n (by omega) (by omega)
-            ·
-              by_cases h1733 : n ≤ 1733
-              ·
-                exact range1710 n (by omega) (by omega)
-              ·
-                exact range1734 n (by omega) (by omega)
-      ·
-        by_cases h1877 : n ≤ 1877
-        ·
-          by_cases h1805 : n ≤ 1805
-          ·
-            by_cases h1781 : n ≤ 1781
-            ·
-              exact range1758 n (by omega) (by omega)
-            ·
-              exact range1782 n (by omega) (by omega)
-          ·
-            by_cases h1829 : n ≤ 1829
-            ·
-              exact range1806 n (by omega) (by omega)
-            ·
-              by_cases h1853 : n ≤ 1853
-              ·
-                exact range1830 n (by omega) (by omega)
-              ·
-                exact range1854 n (by omega) (by omega)
-        ·
-          by_cases h1949 : n ≤ 1949
-          ·
-            by_cases h1901 : n ≤ 1901
-            ·
-              exact range1878 n (by omega) (by omega)
-            ·
-              by_cases h1925 : n ≤ 1925
-              ·
-                exact range1902 n (by omega) (by omega)
-              ·
-                exact range1926 n (by omega) (by omega)
-          ·
-            by_cases h1973 : n ≤ 1973
-            ·
-              exact range1950 n (by omega) (by omega)
-            ·
-              by_cases h1997 : n ≤ 1997
-              ·
-                exact range1974 n (by omega) (by omega)
-              ·
-                exact range1998 n (by omega) (by omega)
+  intro n hlo hhi
+  have h := rowAll n (by omega) (by omega)
+  simp only [validWitness, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨pos, lt, maxBlock⟩, prime⟩ := h
+  refine ⟨multiplier n, pos, lt, ?_⟩
+  rw [lookup_spec _ maxBlock]
+  exact (isPrime_spec _).mp prime
