@@ -725,8 +725,7 @@ theorem OMA.solution : OMA.R_oeis_a253138_R1.H1 := by
   intro n hlo hhi
   apply representation _ (Nat.prime_nth_prime _)
   · apply (Nat.count_le_iff_le_nth Nat.infinite_setOfPred_prime).mp
-    have h : Nat.count Nat.Prime 13 = 5 := by decide +kernel
-    omega
+    exact le_trans (show Nat.count _ 13 ≤ 5 by decide +kernel) (by omega)
   · have hc : Nat.count Nat.Prime 27521 = checkpoint 430 := checkpoint_spec 430 (by decide)
     have hk : 3000 ≤ checkpoint 430 := by decide +kernel
     have h := Nat.nth_lt_of_lt_count (p := Nat.Prime) (n := 27521) (k := n-1) (by omega)
