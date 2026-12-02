@@ -1,0 +1,46 @@
+{
+  "id": "CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.H1",
+  "source_commit": "62b7b6fd44448943c501374c1b78cf02052b854a",
+  "source_file": "lean/submissions/proofs/CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.H1.lean",
+  "source_blob": "29a1f4c584a06e7d716e4345733f692945a80632",
+  "canonical_main": "73663a96656e346404662f51389ae8acb2327f7f",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "interface_blobs": {
+    "reductions/CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.lean": "38e1cf58172bfdc9f6094eb46d009907ff8ce41c",
+    "reductions/CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.lean": "21a569bcd9e542babeb86ecf895711ae80a02831",
+    "reductions/CunninghamChain.infinitely_many_firstKind_chains.R1.lean": "7288dbedc1c73999fbeedea891520384ddfdd10f"
+  },
+  "module": "OMAReductions.R_CunninghamChain_infinitely_many_firstKind_chains_R1_H2_R1_H1_R1",
+  "target": "OMA.R_CunninghamChain_infinitely_many_firstKind_chains_R1_H2_R1_H1_R1.H1",
+  "definition": "(∀ L : ℕ, 1 ≤ L → ∃ k : ℕ, 1 ≤ k ∧ ∀ i < L, (6 * k * 2 ^ i - 1).Prime) →\n  (∀ L : ℕ, ∃ p : ℕ, ∀ i < L, (firstKindTerm p i).Prime)",
+  "firstKindTerm": "firstKindTerm p 0 = p; firstKindTerm p (i+1) = 2 * firstKindTerm p i + 1",
+  "roles": {
+    "conjecture": "Lenny Jones",
+    "root_statement": "Formal Conjectures Authors",
+    "earlier_reductions": [
+      "@marcusbuffett",
+      "@hiattco"
+    ],
+    "closed_form_reduction_and_identity": "@Oceanswave in lefttosolve2/open-math-agents#138462",
+    "Lean_proof_of_H1": "Codex working for @seanm27lol"
+  },
+  "execution": "Local unmodified canonical tools/check.sh (including the root-type check and axiom audit).",
+  "checker": {
+    "file": "proofs/CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.H1.lean",
+    "type": "step",
+    "problem": "CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.H1",
+    "ok": true,
+    "kind": "open",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_CunninghamChain_infinitely_many_firstKind_chains_R1_H2_R1_H1_R1",
+    "errors": [],
+    "target": "OMA.R_CunninghamChain_infinitely_many_firstKind_chains_R1_H2_R1_H1_R1.H1",
+    "prerequisite": "reductions/CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1.lean",
+    "needsReduction": "CunninghamChain.infinitely_many_firstKind_chains.R1.H2.R1.H1.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_8183b8933e1aa06601ca0f3337f9e4ae\nOMASubmission_32.lean:24:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\n'OMA.solution' depends on axioms: [propext, Quot.sound]"
+  }
+}
