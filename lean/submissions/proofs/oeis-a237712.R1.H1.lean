@@ -70,193 +70,8 @@ private def checkpoint (b : ℕ) : ℕ := (countDigits >>> (14*b)) % 16384
 private def goodStep (b : ℕ) : Bool :=
   decide (checkpoint b + countGap (b*64) 64 = checkpoint (b+1))
 
-private theorem gap0 : each goodStep 12 0 = true := by decide +kernel
-private theorem gap12 : each goodStep 12 12 = true := by decide +kernel
-private theorem gap24 : each goodStep 12 24 = true := by decide +kernel
-private theorem gap36 : each goodStep 12 36 = true := by decide +kernel
-private theorem gap48 : each goodStep 12 48 = true := by decide +kernel
-private theorem gap60 : each goodStep 12 60 = true := by decide +kernel
-private theorem gap72 : each goodStep 12 72 = true := by decide +kernel
-private theorem gap84 : each goodStep 12 84 = true := by decide +kernel
-private theorem gap96 : each goodStep 12 96 = true := by decide +kernel
-private theorem gap108 : each goodStep 12 108 = true := by decide +kernel
-private theorem gap120 : each goodStep 12 120 = true := by decide +kernel
-private theorem gap132 : each goodStep 12 132 = true := by decide +kernel
-private theorem gap144 : each goodStep 12 144 = true := by decide +kernel
-private theorem gap156 : each goodStep 12 156 = true := by decide +kernel
-private theorem gap168 : each goodStep 12 168 = true := by decide +kernel
-private theorem gap180 : each goodStep 12 180 = true := by decide +kernel
-private theorem gap192 : each goodStep 12 192 = true := by decide +kernel
-private theorem gap204 : each goodStep 12 204 = true := by decide +kernel
-private theorem gap216 : each goodStep 12 216 = true := by decide +kernel
-private theorem gap228 : each goodStep 12 228 = true := by decide +kernel
-private theorem gap240 : each goodStep 12 240 = true := by decide +kernel
-private theorem gap252 : each goodStep 12 252 = true := by decide +kernel
-private theorem gap264 : each goodStep 12 264 = true := by decide +kernel
-private theorem gap276 : each goodStep 12 276 = true := by decide +kernel
-private theorem gap288 : each goodStep 12 288 = true := by decide +kernel
-private theorem gap300 : each goodStep 12 300 = true := by decide +kernel
-private theorem gap312 : each goodStep 12 312 = true := by decide +kernel
-private theorem gap324 : each goodStep 12 324 = true := by decide +kernel
-private theorem gap336 : each goodStep 12 336 = true := by decide +kernel
-private theorem gap348 : each goodStep 12 348 = true := by decide +kernel
-private theorem gap360 : each goodStep 12 360 = true := by decide +kernel
-private theorem gap372 : each goodStep 12 372 = true := by decide +kernel
-private theorem gap384 : each goodStep 12 384 = true := by decide +kernel
-private theorem gap396 : each goodStep 12 396 = true := by decide +kernel
-private theorem gap408 : each goodStep 12 408 = true := by decide +kernel
-private theorem gap420 : each goodStep 12 420 = true := by decide +kernel
-private theorem gap432 : each goodStep 12 432 = true := by decide +kernel
-private theorem gap444 : each goodStep 12 444 = true := by decide +kernel
-private theorem gap456 : each goodStep 12 456 = true := by decide +kernel
-private theorem gap468 : each goodStep 12 468 = true := by decide +kernel
-private theorem gap480 : each goodStep 12 480 = true := by decide +kernel
-private theorem gap492 : each goodStep 12 492 = true := by decide +kernel
-private theorem gap504 : each goodStep 12 504 = true := by decide +kernel
-private theorem gap516 : each goodStep 12 516 = true := by decide +kernel
-private theorem gap528 : each goodStep 12 528 = true := by decide +kernel
-private theorem gap540 : each goodStep 12 540 = true := by decide +kernel
-private theorem gap552 : each goodStep 12 552 = true := by decide +kernel
-private theorem gap564 : each goodStep 12 564 = true := by decide +kernel
-private theorem gap576 : each goodStep 12 576 = true := by decide +kernel
-private theorem gap588 : each goodStep 12 588 = true := by decide +kernel
-private theorem gap600 : each goodStep 12 600 = true := by decide +kernel
-private theorem gap612 : each goodStep 12 612 = true := by decide +kernel
-private theorem gap624 : each goodStep 12 624 = true := by decide +kernel
-private theorem gap636 : each goodStep 12 636 = true := by decide +kernel
-private theorem gap648 : each goodStep 12 648 = true := by decide +kernel
-private theorem gap660 : each goodStep 12 660 = true := by decide +kernel
-private theorem gap672 : each goodStep 12 672 = true := by decide +kernel
-private theorem gap684 : each goodStep 12 684 = true := by decide +kernel
-private theorem gap696 : each goodStep 12 696 = true := by decide +kernel
-private theorem gap708 : each goodStep 12 708 = true := by decide +kernel
-private theorem gap720 : each goodStep 12 720 = true := by decide +kernel
-private theorem gap732 : each goodStep 12 732 = true := by decide +kernel
-private theorem gap744 : each goodStep 12 744 = true := by decide +kernel
-private theorem gap756 : each goodStep 12 756 = true := by decide +kernel
-private theorem gap768 : each goodStep 12 768 = true := by decide +kernel
-private theorem gap780 : each goodStep 12 780 = true := by decide +kernel
-private theorem gap792 : each goodStep 12 792 = true := by decide +kernel
-private theorem gap804 : each goodStep 12 804 = true := by decide +kernel
-private theorem gap816 : each goodStep 12 816 = true := by decide +kernel
-private theorem gap828 : each goodStep 12 828 = true := by decide +kernel
-private theorem gap840 : each goodStep 12 840 = true := by decide +kernel
-private theorem gap852 : each goodStep 12 852 = true := by decide +kernel
-private theorem gap864 : each goodStep 12 864 = true := by decide +kernel
-private theorem gap876 : each goodStep 12 876 = true := by decide +kernel
-private theorem gap888 : each goodStep 12 888 = true := by decide +kernel
-private theorem gap900 : each goodStep 12 900 = true := by decide +kernel
-private theorem gap912 : each goodStep 12 912 = true := by decide +kernel
-private theorem gap924 : each goodStep 12 924 = true := by decide +kernel
-private theorem gap936 : each goodStep 12 936 = true := by decide +kernel
-private theorem gap948 : each goodStep 12 948 = true := by decide +kernel
-private theorem gap960 : each goodStep 12 960 = true := by decide +kernel
-private theorem gap972 : each goodStep 12 972 = true := by decide +kernel
-private theorem gap984 : each goodStep 12 984 = true := by decide +kernel
-private theorem gap996 : each goodStep 12 996 = true := by decide +kernel
-private theorem gap1008 : each goodStep 12 1008 = true := by decide +kernel
-private theorem gap1020 : each goodStep 12 1020 = true := by decide +kernel
-private theorem gap1032 : each goodStep 12 1032 = true := by decide +kernel
-private theorem gap1044 : each goodStep 12 1044 = true := by decide +kernel
-private theorem gap1056 : each goodStep 12 1056 = true := by decide +kernel
-private theorem gap1068 : each goodStep 12 1068 = true := by decide +kernel
-private theorem gap1080 : each goodStep 12 1080 = true := by decide +kernel
-private theorem gap1092 : each goodStep 12 1092 = true := by decide +kernel
-private theorem gap1104 : each goodStep 12 1104 = true := by decide +kernel
-private theorem gap1116 : each goodStep 12 1116 = true := by decide +kernel
-private theorem gap1128 : each goodStep 12 1128 = true := by decide +kernel
-private theorem gap1140 : each goodStep 12 1140 = true := by decide +kernel
-private theorem gap1152 : each goodStep 12 1152 = true := by decide +kernel
-private theorem gap1164 : each goodStep 12 1164 = true := by decide +kernel
-private theorem gap1176 : each goodStep 12 1176 = true := by decide +kernel
-private theorem gap1188 : each goodStep 12 1188 = true := by decide +kernel
-private theorem gap1200 : each goodStep 12 1200 = true := by decide +kernel
-private theorem gap1212 : each goodStep 12 1212 = true := by decide +kernel
-private theorem gap1224 : each goodStep 12 1224 = true := by decide +kernel
-private theorem gap1236 : each goodStep 12 1236 = true := by decide +kernel
-private theorem gap1248 : each goodStep 12 1248 = true := by decide +kernel
-private theorem gap1260 : each goodStep 12 1260 = true := by decide +kernel
-private theorem gap1272 : each goodStep 12 1272 = true := by decide +kernel
-private theorem gap1284 : each goodStep 12 1284 = true := by decide +kernel
-private theorem gap1296 : each goodStep 12 1296 = true := by decide +kernel
-private theorem gap1308 : each goodStep 12 1308 = true := by decide +kernel
-private theorem gap1320 : each goodStep 12 1320 = true := by decide +kernel
-private theorem gap1332 : each goodStep 12 1332 = true := by decide +kernel
-private theorem gap1344 : each goodStep 12 1344 = true := by decide +kernel
-private theorem gap1356 : each goodStep 12 1356 = true := by decide +kernel
-private theorem gap1368 : each goodStep 12 1368 = true := by decide +kernel
-private theorem gap1380 : each goodStep 12 1380 = true := by decide +kernel
-private theorem gap1392 : each goodStep 12 1392 = true := by decide +kernel
-private theorem gap1404 : each goodStep 12 1404 = true := by decide +kernel
-private theorem gap1416 : each goodStep 12 1416 = true := by decide +kernel
-private theorem gap1428 : each goodStep 12 1428 = true := by decide +kernel
-private theorem gap1440 : each goodStep 12 1440 = true := by decide +kernel
-private theorem gap1452 : each goodStep 12 1452 = true := by decide +kernel
-private theorem gap1464 : each goodStep 12 1464 = true := by decide +kernel
-private theorem gap1476 : each goodStep 12 1476 = true := by decide +kernel
-private theorem gap1488 : each goodStep 12 1488 = true := by decide +kernel
-private theorem gap1500 : each goodStep 12 1500 = true := by decide +kernel
-private theorem gap1512 : each goodStep 12 1512 = true := by decide +kernel
-private theorem gap1524 : each goodStep 12 1524 = true := by decide +kernel
-private theorem gap1536 : each goodStep 12 1536 = true := by decide +kernel
-private theorem gap1548 : each goodStep 12 1548 = true := by decide +kernel
-private theorem gap1560 : each goodStep 12 1560 = true := by decide +kernel
-private theorem gap1572 : each goodStep 12 1572 = true := by decide +kernel
-private theorem gap1584 : each goodStep 12 1584 = true := by decide +kernel
-private theorem gap1596 : each goodStep 12 1596 = true := by decide +kernel
-private theorem gap1608 : each goodStep 12 1608 = true := by decide +kernel
-private theorem gap1620 : each goodStep 12 1620 = true := by decide +kernel
-private theorem gap1632 : each goodStep 12 1632 = true := by decide +kernel
-private theorem gap1644 : each goodStep 12 1644 = true := by decide +kernel
-private theorem gap1656 : each goodStep 12 1656 = true := by decide +kernel
-private theorem gap1668 : each goodStep 12 1668 = true := by decide +kernel
-private theorem gap1680 : each goodStep 12 1680 = true := by decide +kernel
-private theorem gap1692 : each goodStep 12 1692 = true := by decide +kernel
-private theorem gap1704 : each goodStep 12 1704 = true := by decide +kernel
-private theorem gap1716 : each goodStep 12 1716 = true := by decide +kernel
-private theorem gap1728 : each goodStep 12 1728 = true := by decide +kernel
-private theorem gap1740 : each goodStep 12 1740 = true := by decide +kernel
-private theorem gap1752 : each goodStep 12 1752 = true := by decide +kernel
-private theorem gap1764 : each goodStep 12 1764 = true := by decide +kernel
-private theorem gap1776 : each goodStep 12 1776 = true := by decide +kernel
-private theorem gap1788 : each goodStep 12 1788 = true := by decide +kernel
-private theorem gap1800 : each goodStep 12 1800 = true := by decide +kernel
-private theorem gap1812 : each goodStep 12 1812 = true := by decide +kernel
-private theorem gap1824 : each goodStep 12 1824 = true := by decide +kernel
-private theorem gap1836 : each goodStep 12 1836 = true := by decide +kernel
-private theorem gap1848 : each goodStep 12 1848 = true := by decide +kernel
-private theorem gap1860 : each goodStep 12 1860 = true := by decide +kernel
-private theorem gap1872 : each goodStep 12 1872 = true := by decide +kernel
-private theorem gap1884 : each goodStep 12 1884 = true := by decide +kernel
-private theorem gap1896 : each goodStep 12 1896 = true := by decide +kernel
-private theorem gap1908 : each goodStep 12 1908 = true := by decide +kernel
-private theorem gap1920 : each goodStep 12 1920 = true := by decide +kernel
-private theorem gap1932 : each goodStep 12 1932 = true := by decide +kernel
-private theorem gap1944 : each goodStep 12 1944 = true := by decide +kernel
-private theorem gap1956 : each goodStep 12 1956 = true := by decide +kernel
-private theorem gap1968 : each goodStep 12 1968 = true := by decide +kernel
-private theorem gap1980 : each goodStep 12 1980 = true := by decide +kernel
-private theorem gap1992 : each goodStep 12 1992 = true := by decide +kernel
-private theorem gap2004 : each goodStep 12 2004 = true := by decide +kernel
-private theorem gap2016 : each goodStep 12 2016 = true := by decide +kernel
-private theorem gap2028 : each goodStep 12 2028 = true := by decide +kernel
-private theorem gap2040 : each goodStep 12 2040 = true := by decide +kernel
-private theorem gap2052 : each goodStep 12 2052 = true := by decide +kernel
-private theorem gap2064 : each goodStep 12 2064 = true := by decide +kernel
-private theorem gap2076 : each goodStep 12 2076 = true := by decide +kernel
-private theorem gap2088 : each goodStep 12 2088 = true := by decide +kernel
-private theorem gap2100 : each goodStep 12 2100 = true := by decide +kernel
-private theorem gap2112 : each goodStep 12 2112 = true := by decide +kernel
-private theorem gap2124 : each goodStep 12 2124 = true := by decide +kernel
-private theorem gap2136 : each goodStep 12 2136 = true := by decide +kernel
-private theorem gap2148 : each goodStep 12 2148 = true := by decide +kernel
-private theorem gap2160 : each goodStep 12 2160 = true := by decide +kernel
-private theorem gap2172 : each goodStep 12 2172 = true := by decide +kernel
-private theorem gap2184 : each goodStep 12 2184 = true := by decide +kernel
-private theorem gap2196 : each goodStep 12 2196 = true := by decide +kernel
-private theorem gap2208 : each goodStep 12 2208 = true := by decide +kernel
-private theorem gap2220 : each goodStep 5 2220 = true := by decide +kernel
 
+set_option maxHeartbeats 4000000 in
 private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = true := by
   by_cases hb93_0 : i < 1116
   ·
@@ -272,41 +87,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_0 : i < 12
               ·
-                exact each_spec goodStep 12 0 gap0 i (by omega) (by omega)
+                exact each_spec goodStep 12 0 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 12 gap12 i (by omega) (by omega)
+                exact each_spec goodStep 12 12 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_24 : i < 36
               ·
-                exact each_spec goodStep 12 24 gap24 i (by omega) (by omega)
+                exact each_spec goodStep 12 24 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_36 : i < 48
                 ·
-                  exact each_spec goodStep 12 36 gap36 i (by omega) (by omega)
+                  exact each_spec goodStep 12 36 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 48 gap48 i (by omega) (by omega)
+                  exact each_spec goodStep 12 48 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_60 : i < 96
             ·
               by_cases hb1_60 : i < 72
               ·
-                exact each_spec goodStep 12 60 gap60 i (by omega) (by omega)
+                exact each_spec goodStep 12 60 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_72 : i < 84
                 ·
-                  exact each_spec goodStep 12 72 gap72 i (by omega) (by omega)
+                  exact each_spec goodStep 12 72 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 84 gap84 i (by omega) (by omega)
+                  exact each_spec goodStep 12 84 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_96 : i < 108
               ·
-                exact each_spec goodStep 12 96 gap96 i (by omega) (by omega)
+                exact each_spec goodStep 12 96 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_108 : i < 120
                 ·
-                  exact each_spec goodStep 12 108 gap108 i (by omega) (by omega)
+                  exact each_spec goodStep 12 108 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 120 gap120 i (by omega) (by omega)
+                  exact each_spec goodStep 12 120 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_132 : i < 204
           ·
@@ -314,45 +129,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_132 : i < 144
               ·
-                exact each_spec goodStep 12 132 gap132 i (by omega) (by omega)
+                exact each_spec goodStep 12 132 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_144 : i < 156
                 ·
-                  exact each_spec goodStep 12 144 gap144 i (by omega) (by omega)
+                  exact each_spec goodStep 12 144 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 156 gap156 i (by omega) (by omega)
+                  exact each_spec goodStep 12 156 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_168 : i < 180
               ·
-                exact each_spec goodStep 12 168 gap168 i (by omega) (by omega)
+                exact each_spec goodStep 12 168 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_180 : i < 192
                 ·
-                  exact each_spec goodStep 12 180 gap180 i (by omega) (by omega)
+                  exact each_spec goodStep 12 180 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 192 gap192 i (by omega) (by omega)
+                  exact each_spec goodStep 12 192 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_204 : i < 240
             ·
               by_cases hb1_204 : i < 216
               ·
-                exact each_spec goodStep 12 204 gap204 i (by omega) (by omega)
+                exact each_spec goodStep 12 204 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_216 : i < 228
                 ·
-                  exact each_spec goodStep 12 216 gap216 i (by omega) (by omega)
+                  exact each_spec goodStep 12 216 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 228 gap228 i (by omega) (by omega)
+                  exact each_spec goodStep 12 228 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_240 : i < 252
               ·
-                exact each_spec goodStep 12 240 gap240 i (by omega) (by omega)
+                exact each_spec goodStep 12 240 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_252 : i < 264
                 ·
-                  exact each_spec goodStep 12 252 gap252 i (by omega) (by omega)
+                  exact each_spec goodStep 12 252 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 264 gap264 i (by omega) (by omega)
+                  exact each_spec goodStep 12 264 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb11_276 : i < 408
         ·
@@ -362,41 +177,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_276 : i < 288
               ·
-                exact each_spec goodStep 12 276 gap276 i (by omega) (by omega)
+                exact each_spec goodStep 12 276 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 288 gap288 i (by omega) (by omega)
+                exact each_spec goodStep 12 288 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_300 : i < 312
               ·
-                exact each_spec goodStep 12 300 gap300 i (by omega) (by omega)
+                exact each_spec goodStep 12 300 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_312 : i < 324
                 ·
-                  exact each_spec goodStep 12 312 gap312 i (by omega) (by omega)
+                  exact each_spec goodStep 12 312 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 324 gap324 i (by omega) (by omega)
+                  exact each_spec goodStep 12 324 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_336 : i < 372
             ·
               by_cases hb1_336 : i < 348
               ·
-                exact each_spec goodStep 12 336 gap336 i (by omega) (by omega)
+                exact each_spec goodStep 12 336 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_348 : i < 360
                 ·
-                  exact each_spec goodStep 12 348 gap348 i (by omega) (by omega)
+                  exact each_spec goodStep 12 348 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 360 gap360 i (by omega) (by omega)
+                  exact each_spec goodStep 12 360 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_372 : i < 384
               ·
-                exact each_spec goodStep 12 372 gap372 i (by omega) (by omega)
+                exact each_spec goodStep 12 372 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_384 : i < 396
                 ·
-                  exact each_spec goodStep 12 384 gap384 i (by omega) (by omega)
+                  exact each_spec goodStep 12 384 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 396 gap396 i (by omega) (by omega)
+                  exact each_spec goodStep 12 396 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_408 : i < 480
           ·
@@ -404,45 +219,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_408 : i < 420
               ·
-                exact each_spec goodStep 12 408 gap408 i (by omega) (by omega)
+                exact each_spec goodStep 12 408 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_420 : i < 432
                 ·
-                  exact each_spec goodStep 12 420 gap420 i (by omega) (by omega)
+                  exact each_spec goodStep 12 420 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 432 gap432 i (by omega) (by omega)
+                  exact each_spec goodStep 12 432 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_444 : i < 456
               ·
-                exact each_spec goodStep 12 444 gap444 i (by omega) (by omega)
+                exact each_spec goodStep 12 444 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_456 : i < 468
                 ·
-                  exact each_spec goodStep 12 456 gap456 i (by omega) (by omega)
+                  exact each_spec goodStep 12 456 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 468 gap468 i (by omega) (by omega)
+                  exact each_spec goodStep 12 468 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_480 : i < 516
             ·
               by_cases hb1_480 : i < 492
               ·
-                exact each_spec goodStep 12 480 gap480 i (by omega) (by omega)
+                exact each_spec goodStep 12 480 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_492 : i < 504
                 ·
-                  exact each_spec goodStep 12 492 gap492 i (by omega) (by omega)
+                  exact each_spec goodStep 12 492 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 504 gap504 i (by omega) (by omega)
+                  exact each_spec goodStep 12 504 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_516 : i < 528
               ·
-                exact each_spec goodStep 12 516 gap516 i (by omega) (by omega)
+                exact each_spec goodStep 12 516 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_528 : i < 540
                 ·
-                  exact each_spec goodStep 12 528 gap528 i (by omega) (by omega)
+                  exact each_spec goodStep 12 528 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 540 gap540 i (by omega) (by omega)
+                  exact each_spec goodStep 12 540 (by decide +kernel) i (by omega) (by omega)
     ·
       by_cases hb23_552 : i < 828
       ·
@@ -454,41 +269,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_552 : i < 564
               ·
-                exact each_spec goodStep 12 552 gap552 i (by omega) (by omega)
+                exact each_spec goodStep 12 552 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 564 gap564 i (by omega) (by omega)
+                exact each_spec goodStep 12 564 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_576 : i < 588
               ·
-                exact each_spec goodStep 12 576 gap576 i (by omega) (by omega)
+                exact each_spec goodStep 12 576 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_588 : i < 600
                 ·
-                  exact each_spec goodStep 12 588 gap588 i (by omega) (by omega)
+                  exact each_spec goodStep 12 588 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 600 gap600 i (by omega) (by omega)
+                  exact each_spec goodStep 12 600 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_612 : i < 648
             ·
               by_cases hb1_612 : i < 624
               ·
-                exact each_spec goodStep 12 612 gap612 i (by omega) (by omega)
+                exact each_spec goodStep 12 612 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_624 : i < 636
                 ·
-                  exact each_spec goodStep 12 624 gap624 i (by omega) (by omega)
+                  exact each_spec goodStep 12 624 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 636 gap636 i (by omega) (by omega)
+                  exact each_spec goodStep 12 636 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_648 : i < 660
               ·
-                exact each_spec goodStep 12 648 gap648 i (by omega) (by omega)
+                exact each_spec goodStep 12 648 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_660 : i < 672
                 ·
-                  exact each_spec goodStep 12 660 gap660 i (by omega) (by omega)
+                  exact each_spec goodStep 12 660 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 672 gap672 i (by omega) (by omega)
+                  exact each_spec goodStep 12 672 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_684 : i < 756
           ·
@@ -496,45 +311,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_684 : i < 696
               ·
-                exact each_spec goodStep 12 684 gap684 i (by omega) (by omega)
+                exact each_spec goodStep 12 684 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_696 : i < 708
                 ·
-                  exact each_spec goodStep 12 696 gap696 i (by omega) (by omega)
+                  exact each_spec goodStep 12 696 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 708 gap708 i (by omega) (by omega)
+                  exact each_spec goodStep 12 708 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_720 : i < 732
               ·
-                exact each_spec goodStep 12 720 gap720 i (by omega) (by omega)
+                exact each_spec goodStep 12 720 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_732 : i < 744
                 ·
-                  exact each_spec goodStep 12 732 gap732 i (by omega) (by omega)
+                  exact each_spec goodStep 12 732 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 744 gap744 i (by omega) (by omega)
+                  exact each_spec goodStep 12 744 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_756 : i < 792
             ·
               by_cases hb1_756 : i < 768
               ·
-                exact each_spec goodStep 12 756 gap756 i (by omega) (by omega)
+                exact each_spec goodStep 12 756 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_768 : i < 780
                 ·
-                  exact each_spec goodStep 12 768 gap768 i (by omega) (by omega)
+                  exact each_spec goodStep 12 768 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 780 gap780 i (by omega) (by omega)
+                  exact each_spec goodStep 12 780 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_792 : i < 804
               ·
-                exact each_spec goodStep 12 792 gap792 i (by omega) (by omega)
+                exact each_spec goodStep 12 792 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_804 : i < 816
                 ·
-                  exact each_spec goodStep 12 804 gap804 i (by omega) (by omega)
+                  exact each_spec goodStep 12 804 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 816 gap816 i (by omega) (by omega)
+                  exact each_spec goodStep 12 816 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb12_828 : i < 972
         ·
@@ -544,45 +359,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_828 : i < 840
               ·
-                exact each_spec goodStep 12 828 gap828 i (by omega) (by omega)
+                exact each_spec goodStep 12 828 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_840 : i < 852
                 ·
-                  exact each_spec goodStep 12 840 gap840 i (by omega) (by omega)
+                  exact each_spec goodStep 12 840 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 852 gap852 i (by omega) (by omega)
+                  exact each_spec goodStep 12 852 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_864 : i < 876
               ·
-                exact each_spec goodStep 12 864 gap864 i (by omega) (by omega)
+                exact each_spec goodStep 12 864 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_876 : i < 888
                 ·
-                  exact each_spec goodStep 12 876 gap876 i (by omega) (by omega)
+                  exact each_spec goodStep 12 876 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 888 gap888 i (by omega) (by omega)
+                  exact each_spec goodStep 12 888 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_900 : i < 936
             ·
               by_cases hb1_900 : i < 912
               ·
-                exact each_spec goodStep 12 900 gap900 i (by omega) (by omega)
+                exact each_spec goodStep 12 900 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_912 : i < 924
                 ·
-                  exact each_spec goodStep 12 912 gap912 i (by omega) (by omega)
+                  exact each_spec goodStep 12 912 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 924 gap924 i (by omega) (by omega)
+                  exact each_spec goodStep 12 924 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_936 : i < 948
               ·
-                exact each_spec goodStep 12 936 gap936 i (by omega) (by omega)
+                exact each_spec goodStep 12 936 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_948 : i < 960
                 ·
-                  exact each_spec goodStep 12 948 gap948 i (by omega) (by omega)
+                  exact each_spec goodStep 12 948 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 960 gap960 i (by omega) (by omega)
+                  exact each_spec goodStep 12 960 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_972 : i < 1044
           ·
@@ -590,45 +405,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_972 : i < 984
               ·
-                exact each_spec goodStep 12 972 gap972 i (by omega) (by omega)
+                exact each_spec goodStep 12 972 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_984 : i < 996
                 ·
-                  exact each_spec goodStep 12 984 gap984 i (by omega) (by omega)
+                  exact each_spec goodStep 12 984 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 996 gap996 i (by omega) (by omega)
+                  exact each_spec goodStep 12 996 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1008 : i < 1020
               ·
-                exact each_spec goodStep 12 1008 gap1008 i (by omega) (by omega)
+                exact each_spec goodStep 12 1008 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1020 : i < 1032
                 ·
-                  exact each_spec goodStep 12 1020 gap1020 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1020 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1032 gap1032 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1032 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1044 : i < 1080
             ·
               by_cases hb1_1044 : i < 1056
               ·
-                exact each_spec goodStep 12 1044 gap1044 i (by omega) (by omega)
+                exact each_spec goodStep 12 1044 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1056 : i < 1068
                 ·
-                  exact each_spec goodStep 12 1056 gap1056 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1056 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1068 gap1068 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1068 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1080 : i < 1092
               ·
-                exact each_spec goodStep 12 1080 gap1080 i (by omega) (by omega)
+                exact each_spec goodStep 12 1080 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1092 : i < 1104
                 ·
-                  exact each_spec goodStep 12 1092 gap1092 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1092 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1104 gap1104 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1104 (by decide +kernel) i (by omega) (by omega)
   ·
     by_cases hb46_1116 : i < 1668
     ·
@@ -642,41 +457,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1116 : i < 1128
               ·
-                exact each_spec goodStep 12 1116 gap1116 i (by omega) (by omega)
+                exact each_spec goodStep 12 1116 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 1128 gap1128 i (by omega) (by omega)
+                exact each_spec goodStep 12 1128 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1140 : i < 1152
               ·
-                exact each_spec goodStep 12 1140 gap1140 i (by omega) (by omega)
+                exact each_spec goodStep 12 1140 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1152 : i < 1164
                 ·
-                  exact each_spec goodStep 12 1152 gap1152 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1152 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1164 gap1164 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1164 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1176 : i < 1212
             ·
               by_cases hb1_1176 : i < 1188
               ·
-                exact each_spec goodStep 12 1176 gap1176 i (by omega) (by omega)
+                exact each_spec goodStep 12 1176 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1188 : i < 1200
                 ·
-                  exact each_spec goodStep 12 1188 gap1188 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1188 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1200 gap1200 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1200 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1212 : i < 1224
               ·
-                exact each_spec goodStep 12 1212 gap1212 i (by omega) (by omega)
+                exact each_spec goodStep 12 1212 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1224 : i < 1236
                 ·
-                  exact each_spec goodStep 12 1224 gap1224 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1224 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1236 gap1236 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1236 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_1248 : i < 1320
           ·
@@ -684,45 +499,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1248 : i < 1260
               ·
-                exact each_spec goodStep 12 1248 gap1248 i (by omega) (by omega)
+                exact each_spec goodStep 12 1248 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1260 : i < 1272
                 ·
-                  exact each_spec goodStep 12 1260 gap1260 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1260 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1272 gap1272 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1272 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1284 : i < 1296
               ·
-                exact each_spec goodStep 12 1284 gap1284 i (by omega) (by omega)
+                exact each_spec goodStep 12 1284 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1296 : i < 1308
                 ·
-                  exact each_spec goodStep 12 1296 gap1296 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1296 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1308 gap1308 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1308 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1320 : i < 1356
             ·
               by_cases hb1_1320 : i < 1332
               ·
-                exact each_spec goodStep 12 1320 gap1320 i (by omega) (by omega)
+                exact each_spec goodStep 12 1320 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1332 : i < 1344
                 ·
-                  exact each_spec goodStep 12 1332 gap1332 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1332 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1344 gap1344 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1344 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1356 : i < 1368
               ·
-                exact each_spec goodStep 12 1356 gap1356 i (by omega) (by omega)
+                exact each_spec goodStep 12 1356 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1368 : i < 1380
                 ·
-                  exact each_spec goodStep 12 1368 gap1368 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1368 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1380 gap1380 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1380 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb11_1392 : i < 1524
         ·
@@ -732,41 +547,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1392 : i < 1404
               ·
-                exact each_spec goodStep 12 1392 gap1392 i (by omega) (by omega)
+                exact each_spec goodStep 12 1392 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 1404 gap1404 i (by omega) (by omega)
+                exact each_spec goodStep 12 1404 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1416 : i < 1428
               ·
-                exact each_spec goodStep 12 1416 gap1416 i (by omega) (by omega)
+                exact each_spec goodStep 12 1416 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1428 : i < 1440
                 ·
-                  exact each_spec goodStep 12 1428 gap1428 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1428 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1440 gap1440 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1440 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1452 : i < 1488
             ·
               by_cases hb1_1452 : i < 1464
               ·
-                exact each_spec goodStep 12 1452 gap1452 i (by omega) (by omega)
+                exact each_spec goodStep 12 1452 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1464 : i < 1476
                 ·
-                  exact each_spec goodStep 12 1464 gap1464 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1464 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1476 gap1476 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1476 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1488 : i < 1500
               ·
-                exact each_spec goodStep 12 1488 gap1488 i (by omega) (by omega)
+                exact each_spec goodStep 12 1488 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1500 : i < 1512
                 ·
-                  exact each_spec goodStep 12 1500 gap1500 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1500 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1512 gap1512 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1512 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_1524 : i < 1596
           ·
@@ -774,45 +589,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1524 : i < 1536
               ·
-                exact each_spec goodStep 12 1524 gap1524 i (by omega) (by omega)
+                exact each_spec goodStep 12 1524 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1536 : i < 1548
                 ·
-                  exact each_spec goodStep 12 1536 gap1536 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1536 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1548 gap1548 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1548 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1560 : i < 1572
               ·
-                exact each_spec goodStep 12 1560 gap1560 i (by omega) (by omega)
+                exact each_spec goodStep 12 1560 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1572 : i < 1584
                 ·
-                  exact each_spec goodStep 12 1572 gap1572 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1572 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1584 gap1584 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1584 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1596 : i < 1632
             ·
               by_cases hb1_1596 : i < 1608
               ·
-                exact each_spec goodStep 12 1596 gap1596 i (by omega) (by omega)
+                exact each_spec goodStep 12 1596 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1608 : i < 1620
                 ·
-                  exact each_spec goodStep 12 1608 gap1608 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1608 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1620 gap1620 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1620 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1632 : i < 1644
               ·
-                exact each_spec goodStep 12 1632 gap1632 i (by omega) (by omega)
+                exact each_spec goodStep 12 1632 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1644 : i < 1656
                 ·
-                  exact each_spec goodStep 12 1644 gap1644 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1644 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1656 gap1656 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1656 (by decide +kernel) i (by omega) (by omega)
     ·
       by_cases hb23_1668 : i < 1944
       ·
@@ -824,41 +639,41 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1668 : i < 1680
               ·
-                exact each_spec goodStep 12 1668 gap1668 i (by omega) (by omega)
+                exact each_spec goodStep 12 1668 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec goodStep 12 1680 gap1680 i (by omega) (by omega)
+                exact each_spec goodStep 12 1680 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1692 : i < 1704
               ·
-                exact each_spec goodStep 12 1692 gap1692 i (by omega) (by omega)
+                exact each_spec goodStep 12 1692 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1704 : i < 1716
                 ·
-                  exact each_spec goodStep 12 1704 gap1704 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1704 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1716 gap1716 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1716 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1728 : i < 1764
             ·
               by_cases hb1_1728 : i < 1740
               ·
-                exact each_spec goodStep 12 1728 gap1728 i (by omega) (by omega)
+                exact each_spec goodStep 12 1728 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1740 : i < 1752
                 ·
-                  exact each_spec goodStep 12 1740 gap1740 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1740 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1752 gap1752 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1752 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1764 : i < 1776
               ·
-                exact each_spec goodStep 12 1764 gap1764 i (by omega) (by omega)
+                exact each_spec goodStep 12 1764 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1776 : i < 1788
                 ·
-                  exact each_spec goodStep 12 1776 gap1776 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1776 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1788 gap1788 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1788 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_1800 : i < 1872
           ·
@@ -866,45 +681,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1800 : i < 1812
               ·
-                exact each_spec goodStep 12 1800 gap1800 i (by omega) (by omega)
+                exact each_spec goodStep 12 1800 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1812 : i < 1824
                 ·
-                  exact each_spec goodStep 12 1812 gap1812 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1812 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1824 gap1824 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1824 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1836 : i < 1848
               ·
-                exact each_spec goodStep 12 1836 gap1836 i (by omega) (by omega)
+                exact each_spec goodStep 12 1836 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1848 : i < 1860
                 ·
-                  exact each_spec goodStep 12 1848 gap1848 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1848 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1860 gap1860 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1860 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_1872 : i < 1908
             ·
               by_cases hb1_1872 : i < 1884
               ·
-                exact each_spec goodStep 12 1872 gap1872 i (by omega) (by omega)
+                exact each_spec goodStep 12 1872 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1884 : i < 1896
                 ·
-                  exact each_spec goodStep 12 1884 gap1884 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1884 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1896 gap1896 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1896 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1908 : i < 1920
               ·
-                exact each_spec goodStep 12 1908 gap1908 i (by omega) (by omega)
+                exact each_spec goodStep 12 1908 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1920 : i < 1932
                 ·
-                  exact each_spec goodStep 12 1920 gap1920 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1920 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1932 gap1932 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1932 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb12_1944 : i < 2088
         ·
@@ -914,45 +729,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_1944 : i < 1956
               ·
-                exact each_spec goodStep 12 1944 gap1944 i (by omega) (by omega)
+                exact each_spec goodStep 12 1944 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1956 : i < 1968
                 ·
-                  exact each_spec goodStep 12 1956 gap1956 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1956 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 1968 gap1968 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1968 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1980 : i < 1992
               ·
-                exact each_spec goodStep 12 1980 gap1980 i (by omega) (by omega)
+                exact each_spec goodStep 12 1980 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_1992 : i < 2004
                 ·
-                  exact each_spec goodStep 12 1992 gap1992 i (by omega) (by omega)
+                  exact each_spec goodStep 12 1992 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2004 gap2004 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2004 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_2016 : i < 2052
             ·
               by_cases hb1_2016 : i < 2028
               ·
-                exact each_spec goodStep 12 2016 gap2016 i (by omega) (by omega)
+                exact each_spec goodStep 12 2016 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2028 : i < 2040
                 ·
-                  exact each_spec goodStep 12 2028 gap2028 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2028 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2040 gap2040 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2040 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_2052 : i < 2064
               ·
-                exact each_spec goodStep 12 2052 gap2052 i (by omega) (by omega)
+                exact each_spec goodStep 12 2052 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2064 : i < 2076
                 ·
-                  exact each_spec goodStep 12 2064 gap2064 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2064 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2076 gap2076 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2076 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb6_2088 : i < 2160
           ·
@@ -960,45 +775,45 @@ private theorem gapAll (i : ℕ) (lo : 0 ≤ i) (hi : i < 2225) : goodStep i = t
             ·
               by_cases hb1_2088 : i < 2100
               ·
-                exact each_spec goodStep 12 2088 gap2088 i (by omega) (by omega)
+                exact each_spec goodStep 12 2088 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2100 : i < 2112
                 ·
-                  exact each_spec goodStep 12 2100 gap2100 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2100 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2112 gap2112 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2112 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_2124 : i < 2136
               ·
-                exact each_spec goodStep 12 2124 gap2124 i (by omega) (by omega)
+                exact each_spec goodStep 12 2124 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2136 : i < 2148
                 ·
-                  exact each_spec goodStep 12 2136 gap2136 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2136 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2148 gap2148 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2148 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb3_2160 : i < 2196
             ·
               by_cases hb1_2160 : i < 2172
               ·
-                exact each_spec goodStep 12 2160 gap2160 i (by omega) (by omega)
+                exact each_spec goodStep 12 2160 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2172 : i < 2184
                 ·
-                  exact each_spec goodStep 12 2172 gap2172 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2172 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 12 2184 gap2184 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2184 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_2196 : i < 2208
               ·
-                exact each_spec goodStep 12 2196 gap2196 i (by omega) (by omega)
+                exact each_spec goodStep 12 2196 (by decide +kernel) i (by omega) (by omega)
               ·
                 by_cases hb1_2208 : i < 2220
                 ·
-                  exact each_spec goodStep 12 2208 gap2208 i (by omega) (by omega)
+                  exact each_spec goodStep 12 2208 (by decide +kernel) i (by omega) (by omega)
                 ·
-                  exact each_spec goodStep 5 2220 gap2220 i (by omega) (by omega)
+                  exact each_spec goodStep 5 2220 (by decide +kernel) i (by omega) (by omega)
 
 private theorem checkpoint_spec (b : ℕ) (hb : b ≤ 2225) :
     Nat.primeCounting (b*64) = checkpoint b := by
@@ -1031,132 +846,8 @@ private def validWitness (n : ℕ) : Bool :=
   let t := k*n
   decide (0 < k ∧ k < n ∧ t/64 ≤ 2225) && isPrime (t + lookupCount t)
 
-private theorem row6 : each validWitness 16 6 = true := by decide +kernel
-private theorem row22 : each validWitness 16 22 = true := by decide +kernel
-private theorem row38 : each validWitness 16 38 = true := by decide +kernel
-private theorem row54 : each validWitness 16 54 = true := by decide +kernel
-private theorem row70 : each validWitness 16 70 = true := by decide +kernel
-private theorem row86 : each validWitness 16 86 = true := by decide +kernel
-private theorem row102 : each validWitness 16 102 = true := by decide +kernel
-private theorem row118 : each validWitness 16 118 = true := by decide +kernel
-private theorem row134 : each validWitness 16 134 = true := by decide +kernel
-private theorem row150 : each validWitness 16 150 = true := by decide +kernel
-private theorem row166 : each validWitness 16 166 = true := by decide +kernel
-private theorem row182 : each validWitness 16 182 = true := by decide +kernel
-private theorem row198 : each validWitness 16 198 = true := by decide +kernel
-private theorem row214 : each validWitness 16 214 = true := by decide +kernel
-private theorem row230 : each validWitness 16 230 = true := by decide +kernel
-private theorem row246 : each validWitness 16 246 = true := by decide +kernel
-private theorem row262 : each validWitness 16 262 = true := by decide +kernel
-private theorem row278 : each validWitness 16 278 = true := by decide +kernel
-private theorem row294 : each validWitness 16 294 = true := by decide +kernel
-private theorem row310 : each validWitness 16 310 = true := by decide +kernel
-private theorem row326 : each validWitness 16 326 = true := by decide +kernel
-private theorem row342 : each validWitness 16 342 = true := by decide +kernel
-private theorem row358 : each validWitness 16 358 = true := by decide +kernel
-private theorem row374 : each validWitness 16 374 = true := by decide +kernel
-private theorem row390 : each validWitness 16 390 = true := by decide +kernel
-private theorem row406 : each validWitness 16 406 = true := by decide +kernel
-private theorem row422 : each validWitness 16 422 = true := by decide +kernel
-private theorem row438 : each validWitness 16 438 = true := by decide +kernel
-private theorem row454 : each validWitness 16 454 = true := by decide +kernel
-private theorem row470 : each validWitness 16 470 = true := by decide +kernel
-private theorem row486 : each validWitness 16 486 = true := by decide +kernel
-private theorem row502 : each validWitness 16 502 = true := by decide +kernel
-private theorem row518 : each validWitness 16 518 = true := by decide +kernel
-private theorem row534 : each validWitness 16 534 = true := by decide +kernel
-private theorem row550 : each validWitness 16 550 = true := by decide +kernel
-private theorem row566 : each validWitness 16 566 = true := by decide +kernel
-private theorem row582 : each validWitness 16 582 = true := by decide +kernel
-private theorem row598 : each validWitness 16 598 = true := by decide +kernel
-private theorem row614 : each validWitness 16 614 = true := by decide +kernel
-private theorem row630 : each validWitness 16 630 = true := by decide +kernel
-private theorem row646 : each validWitness 16 646 = true := by decide +kernel
-private theorem row662 : each validWitness 16 662 = true := by decide +kernel
-private theorem row678 : each validWitness 16 678 = true := by decide +kernel
-private theorem row694 : each validWitness 16 694 = true := by decide +kernel
-private theorem row710 : each validWitness 16 710 = true := by decide +kernel
-private theorem row726 : each validWitness 16 726 = true := by decide +kernel
-private theorem row742 : each validWitness 16 742 = true := by decide +kernel
-private theorem row758 : each validWitness 16 758 = true := by decide +kernel
-private theorem row774 : each validWitness 16 774 = true := by decide +kernel
-private theorem row790 : each validWitness 16 790 = true := by decide +kernel
-private theorem row806 : each validWitness 16 806 = true := by decide +kernel
-private theorem row822 : each validWitness 16 822 = true := by decide +kernel
-private theorem row838 : each validWitness 16 838 = true := by decide +kernel
-private theorem row854 : each validWitness 16 854 = true := by decide +kernel
-private theorem row870 : each validWitness 16 870 = true := by decide +kernel
-private theorem row886 : each validWitness 16 886 = true := by decide +kernel
-private theorem row902 : each validWitness 16 902 = true := by decide +kernel
-private theorem row918 : each validWitness 16 918 = true := by decide +kernel
-private theorem row934 : each validWitness 16 934 = true := by decide +kernel
-private theorem row950 : each validWitness 16 950 = true := by decide +kernel
-private theorem row966 : each validWitness 16 966 = true := by decide +kernel
-private theorem row982 : each validWitness 16 982 = true := by decide +kernel
-private theorem row998 : each validWitness 16 998 = true := by decide +kernel
-private theorem row1014 : each validWitness 16 1014 = true := by decide +kernel
-private theorem row1030 : each validWitness 16 1030 = true := by decide +kernel
-private theorem row1046 : each validWitness 16 1046 = true := by decide +kernel
-private theorem row1062 : each validWitness 16 1062 = true := by decide +kernel
-private theorem row1078 : each validWitness 16 1078 = true := by decide +kernel
-private theorem row1094 : each validWitness 16 1094 = true := by decide +kernel
-private theorem row1110 : each validWitness 16 1110 = true := by decide +kernel
-private theorem row1126 : each validWitness 16 1126 = true := by decide +kernel
-private theorem row1142 : each validWitness 16 1142 = true := by decide +kernel
-private theorem row1158 : each validWitness 16 1158 = true := by decide +kernel
-private theorem row1174 : each validWitness 16 1174 = true := by decide +kernel
-private theorem row1190 : each validWitness 16 1190 = true := by decide +kernel
-private theorem row1206 : each validWitness 16 1206 = true := by decide +kernel
-private theorem row1222 : each validWitness 16 1222 = true := by decide +kernel
-private theorem row1238 : each validWitness 16 1238 = true := by decide +kernel
-private theorem row1254 : each validWitness 16 1254 = true := by decide +kernel
-private theorem row1270 : each validWitness 16 1270 = true := by decide +kernel
-private theorem row1286 : each validWitness 16 1286 = true := by decide +kernel
-private theorem row1302 : each validWitness 16 1302 = true := by decide +kernel
-private theorem row1318 : each validWitness 16 1318 = true := by decide +kernel
-private theorem row1334 : each validWitness 16 1334 = true := by decide +kernel
-private theorem row1350 : each validWitness 16 1350 = true := by decide +kernel
-private theorem row1366 : each validWitness 16 1366 = true := by decide +kernel
-private theorem row1382 : each validWitness 16 1382 = true := by decide +kernel
-private theorem row1398 : each validWitness 16 1398 = true := by decide +kernel
-private theorem row1414 : each validWitness 16 1414 = true := by decide +kernel
-private theorem row1430 : each validWitness 16 1430 = true := by decide +kernel
-private theorem row1446 : each validWitness 16 1446 = true := by decide +kernel
-private theorem row1462 : each validWitness 16 1462 = true := by decide +kernel
-private theorem row1478 : each validWitness 16 1478 = true := by decide +kernel
-private theorem row1494 : each validWitness 16 1494 = true := by decide +kernel
-private theorem row1510 : each validWitness 16 1510 = true := by decide +kernel
-private theorem row1526 : each validWitness 16 1526 = true := by decide +kernel
-private theorem row1542 : each validWitness 16 1542 = true := by decide +kernel
-private theorem row1558 : each validWitness 16 1558 = true := by decide +kernel
-private theorem row1574 : each validWitness 16 1574 = true := by decide +kernel
-private theorem row1590 : each validWitness 16 1590 = true := by decide +kernel
-private theorem row1606 : each validWitness 16 1606 = true := by decide +kernel
-private theorem row1622 : each validWitness 16 1622 = true := by decide +kernel
-private theorem row1638 : each validWitness 16 1638 = true := by decide +kernel
-private theorem row1654 : each validWitness 16 1654 = true := by decide +kernel
-private theorem row1670 : each validWitness 16 1670 = true := by decide +kernel
-private theorem row1686 : each validWitness 16 1686 = true := by decide +kernel
-private theorem row1702 : each validWitness 16 1702 = true := by decide +kernel
-private theorem row1718 : each validWitness 16 1718 = true := by decide +kernel
-private theorem row1734 : each validWitness 16 1734 = true := by decide +kernel
-private theorem row1750 : each validWitness 16 1750 = true := by decide +kernel
-private theorem row1766 : each validWitness 16 1766 = true := by decide +kernel
-private theorem row1782 : each validWitness 16 1782 = true := by decide +kernel
-private theorem row1798 : each validWitness 16 1798 = true := by decide +kernel
-private theorem row1814 : each validWitness 16 1814 = true := by decide +kernel
-private theorem row1830 : each validWitness 16 1830 = true := by decide +kernel
-private theorem row1846 : each validWitness 16 1846 = true := by decide +kernel
-private theorem row1862 : each validWitness 16 1862 = true := by decide +kernel
-private theorem row1878 : each validWitness 16 1878 = true := by decide +kernel
-private theorem row1894 : each validWitness 16 1894 = true := by decide +kernel
-private theorem row1910 : each validWitness 16 1910 = true := by decide +kernel
-private theorem row1926 : each validWitness 16 1926 = true := by decide +kernel
-private theorem row1942 : each validWitness 16 1942 = true := by decide +kernel
-private theorem row1958 : each validWitness 16 1958 = true := by decide +kernel
-private theorem row1974 : each validWitness 16 1974 = true := by decide +kernel
-private theorem row1990 : each validWitness 11 1990 = true := by decide +kernel
 
+set_option maxHeartbeats 4000000 in
 private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i = true := by
   by_cases hb62_6 : i < 998
   ·
@@ -1170,27 +861,27 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
           ·
             by_cases hb1_6 : i < 22
             ·
-              exact each_spec validWitness 16 6 row6 i (by omega) (by omega)
+              exact each_spec validWitness 16 6 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_22 : i < 38
               ·
-                exact each_spec validWitness 16 22 row22 i (by omega) (by omega)
+                exact each_spec validWitness 16 22 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 38 row38 i (by omega) (by omega)
+                exact each_spec validWitness 16 38 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_54 : i < 86
             ·
               by_cases hb1_54 : i < 70
               ·
-                exact each_spec validWitness 16 54 row54 i (by omega) (by omega)
+                exact each_spec validWitness 16 54 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 70 row70 i (by omega) (by omega)
+                exact each_spec validWitness 16 70 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_86 : i < 102
               ·
-                exact each_spec validWitness 16 86 row86 i (by omega) (by omega)
+                exact each_spec validWitness 16 86 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 102 row102 i (by omega) (by omega)
+                exact each_spec validWitness 16 102 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_118 : i < 182
           ·
@@ -1198,29 +889,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_118 : i < 134
               ·
-                exact each_spec validWitness 16 118 row118 i (by omega) (by omega)
+                exact each_spec validWitness 16 118 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 134 row134 i (by omega) (by omega)
+                exact each_spec validWitness 16 134 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_150 : i < 166
               ·
-                exact each_spec validWitness 16 150 row150 i (by omega) (by omega)
+                exact each_spec validWitness 16 150 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 166 row166 i (by omega) (by omega)
+                exact each_spec validWitness 16 166 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_182 : i < 214
             ·
               by_cases hb1_182 : i < 198
               ·
-                exact each_spec validWitness 16 182 row182 i (by omega) (by omega)
+                exact each_spec validWitness 16 182 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 198 row198 i (by omega) (by omega)
+                exact each_spec validWitness 16 198 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_214 : i < 230
               ·
-                exact each_spec validWitness 16 214 row214 i (by omega) (by omega)
+                exact each_spec validWitness 16 214 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 230 row230 i (by omega) (by omega)
+                exact each_spec validWitness 16 230 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb8_246 : i < 374
         ·
@@ -1230,29 +921,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_246 : i < 262
               ·
-                exact each_spec validWitness 16 246 row246 i (by omega) (by omega)
+                exact each_spec validWitness 16 246 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 262 row262 i (by omega) (by omega)
+                exact each_spec validWitness 16 262 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_278 : i < 294
               ·
-                exact each_spec validWitness 16 278 row278 i (by omega) (by omega)
+                exact each_spec validWitness 16 278 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 294 row294 i (by omega) (by omega)
+                exact each_spec validWitness 16 294 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_310 : i < 342
             ·
               by_cases hb1_310 : i < 326
               ·
-                exact each_spec validWitness 16 310 row310 i (by omega) (by omega)
+                exact each_spec validWitness 16 310 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 326 row326 i (by omega) (by omega)
+                exact each_spec validWitness 16 326 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_342 : i < 358
               ·
-                exact each_spec validWitness 16 342 row342 i (by omega) (by omega)
+                exact each_spec validWitness 16 342 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 358 row358 i (by omega) (by omega)
+                exact each_spec validWitness 16 358 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_374 : i < 438
           ·
@@ -1260,29 +951,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_374 : i < 390
               ·
-                exact each_spec validWitness 16 374 row374 i (by omega) (by omega)
+                exact each_spec validWitness 16 374 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 390 row390 i (by omega) (by omega)
+                exact each_spec validWitness 16 390 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_406 : i < 422
               ·
-                exact each_spec validWitness 16 406 row406 i (by omega) (by omega)
+                exact each_spec validWitness 16 406 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 422 row422 i (by omega) (by omega)
+                exact each_spec validWitness 16 422 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_438 : i < 470
             ·
               by_cases hb1_438 : i < 454
               ·
-                exact each_spec validWitness 16 438 row438 i (by omega) (by omega)
+                exact each_spec validWitness 16 438 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 454 row454 i (by omega) (by omega)
+                exact each_spec validWitness 16 454 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_470 : i < 486
               ·
-                exact each_spec validWitness 16 470 row470 i (by omega) (by omega)
+                exact each_spec validWitness 16 470 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 486 row486 i (by omega) (by omega)
+                exact each_spec validWitness 16 486 (by decide +kernel) i (by omega) (by omega)
     ·
       by_cases hb15_502 : i < 742
       ·
@@ -1292,27 +983,27 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
           ·
             by_cases hb1_502 : i < 518
             ·
-              exact each_spec validWitness 16 502 row502 i (by omega) (by omega)
+              exact each_spec validWitness 16 502 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_518 : i < 534
               ·
-                exact each_spec validWitness 16 518 row518 i (by omega) (by omega)
+                exact each_spec validWitness 16 518 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 534 row534 i (by omega) (by omega)
+                exact each_spec validWitness 16 534 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_550 : i < 582
             ·
               by_cases hb1_550 : i < 566
               ·
-                exact each_spec validWitness 16 550 row550 i (by omega) (by omega)
+                exact each_spec validWitness 16 550 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 566 row566 i (by omega) (by omega)
+                exact each_spec validWitness 16 566 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_582 : i < 598
               ·
-                exact each_spec validWitness 16 582 row582 i (by omega) (by omega)
+                exact each_spec validWitness 16 582 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 598 row598 i (by omega) (by omega)
+                exact each_spec validWitness 16 598 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_614 : i < 678
           ·
@@ -1320,29 +1011,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_614 : i < 630
               ·
-                exact each_spec validWitness 16 614 row614 i (by omega) (by omega)
+                exact each_spec validWitness 16 614 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 630 row630 i (by omega) (by omega)
+                exact each_spec validWitness 16 630 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_646 : i < 662
               ·
-                exact each_spec validWitness 16 646 row646 i (by omega) (by omega)
+                exact each_spec validWitness 16 646 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 662 row662 i (by omega) (by omega)
+                exact each_spec validWitness 16 662 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_678 : i < 710
             ·
               by_cases hb1_678 : i < 694
               ·
-                exact each_spec validWitness 16 678 row678 i (by omega) (by omega)
+                exact each_spec validWitness 16 678 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 694 row694 i (by omega) (by omega)
+                exact each_spec validWitness 16 694 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_710 : i < 726
               ·
-                exact each_spec validWitness 16 710 row710 i (by omega) (by omega)
+                exact each_spec validWitness 16 710 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 726 row726 i (by omega) (by omega)
+                exact each_spec validWitness 16 726 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb8_742 : i < 870
         ·
@@ -1352,29 +1043,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_742 : i < 758
               ·
-                exact each_spec validWitness 16 742 row742 i (by omega) (by omega)
+                exact each_spec validWitness 16 742 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 758 row758 i (by omega) (by omega)
+                exact each_spec validWitness 16 758 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_774 : i < 790
               ·
-                exact each_spec validWitness 16 774 row774 i (by omega) (by omega)
+                exact each_spec validWitness 16 774 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 790 row790 i (by omega) (by omega)
+                exact each_spec validWitness 16 790 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_806 : i < 838
             ·
               by_cases hb1_806 : i < 822
               ·
-                exact each_spec validWitness 16 806 row806 i (by omega) (by omega)
+                exact each_spec validWitness 16 806 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 822 row822 i (by omega) (by omega)
+                exact each_spec validWitness 16 822 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_838 : i < 854
               ·
-                exact each_spec validWitness 16 838 row838 i (by omega) (by omega)
+                exact each_spec validWitness 16 838 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 854 row854 i (by omega) (by omega)
+                exact each_spec validWitness 16 854 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_870 : i < 934
           ·
@@ -1382,29 +1073,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_870 : i < 886
               ·
-                exact each_spec validWitness 16 870 row870 i (by omega) (by omega)
+                exact each_spec validWitness 16 870 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 886 row886 i (by omega) (by omega)
+                exact each_spec validWitness 16 886 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_902 : i < 918
               ·
-                exact each_spec validWitness 16 902 row902 i (by omega) (by omega)
+                exact each_spec validWitness 16 902 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 918 row918 i (by omega) (by omega)
+                exact each_spec validWitness 16 918 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_934 : i < 966
             ·
               by_cases hb1_934 : i < 950
               ·
-                exact each_spec validWitness 16 934 row934 i (by omega) (by omega)
+                exact each_spec validWitness 16 934 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 950 row950 i (by omega) (by omega)
+                exact each_spec validWitness 16 950 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_966 : i < 982
               ·
-                exact each_spec validWitness 16 966 row966 i (by omega) (by omega)
+                exact each_spec validWitness 16 966 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 982 row982 i (by omega) (by omega)
+                exact each_spec validWitness 16 982 (by decide +kernel) i (by omega) (by omega)
   ·
     by_cases hb31_998 : i < 1494
     ·
@@ -1416,27 +1107,27 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
           ·
             by_cases hb1_998 : i < 1014
             ·
-              exact each_spec validWitness 16 998 row998 i (by omega) (by omega)
+              exact each_spec validWitness 16 998 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1014 : i < 1030
               ·
-                exact each_spec validWitness 16 1014 row1014 i (by omega) (by omega)
+                exact each_spec validWitness 16 1014 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1030 row1030 i (by omega) (by omega)
+                exact each_spec validWitness 16 1030 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1046 : i < 1078
             ·
               by_cases hb1_1046 : i < 1062
               ·
-                exact each_spec validWitness 16 1046 row1046 i (by omega) (by omega)
+                exact each_spec validWitness 16 1046 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1062 row1062 i (by omega) (by omega)
+                exact each_spec validWitness 16 1062 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1078 : i < 1094
               ·
-                exact each_spec validWitness 16 1078 row1078 i (by omega) (by omega)
+                exact each_spec validWitness 16 1078 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1094 row1094 i (by omega) (by omega)
+                exact each_spec validWitness 16 1094 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_1110 : i < 1174
           ·
@@ -1444,29 +1135,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1110 : i < 1126
               ·
-                exact each_spec validWitness 16 1110 row1110 i (by omega) (by omega)
+                exact each_spec validWitness 16 1110 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1126 row1126 i (by omega) (by omega)
+                exact each_spec validWitness 16 1126 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1142 : i < 1158
               ·
-                exact each_spec validWitness 16 1142 row1142 i (by omega) (by omega)
+                exact each_spec validWitness 16 1142 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1158 row1158 i (by omega) (by omega)
+                exact each_spec validWitness 16 1158 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1174 : i < 1206
             ·
               by_cases hb1_1174 : i < 1190
               ·
-                exact each_spec validWitness 16 1174 row1174 i (by omega) (by omega)
+                exact each_spec validWitness 16 1174 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1190 row1190 i (by omega) (by omega)
+                exact each_spec validWitness 16 1190 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1206 : i < 1222
               ·
-                exact each_spec validWitness 16 1206 row1206 i (by omega) (by omega)
+                exact each_spec validWitness 16 1206 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1222 row1222 i (by omega) (by omega)
+                exact each_spec validWitness 16 1222 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb8_1238 : i < 1366
         ·
@@ -1476,29 +1167,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1238 : i < 1254
               ·
-                exact each_spec validWitness 16 1238 row1238 i (by omega) (by omega)
+                exact each_spec validWitness 16 1238 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1254 row1254 i (by omega) (by omega)
+                exact each_spec validWitness 16 1254 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1270 : i < 1286
               ·
-                exact each_spec validWitness 16 1270 row1270 i (by omega) (by omega)
+                exact each_spec validWitness 16 1270 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1286 row1286 i (by omega) (by omega)
+                exact each_spec validWitness 16 1286 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1302 : i < 1334
             ·
               by_cases hb1_1302 : i < 1318
               ·
-                exact each_spec validWitness 16 1302 row1302 i (by omega) (by omega)
+                exact each_spec validWitness 16 1302 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1318 row1318 i (by omega) (by omega)
+                exact each_spec validWitness 16 1318 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1334 : i < 1350
               ·
-                exact each_spec validWitness 16 1334 row1334 i (by omega) (by omega)
+                exact each_spec validWitness 16 1334 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1350 row1350 i (by omega) (by omega)
+                exact each_spec validWitness 16 1350 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_1366 : i < 1430
           ·
@@ -1506,29 +1197,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1366 : i < 1382
               ·
-                exact each_spec validWitness 16 1366 row1366 i (by omega) (by omega)
+                exact each_spec validWitness 16 1366 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1382 row1382 i (by omega) (by omega)
+                exact each_spec validWitness 16 1382 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1398 : i < 1414
               ·
-                exact each_spec validWitness 16 1398 row1398 i (by omega) (by omega)
+                exact each_spec validWitness 16 1398 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1414 row1414 i (by omega) (by omega)
+                exact each_spec validWitness 16 1414 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1430 : i < 1462
             ·
               by_cases hb1_1430 : i < 1446
               ·
-                exact each_spec validWitness 16 1430 row1430 i (by omega) (by omega)
+                exact each_spec validWitness 16 1430 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1446 row1446 i (by omega) (by omega)
+                exact each_spec validWitness 16 1446 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1462 : i < 1478
               ·
-                exact each_spec validWitness 16 1462 row1462 i (by omega) (by omega)
+                exact each_spec validWitness 16 1462 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1478 row1478 i (by omega) (by omega)
+                exact each_spec validWitness 16 1478 (by decide +kernel) i (by omega) (by omega)
     ·
       by_cases hb16_1494 : i < 1750
       ·
@@ -1540,29 +1231,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1494 : i < 1510
               ·
-                exact each_spec validWitness 16 1494 row1494 i (by omega) (by omega)
+                exact each_spec validWitness 16 1494 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1510 row1510 i (by omega) (by omega)
+                exact each_spec validWitness 16 1510 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1526 : i < 1542
               ·
-                exact each_spec validWitness 16 1526 row1526 i (by omega) (by omega)
+                exact each_spec validWitness 16 1526 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1542 row1542 i (by omega) (by omega)
+                exact each_spec validWitness 16 1542 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1558 : i < 1590
             ·
               by_cases hb1_1558 : i < 1574
               ·
-                exact each_spec validWitness 16 1558 row1558 i (by omega) (by omega)
+                exact each_spec validWitness 16 1558 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1574 row1574 i (by omega) (by omega)
+                exact each_spec validWitness 16 1574 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1590 : i < 1606
               ·
-                exact each_spec validWitness 16 1590 row1590 i (by omega) (by omega)
+                exact each_spec validWitness 16 1590 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1606 row1606 i (by omega) (by omega)
+                exact each_spec validWitness 16 1606 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_1622 : i < 1686
           ·
@@ -1570,29 +1261,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1622 : i < 1638
               ·
-                exact each_spec validWitness 16 1622 row1622 i (by omega) (by omega)
+                exact each_spec validWitness 16 1622 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1638 row1638 i (by omega) (by omega)
+                exact each_spec validWitness 16 1638 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1654 : i < 1670
               ·
-                exact each_spec validWitness 16 1654 row1654 i (by omega) (by omega)
+                exact each_spec validWitness 16 1654 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1670 row1670 i (by omega) (by omega)
+                exact each_spec validWitness 16 1670 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1686 : i < 1718
             ·
               by_cases hb1_1686 : i < 1702
               ·
-                exact each_spec validWitness 16 1686 row1686 i (by omega) (by omega)
+                exact each_spec validWitness 16 1686 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1702 row1702 i (by omega) (by omega)
+                exact each_spec validWitness 16 1702 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1718 : i < 1734
               ·
-                exact each_spec validWitness 16 1718 row1718 i (by omega) (by omega)
+                exact each_spec validWitness 16 1718 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1734 row1734 i (by omega) (by omega)
+                exact each_spec validWitness 16 1734 (by decide +kernel) i (by omega) (by omega)
       ·
         by_cases hb8_1750 : i < 1878
         ·
@@ -1602,29 +1293,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1750 : i < 1766
               ·
-                exact each_spec validWitness 16 1750 row1750 i (by omega) (by omega)
+                exact each_spec validWitness 16 1750 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1766 row1766 i (by omega) (by omega)
+                exact each_spec validWitness 16 1766 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1782 : i < 1798
               ·
-                exact each_spec validWitness 16 1782 row1782 i (by omega) (by omega)
+                exact each_spec validWitness 16 1782 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1798 row1798 i (by omega) (by omega)
+                exact each_spec validWitness 16 1798 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1814 : i < 1846
             ·
               by_cases hb1_1814 : i < 1830
               ·
-                exact each_spec validWitness 16 1814 row1814 i (by omega) (by omega)
+                exact each_spec validWitness 16 1814 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1830 row1830 i (by omega) (by omega)
+                exact each_spec validWitness 16 1830 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1846 : i < 1862
               ·
-                exact each_spec validWitness 16 1846 row1846 i (by omega) (by omega)
+                exact each_spec validWitness 16 1846 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1862 row1862 i (by omega) (by omega)
+                exact each_spec validWitness 16 1862 (by decide +kernel) i (by omega) (by omega)
         ·
           by_cases hb4_1878 : i < 1942
           ·
@@ -1632,29 +1323,29 @@ private theorem rowAll (i : ℕ) (lo : 6 ≤ i) (hi : i < 2001) : validWitness i
             ·
               by_cases hb1_1878 : i < 1894
               ·
-                exact each_spec validWitness 16 1878 row1878 i (by omega) (by omega)
+                exact each_spec validWitness 16 1878 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1894 row1894 i (by omega) (by omega)
+                exact each_spec validWitness 16 1894 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1910 : i < 1926
               ·
-                exact each_spec validWitness 16 1910 row1910 i (by omega) (by omega)
+                exact each_spec validWitness 16 1910 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1926 row1926 i (by omega) (by omega)
+                exact each_spec validWitness 16 1926 (by decide +kernel) i (by omega) (by omega)
           ·
             by_cases hb2_1942 : i < 1974
             ·
               by_cases hb1_1942 : i < 1958
               ·
-                exact each_spec validWitness 16 1942 row1942 i (by omega) (by omega)
+                exact each_spec validWitness 16 1942 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 16 1958 row1958 i (by omega) (by omega)
+                exact each_spec validWitness 16 1958 (by decide +kernel) i (by omega) (by omega)
             ·
               by_cases hb1_1974 : i < 1990
               ·
-                exact each_spec validWitness 16 1974 row1974 i (by omega) (by omega)
+                exact each_spec validWitness 16 1974 (by decide +kernel) i (by omega) (by omega)
               ·
-                exact each_spec validWitness 11 1990 row1990 i (by omega) (by omega)
+                exact each_spec validWitness 11 1990 (by decide +kernel) i (by omega) (by omega)
 
 theorem OMA.solution : OMA.R_oeis_a237712_R1.H1 := by
   intro n hlo hhi
