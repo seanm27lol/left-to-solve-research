@@ -218,38 +218,96 @@ private theorem isPrime_spec (n : Nat) : isPrime n = true ↔ n.Prime := by
       have b := factorBounds x hx
       exact hp.coprime_iff_not_dvd.mpr (fun hd => by have := Nat.le_of_dvd b.1 hd; omega)
   · simp
-private def treeCount : Nat → Nat → Nat → Nat
-  | 0,s,l => if l = 0 then 0 else if isPrime (s+1) then 1 else 0
-  | k+1,s,l => if l = 0 then 0 else
-      treeCount k s (min l (2^k)) + treeCount k (s + 2^k) (l - 2^k)
+private def direct (s : Nat) : Nat → Nat
+  | 0 => 0
+  | l+1 => direct s l + (if isPrime (s+l+1) then 1 else 0)
+private theorem direct_spec (s l : Nat) :
+    s.primeCounting + direct s l = (s+l).primeCounting := by
+  induction l with
+  | zero => simp [direct]
+  | succ l ih =>
+    change _ = Nat.count Nat.Prime ((s+l+1)+1)
+    rw [Nat.count_succ]
+    simp only [direct, ← Nat.add_assoc, ih, isPrime_spec]
+    rfl
 
-private theorem tree_spec (k s l : Nat) (hl : l ≤ 2^k) :
-    s.primeCounting + treeCount k s l = (s+l).primeCounting := by
-  induction k generalizing s l with
+private def wheel (b : Nat) := if b = 0 then direct 0 30 else
+  (if isPrime (30*b+1) then 1 else 0) + (if isPrime (30*b+7) then 1 else 0) + (if isPrime (30*b+11) then 1 else 0) + (if isPrime (30*b+13) then 1 else 0) + (if isPrime (30*b+17) then 1 else 0) + (if isPrime (30*b+19) then 1 else 0) + (if isPrime (30*b+23) then 1 else 0) + (if isPrime (30*b+29) then 1 else 0)
+private theorem wheel_spec (b : Nat) :
+    (30*b).primeCounting + wheel b = (30*(b+1)).primeCounting := by
+  rw [show 30*(b+1) = 30*b + 30 by omega, ← direct_spec]
+  congr 1
+  by_cases hb : b = 0
+  · subst b
+    simp [wheel]
+  have composite (j d : Nat) (hd : d ∣ 30*b+j) (lo : 1 < d) (hi : d < 30*b+j) :
+      isPrime (30*b+j) = false := by
+    apply Bool.eq_false_iff.mpr
+    intro h
+    have hh := ((isPrime_spec _).mp h).eq_one_or_self_of_dvd d hd
+    omega
+  have h2 := composite 2 2 (by omega) (by decide) (by omega)
+  have h3 := composite 3 3 (by omega) (by decide) (by omega)
+  have h4 := composite 4 2 (by omega) (by decide) (by omega)
+  have h5 := composite 5 5 (by omega) (by decide) (by omega)
+  have h6 := composite 6 2 (by omega) (by decide) (by omega)
+  have h8 := composite 8 2 (by omega) (by decide) (by omega)
+  have h9 := composite 9 3 (by omega) (by decide) (by omega)
+  have h10 := composite 10 2 (by omega) (by decide) (by omega)
+  have h12 := composite 12 2 (by omega) (by decide) (by omega)
+  have h14 := composite 14 2 (by omega) (by decide) (by omega)
+  have h15 := composite 15 3 (by omega) (by decide) (by omega)
+  have h16 := composite 16 2 (by omega) (by decide) (by omega)
+  have h18 := composite 18 2 (by omega) (by decide) (by omega)
+  have h20 := composite 20 2 (by omega) (by decide) (by omega)
+  have h21 := composite 21 3 (by omega) (by decide) (by omega)
+  have h22 := composite 22 2 (by omega) (by decide) (by omega)
+  have h24 := composite 24 2 (by omega) (by decide) (by omega)
+  have h25 := composite 25 5 (by omega) (by decide) (by omega)
+  have h26 := composite 26 2 (by omega) (by decide) (by omega)
+  have h27 := composite 27 3 (by omega) (by decide) (by omega)
+  have h28 := composite 28 2 (by omega) (by decide) (by omega)
+  have h30 := composite 30 2 (by omega) (by decide) (by omega)
+  simp only [wheel, if_neg hb, direct, Nat.add_zero, Nat.add_assoc]
+  norm_num1 at *
+  simp_all only [Bool.false_eq_true, if_false, Nat.add_zero, Nat.zero_add]
+
+private def wheels : Nat → Nat → Nat → Nat
+  | 0,b,l => if l = 0 then 0 else wheel b
+  | k+1,b,l => if l = 0 then 0 else
+      wheels k b (min l (2^k)) + wheels k (b + 2^k) (l - 2^k)
+private theorem wheels_spec (k b l : Nat) (hl : l ≤ 2^k) :
+    (30*b).primeCounting + wheels k b l = (30*(b+l)).primeCounting := by
+  induction k generalizing b l with
   | zero =>
     have h : l ≤ 1 := hl
     interval_cases l
-    · simp [treeCount]
-    · change _ = Nat.count Nat.Prime ((s+1)+1)
-      rw [Nat.count_succ]
-      simp only [treeCount, Nat.one_ne_zero, if_false, isPrime_spec]
-      rfl
+    · simp [wheels]
+    · simpa [wheels] using wheel_spec b
   | succ k ih =>
     by_cases hz : l = 0
     · subst l
-      simp [treeCount]
-    rw [treeCount, if_neg hz]
+      simp [wheels]
+    rw [wheels, if_neg hz]
     by_cases hc : l ≤ 2^k
     · rw [min_eq_left hc, Nat.sub_eq_zero_of_le hc]
-      have e := ih (s + 2^k) 0 (Nat.zero_le _)
+      have e := ih (b + 2^k) 0 (Nat.zero_le _)
       simp only [Nat.add_zero] at e
-      have z : treeCount k (s + 2^k) 0 = 0 := by omega
+      have z : wheels k (b+2^k) 0 = 0 := by omega
       rw [z, Nat.add_zero]
-      exact ih s l hc
+      exact ih b l hc
     · have hb : 2^k ≤ l := by omega
-      rw [min_eq_right hb, ← Nat.add_assoc, ih s (2^k) le_rfl]
-      rw [ih (s+2^k) (l-2^k) (by rw [pow_succ] at hl; omega)]
-      congr 1 <;> omega
+      rw [min_eq_right hb, ← Nat.add_assoc, ih b (2^k) le_rfl]
+      rw [ih (b+2^k) (l-2^k) (by rw [pow_succ] at hl; omega)]
+      have he : b + 2^k + (l - 2^k) = b + l := by omega
+      rw [he]
+
+private def remCount (x : Nat) := direct (30*(x/30)) (x%30)
+private theorem rem_spec (x : Nat) :
+    (30*(x/30)).primeCounting + remCount x = x.primeCounting := by
+  unfold remCount
+  rw [direct_spec]
+  congr 1 <;> omega
 private def ptBlock : Nat → Nat
   | 0 => 0x4200007c0000f00001c0000360000680000c80001800002e0000580000a8000140000260000480000880001000001e0000380000680000c0000160000280000480000800000e0000180000280000400000600000800000800000
   | 1 => 0x840001000001f80003e00007a0000f00001d80003a0000720000e00001b80003600006a0000d0000198000320000620000c00001780002e00005a0000b00001580002a0000520000a00001380002600004a00009000011800022
@@ -442,7 +500,11 @@ private def ctBlock : Nat → Nat
   | 92 => 0x68be068b3368a2f6892f68823687206861b6850c684086830968212681126801267f0567df567ce167be467ae8679f5
   | _ => 0
 private def ct (i : Nat) := (ctBlock (i/32) >>> (20*(i%32))) % 1048576
-private def stepOK (i : Nat) := decide (pt i ≤ pt (i+1) ∧ pt (i+1) - pt i ≤ 4096 ∧ ct i + treeCount 12 (pt i) (pt (i+1) - pt i) = ct (i+1))
+private def stepOK (i : Nat) :=
+  let x := pt i
+  let y := pt (i+1)
+  decide (x ≤ y ∧ y/30 - x/30 ≤ 256 ∧
+    ct i + wheels 8 (x/30) (y/30-x/30) + remCount y = ct (i+1) + remCount x)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
 private theorem stepOKb0 : each stepOK 800 0 = true := by decide +kernel
@@ -1785,9 +1847,13 @@ private theorem known (i : Nat) (hi : i < 2963) : (pt i).primeCounting = ct i :=
   | succ i ih =>
     have h := stepOKAll i (by omega)
     simp only [stepOK, decide_eq_true_eq] at h
-    have v := tree_spec 12 (pt i) (pt (i+1) - pt i) h.2.1
-    rw [ih (by omega), h.2.2, Nat.add_sub_of_le h.1] at v
-    exact v.symm
+    have v := wheels_spec 8 (pt i / 30) (pt (i+1)/30-pt i/30) h.2.1
+    have hb : pt i / 30 ≤ pt (i+1) / 30 := Nat.div_le_div_right h.1
+    rw [Nat.add_sub_of_le hb] at v
+    have vx := rem_spec (pt i)
+    have vy := rem_spec (pt (i+1))
+    rw [ih (by omega)] at vx
+    omega
 private def leftBlock : Nat → Nat
   | 0 => 0x2200402901601602800400400900f00901f01f00e00e00e00800d00d00800300300300700b00b006002002002001000
   | 1 => 0x1201201f00b00b03700b00b00b00b00b02600b04c0350a601803c01101101101801e02402402402400a00a00a00a05e
