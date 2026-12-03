@@ -47,7 +47,7 @@ private theorem cube_ends_seven {p : ℕ} (hp : p.Prime)
   rw [Nat.pow_mod] at h
   have ho : p = 2 ∨ p % 2 = 1 := hp.eq_two_or_odd
   have bound := Nat.mod_lt p (by decide : 0 < 10)
-  interval_cases hlast : p % 10 <;> norm_num [hlast] at h ⊢ <;> omega
+  interval_cases hlast : p % 10 <;> first | rfl | (norm_num [hlast] at h <;> omega)
 
 private theorem cube_ordered {u v d : ℕ} (hu : u % 10 = 7) (hv : v % 10 = 7)
     (h : u ^ 3 ≡ v ^ 3 [MOD 10 ^ d]) (horder : u ≤ v) (hlt : v < 10 ^ d) : u = v := by
