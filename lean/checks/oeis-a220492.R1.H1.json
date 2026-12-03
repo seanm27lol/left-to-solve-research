@@ -1,0 +1,17 @@
+{
+  "problem": "oeis-a220492.R1.H1",
+  "source": "4634b6d6832aad4f4a359462bde6bbdf778bf344",
+  "proof_blob": "5287a7cc65311883c97298cfbac5c17e28d8dd04",
+  "checker_revision": "fad632af83f3720a53eeb3140142299ef4c8a61d",
+  "statement_blob": "bc82b8969ad772ef29b68667bfdfdfc6223a0840",
+  "reduction_blob": "22bcaa34f6774ea3aaa4f218e00169448708edf3",
+  "execution": "Local unmodified tools/check.sh on Lean 4.33.1",
+  "target": "OMA.R_oeis_a220492_R1.H1",
+  "imports": "OMAReductions.R_oeis_a220492_R1",
+  "theorem": "OMA.solution",
+  "scope": "For each 2 ≤ n ≤ 3000 the interval (⌊n²/4⌋, ⌊(n+1)²/4⌋] contains a prime.",
+  "verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "errors": [],
+  "log": "OMA_AUDIT_be00374c53e28df9f0a5521853dfb41c\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
