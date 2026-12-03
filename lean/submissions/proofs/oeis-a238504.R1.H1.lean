@@ -262,151 +262,502 @@ private def stepOK (i : Nat) :=
     ct i + wheels 8 (x/30) (y/30-x/30) + remCount y = ct (i+1) + remCount x)
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb0 : each stepOK 461 0 = true := by decide +kernel
+private theorem stepOKb0 : each stepOK 8 0 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb461 : each stepOK 193 461 = true := by decide +kernel
+private theorem stepOKb8 : each stepOK 8 8 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb654 : each stepOK 76 654 = true := by decide +kernel
+private theorem stepOKb16 : each stepOK 8 16 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb730 : each stepOK 46 730 = true := by decide +kernel
+private theorem stepOKb24 : each stepOK 8 24 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb776 : each stepOK 22 776 = true := by decide +kernel
+private theorem stepOKb32 : each stepOK 8 32 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb798 : each stepOK 20 798 = true := by decide +kernel
+private theorem stepOKb40 : each stepOK 8 40 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb818 : each stepOK 37 818 = true := by decide +kernel
+private theorem stepOKb48 : each stepOK 8 48 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb855 : each stepOK 16 855 = true := by decide +kernel
+private theorem stepOKb56 : each stepOK 8 56 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb871 : each stepOK 24 871 = true := by decide +kernel
+private theorem stepOKb64 : each stepOK 8 64 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb895 : each stepOK 26 895 = true := by decide +kernel
+private theorem stepOKb72 : each stepOK 8 72 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb921 : each stepOK 29 921 = true := by decide +kernel
+private theorem stepOKb80 : each stepOK 8 80 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb950 : each stepOK 16 950 = true := by decide +kernel
+private theorem stepOKb88 : each stepOK 8 88 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb966 : each stepOK 10 966 = true := by decide +kernel
+private theorem stepOKb96 : each stepOK 8 96 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb976 : each stepOK 15 976 = true := by decide +kernel
+private theorem stepOKb104 : each stepOK 8 104 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb991 : each stepOK 9 991 = true := by decide +kernel
+private theorem stepOKb112 : each stepOK 8 112 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1000 : each stepOK 18 1000 = true := by decide +kernel
+private theorem stepOKb120 : each stepOK 8 120 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1018 : each stepOK 20 1018 = true := by decide +kernel
+private theorem stepOKb128 : each stepOK 8 128 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1038 : each stepOK 9 1038 = true := by decide +kernel
+private theorem stepOKb136 : each stepOK 8 136 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1047 : each stepOK 10 1047 = true := by decide +kernel
+private theorem stepOKb144 : each stepOK 8 144 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1057 : each stepOK 14 1057 = true := by decide +kernel
+private theorem stepOKb152 : each stepOK 8 152 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1071 : each stepOK 8 1071 = true := by decide +kernel
+private theorem stepOKb160 : each stepOK 8 160 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1079 : each stepOK 11 1079 = true := by decide +kernel
+private theorem stepOKb168 : each stepOK 8 168 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1090 : each stepOK 8 1090 = true := by decide +kernel
+private theorem stepOKb176 : each stepOK 8 176 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1098 : each stepOK 8 1098 = true := by decide +kernel
+private theorem stepOKb184 : each stepOK 8 184 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1106 : each stepOK 9 1106 = true := by decide +kernel
+private theorem stepOKb192 : each stepOK 8 192 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1115 : each stepOK 10 1115 = true := by decide +kernel
+private theorem stepOKb200 : each stepOK 8 200 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1125 : each stepOK 9 1125 = true := by decide +kernel
+private theorem stepOKb208 : each stepOK 8 208 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1134 : each stepOK 9 1134 = true := by decide +kernel
+private theorem stepOKb216 : each stepOK 8 216 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1143 : each stepOK 11 1143 = true := by decide +kernel
+private theorem stepOKb224 : each stepOK 8 224 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1154 : each stepOK 8 1154 = true := by decide +kernel
+private theorem stepOKb232 : each stepOK 8 232 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1162 : each stepOK 9 1162 = true := by decide +kernel
+private theorem stepOKb240 : each stepOK 8 240 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1171 : each stepOK 8 1171 = true := by decide +kernel
+private theorem stepOKb248 : each stepOK 8 248 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1179 : each stepOK 9 1179 = true := by decide +kernel
+private theorem stepOKb256 : each stepOK 8 256 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1188 : each stepOK 10 1188 = true := by decide +kernel
+private theorem stepOKb264 : each stepOK 8 264 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1198 : each stepOK 8 1198 = true := by decide +kernel
+private theorem stepOKb272 : each stepOK 8 272 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1206 : each stepOK 8 1206 = true := by decide +kernel
+private theorem stepOKb280 : each stepOK 8 280 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1214 : each stepOK 11 1214 = true := by decide +kernel
+private theorem stepOKb288 : each stepOK 8 288 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1225 : each stepOK 13 1225 = true := by decide +kernel
+private theorem stepOKb296 : each stepOK 8 296 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1238 : each stepOK 8 1238 = true := by decide +kernel
+private theorem stepOKb304 : each stepOK 8 304 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1246 : each stepOK 8 1246 = true := by decide +kernel
+private theorem stepOKb312 : each stepOK 8 312 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1254 : each stepOK 9 1254 = true := by decide +kernel
+private theorem stepOKb320 : each stepOK 8 320 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1263 : each stepOK 8 1263 = true := by decide +kernel
+private theorem stepOKb328 : each stepOK 8 328 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1271 : each stepOK 8 1271 = true := by decide +kernel
+private theorem stepOKb336 : each stepOK 8 336 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1279 : each stepOK 8 1279 = true := by decide +kernel
+private theorem stepOKb344 : each stepOK 8 344 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1287 : each stepOK 8 1287 = true := by decide +kernel
+private theorem stepOKb352 : each stepOK 8 352 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1295 : each stepOK 8 1295 = true := by decide +kernel
+private theorem stepOKb360 : each stepOK 8 360 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1303 : each stepOK 8 1303 = true := by decide +kernel
+private theorem stepOKb368 : each stepOK 8 368 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1311 : each stepOK 8 1311 = true := by decide +kernel
+private theorem stepOKb376 : each stepOK 8 376 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1319 : each stepOK 9 1319 = true := by decide +kernel
+private theorem stepOKb384 : each stepOK 8 384 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb392 : each stepOK 8 392 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb400 : each stepOK 8 400 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb408 : each stepOK 8 408 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb416 : each stepOK 8 416 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb424 : each stepOK 8 424 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb432 : each stepOK 8 432 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb440 : each stepOK 8 440 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb448 : each stepOK 8 448 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb456 : each stepOK 8 456 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb464 : each stepOK 8 464 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb472 : each stepOK 8 472 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb480 : each stepOK 8 480 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb488 : each stepOK 8 488 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb496 : each stepOK 8 496 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb504 : each stepOK 8 504 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb512 : each stepOK 8 512 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb520 : each stepOK 8 520 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb528 : each stepOK 8 528 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb536 : each stepOK 8 536 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb544 : each stepOK 8 544 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb552 : each stepOK 8 552 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb560 : each stepOK 8 560 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb568 : each stepOK 8 568 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb576 : each stepOK 8 576 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb584 : each stepOK 8 584 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb592 : each stepOK 8 592 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb600 : each stepOK 8 600 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb608 : each stepOK 8 608 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb616 : each stepOK 8 616 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb624 : each stepOK 8 624 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb632 : each stepOK 8 632 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb640 : each stepOK 8 640 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb648 : each stepOK 8 648 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb656 : each stepOK 8 656 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb664 : each stepOK 8 664 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb672 : each stepOK 8 672 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb680 : each stepOK 8 680 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb688 : each stepOK 8 688 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb696 : each stepOK 8 696 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb704 : each stepOK 8 704 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb712 : each stepOK 8 712 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb720 : each stepOK 8 720 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb728 : each stepOK 8 728 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb736 : each stepOK 8 736 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb744 : each stepOK 8 744 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb752 : each stepOK 8 752 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb760 : each stepOK 8 760 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb768 : each stepOK 8 768 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb776 : each stepOK 8 776 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb784 : each stepOK 8 784 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb792 : each stepOK 8 792 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb800 : each stepOK 8 800 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb808 : each stepOK 8 808 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb816 : each stepOK 8 816 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb824 : each stepOK 8 824 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb832 : each stepOK 8 832 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb840 : each stepOK 8 840 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb848 : each stepOK 8 848 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb856 : each stepOK 8 856 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb864 : each stepOK 8 864 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb872 : each stepOK 8 872 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb880 : each stepOK 8 880 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb888 : each stepOK 8 888 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb896 : each stepOK 8 896 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb904 : each stepOK 8 904 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb912 : each stepOK 8 912 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb920 : each stepOK 8 920 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb928 : each stepOK 8 928 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb936 : each stepOK 8 936 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb944 : each stepOK 8 944 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb952 : each stepOK 8 952 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb960 : each stepOK 8 960 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb968 : each stepOK 8 968 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb976 : each stepOK 8 976 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb984 : each stepOK 8 984 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb992 : each stepOK 8 992 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1000 : each stepOK 8 1000 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1008 : each stepOK 8 1008 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1016 : each stepOK 8 1016 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1024 : each stepOK 8 1024 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1032 : each stepOK 8 1032 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1040 : each stepOK 8 1040 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1048 : each stepOK 8 1048 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1056 : each stepOK 8 1056 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1064 : each stepOK 8 1064 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1072 : each stepOK 8 1072 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1080 : each stepOK 8 1080 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1088 : each stepOK 8 1088 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1096 : each stepOK 8 1096 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1104 : each stepOK 8 1104 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1112 : each stepOK 8 1112 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1120 : each stepOK 8 1120 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1128 : each stepOK 8 1128 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1136 : each stepOK 8 1136 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1144 : each stepOK 8 1144 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1152 : each stepOK 8 1152 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1160 : each stepOK 8 1160 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1168 : each stepOK 8 1168 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1176 : each stepOK 8 1176 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1184 : each stepOK 8 1184 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1192 : each stepOK 8 1192 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1200 : each stepOK 8 1200 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1208 : each stepOK 8 1208 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1216 : each stepOK 8 1216 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1224 : each stepOK 8 1224 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1232 : each stepOK 8 1232 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1240 : each stepOK 8 1240 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1248 : each stepOK 8 1248 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1256 : each stepOK 8 1256 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1264 : each stepOK 8 1264 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1272 : each stepOK 8 1272 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1280 : each stepOK 8 1280 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1288 : each stepOK 8 1288 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1296 : each stepOK 8 1296 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1304 : each stepOK 8 1304 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1312 : each stepOK 8 1312 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1320 : each stepOK 8 1320 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
 private theorem stepOKb1328 : each stepOK 8 1328 = true := by decide +kernel
@@ -424,562 +775,1037 @@ set_option maxHeartbeats 8000000 in
 private theorem stepOKb1360 : each stepOK 8 1360 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1368 : each stepOK 9 1368 = true := by decide +kernel
+private theorem stepOKb1368 : each stepOK 8 1368 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1377 : each stepOK 8 1377 = true := by decide +kernel
+private theorem stepOKb1376 : each stepOK 8 1376 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1385 : each stepOK 8 1385 = true := by decide +kernel
+private theorem stepOKb1384 : each stepOK 8 1384 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1393 : each stepOK 8 1393 = true := by decide +kernel
+private theorem stepOKb1392 : each stepOK 8 1392 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1401 : each stepOK 8 1401 = true := by decide +kernel
+private theorem stepOKb1400 : each stepOK 8 1400 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1409 : each stepOK 8 1409 = true := by decide +kernel
+private theorem stepOKb1408 : each stepOK 8 1408 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1417 : each stepOK 8 1417 = true := by decide +kernel
+private theorem stepOKb1416 : each stepOK 8 1416 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1425 : each stepOK 8 1425 = true := by decide +kernel
+private theorem stepOKb1424 : each stepOK 8 1424 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1433 : each stepOK 8 1433 = true := by decide +kernel
+private theorem stepOKb1432 : each stepOK 8 1432 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1441 : each stepOK 9 1441 = true := by decide +kernel
+private theorem stepOKb1440 : each stepOK 8 1440 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1450 : each stepOK 8 1450 = true := by decide +kernel
+private theorem stepOKb1448 : each stepOK 8 1448 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1458 : each stepOK 8 1458 = true := by decide +kernel
+private theorem stepOKb1456 : each stepOK 8 1456 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1466 : each stepOK 8 1466 = true := by decide +kernel
+private theorem stepOKb1464 : each stepOK 8 1464 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1474 : each stepOK 8 1474 = true := by decide +kernel
+private theorem stepOKb1472 : each stepOK 8 1472 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1482 : each stepOK 9 1482 = true := by decide +kernel
+private theorem stepOKb1480 : each stepOK 8 1480 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1491 : each stepOK 8 1491 = true := by decide +kernel
+private theorem stepOKb1488 : each stepOK 8 1488 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1499 : each stepOK 8 1499 = true := by decide +kernel
+private theorem stepOKb1496 : each stepOK 8 1496 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1507 : each stepOK 8 1507 = true := by decide +kernel
+private theorem stepOKb1504 : each stepOK 8 1504 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1515 : each stepOK 8 1515 = true := by decide +kernel
+private theorem stepOKb1512 : each stepOK 8 1512 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1523 : each stepOK 9 1523 = true := by decide +kernel
+private theorem stepOKb1520 : each stepOK 8 1520 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1532 : each stepOK 8 1532 = true := by decide +kernel
+private theorem stepOKb1528 : each stepOK 8 1528 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1540 : each stepOK 8 1540 = true := by decide +kernel
+private theorem stepOKb1536 : each stepOK 8 1536 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1548 : each stepOK 8 1548 = true := by decide +kernel
+private theorem stepOKb1544 : each stepOK 8 1544 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1556 : each stepOK 8 1556 = true := by decide +kernel
+private theorem stepOKb1552 : each stepOK 8 1552 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1564 : each stepOK 8 1564 = true := by decide +kernel
+private theorem stepOKb1560 : each stepOK 8 1560 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1572 : each stepOK 8 1572 = true := by decide +kernel
+private theorem stepOKb1568 : each stepOK 8 1568 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1580 : each stepOK 8 1580 = true := by decide +kernel
+private theorem stepOKb1576 : each stepOK 8 1576 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1588 : each stepOK 8 1588 = true := by decide +kernel
+private theorem stepOKb1584 : each stepOK 8 1584 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1596 : each stepOK 8 1596 = true := by decide +kernel
+private theorem stepOKb1592 : each stepOK 8 1592 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1604 : each stepOK 8 1604 = true := by decide +kernel
+private theorem stepOKb1600 : each stepOK 8 1600 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1612 : each stepOK 8 1612 = true := by decide +kernel
+private theorem stepOKb1608 : each stepOK 8 1608 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1620 : each stepOK 8 1620 = true := by decide +kernel
+private theorem stepOKb1616 : each stepOK 8 1616 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1628 : each stepOK 8 1628 = true := by decide +kernel
+private theorem stepOKb1624 : each stepOK 8 1624 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1636 : each stepOK 8 1636 = true := by decide +kernel
+private theorem stepOKb1632 : each stepOK 8 1632 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1644 : each stepOK 8 1644 = true := by decide +kernel
+private theorem stepOKb1640 : each stepOK 8 1640 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1652 : each stepOK 8 1652 = true := by decide +kernel
+private theorem stepOKb1648 : each stepOK 8 1648 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1660 : each stepOK 8 1660 = true := by decide +kernel
+private theorem stepOKb1656 : each stepOK 8 1656 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1668 : each stepOK 8 1668 = true := by decide +kernel
+private theorem stepOKb1664 : each stepOK 8 1664 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1676 : each stepOK 8 1676 = true := by decide +kernel
+private theorem stepOKb1672 : each stepOK 8 1672 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1684 : each stepOK 8 1684 = true := by decide +kernel
+private theorem stepOKb1680 : each stepOK 8 1680 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1692 : each stepOK 8 1692 = true := by decide +kernel
+private theorem stepOKb1688 : each stepOK 8 1688 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1700 : each stepOK 8 1700 = true := by decide +kernel
+private theorem stepOKb1696 : each stepOK 8 1696 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1708 : each stepOK 8 1708 = true := by decide +kernel
+private theorem stepOKb1704 : each stepOK 8 1704 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1716 : each stepOK 8 1716 = true := by decide +kernel
+private theorem stepOKb1712 : each stepOK 8 1712 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1724 : each stepOK 8 1724 = true := by decide +kernel
+private theorem stepOKb1720 : each stepOK 8 1720 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1732 : each stepOK 8 1732 = true := by decide +kernel
+private theorem stepOKb1728 : each stepOK 8 1728 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1740 : each stepOK 8 1740 = true := by decide +kernel
+private theorem stepOKb1736 : each stepOK 8 1736 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1748 : each stepOK 8 1748 = true := by decide +kernel
+private theorem stepOKb1744 : each stepOK 8 1744 = true := by decide +kernel
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem stepOKb1756 : each stepOK 5 1756 = true := by decide +kernel
+private theorem stepOKb1752 : each stepOK 8 1752 = true := by decide +kernel
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+private theorem stepOKb1760 : each stepOK 1 1760 = true := by decide +kernel
 set_option maxHeartbeats 8000000 in
 private theorem stepOKAll (i : Nat) (hi : i < 1761) : stepOK i = true := by
-  by_cases h1352 : i < 1352
+  by_cases h888 : i < 888
   ·
-    by_cases h1125 : i < 1125
+    by_cases h448 : i < 448
     ·
-      by_cases h976 : i < 976
+      by_cases h224 : i < 224
       ·
-        by_cases h855 : i < 855
+        by_cases h112 : i < 112
         ·
-          by_cases h776 : i < 776
+          by_cases h56 : i < 56
           ·
-            by_cases h654 : i < 654
+            by_cases h32 : i < 32
             ·
-              by_cases h461 : i < 461
+              by_cases h16 : i < 16
               ·
-                exact each_spec stepOK 461 0 stepOKb0 _ (by omega) (by omega)
+                by_cases h8 : i < 8
+                ·
+                  exact each_spec stepOK 8 0 stepOKb0 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 8 stepOKb8 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 193 461 stepOKb461 _ (by omega) (by omega)
+                by_cases h24 : i < 24
+                ·
+                  exact each_spec stepOK 8 16 stepOKb16 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 24 stepOKb24 _ (by omega) (by omega)
             ·
-              by_cases h730 : i < 730
+              by_cases h48 : i < 48
               ·
-                exact each_spec stepOK 76 654 stepOKb654 _ (by omega) (by omega)
+                by_cases h40 : i < 40
+                ·
+                  exact each_spec stepOK 8 32 stepOKb32 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 40 stepOKb40 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 46 730 stepOKb730 _ (by omega) (by omega)
+                exact each_spec stepOK 8 48 stepOKb48 _ (by omega) (by omega)
           ·
-            by_cases h818 : i < 818
+            by_cases h88 : i < 88
             ·
-              by_cases h798 : i < 798
+              by_cases h72 : i < 72
               ·
-                exact each_spec stepOK 22 776 stepOKb776 _ (by omega) (by omega)
+                by_cases h64 : i < 64
+                ·
+                  exact each_spec stepOK 8 56 stepOKb56 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 64 stepOKb64 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 20 798 stepOKb798 _ (by omega) (by omega)
+                by_cases h80 : i < 80
+                ·
+                  exact each_spec stepOK 8 72 stepOKb72 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 80 stepOKb80 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 37 818 stepOKb818 _ (by omega) (by omega)
+              by_cases h104 : i < 104
+              ·
+                by_cases h96 : i < 96
+                ·
+                  exact each_spec stepOK 8 88 stepOKb88 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 96 stepOKb96 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 104 stepOKb104 _ (by omega) (by omega)
         ·
-          by_cases h921 : i < 921
+          by_cases h168 : i < 168
           ·
-            by_cases h895 : i < 895
+            by_cases h144 : i < 144
             ·
-              by_cases h871 : i < 871
+              by_cases h128 : i < 128
               ·
-                exact each_spec stepOK 16 855 stepOKb855 _ (by omega) (by omega)
+                by_cases h120 : i < 120
+                ·
+                  exact each_spec stepOK 8 112 stepOKb112 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 120 stepOKb120 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 24 871 stepOKb871 _ (by omega) (by omega)
+                by_cases h136 : i < 136
+                ·
+                  exact each_spec stepOK 8 128 stepOKb128 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 136 stepOKb136 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 26 895 stepOKb895 _ (by omega) (by omega)
+              by_cases h160 : i < 160
+              ·
+                by_cases h152 : i < 152
+                ·
+                  exact each_spec stepOK 8 144 stepOKb144 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 152 stepOKb152 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 160 stepOKb160 _ (by omega) (by omega)
           ·
-            by_cases h966 : i < 966
+            by_cases h200 : i < 200
             ·
-              by_cases h950 : i < 950
+              by_cases h184 : i < 184
               ·
-                exact each_spec stepOK 29 921 stepOKb921 _ (by omega) (by omega)
+                by_cases h176 : i < 176
+                ·
+                  exact each_spec stepOK 8 168 stepOKb168 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 176 stepOKb176 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 16 950 stepOKb950 _ (by omega) (by omega)
+                by_cases h192 : i < 192
+                ·
+                  exact each_spec stepOK 8 184 stepOKb184 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 192 stepOKb192 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 10 966 stepOKb966 _ (by omega) (by omega)
+              by_cases h216 : i < 216
+              ·
+                by_cases h208 : i < 208
+                ·
+                  exact each_spec stepOK 8 200 stepOKb200 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 208 stepOKb208 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 216 stepOKb216 _ (by omega) (by omega)
       ·
-        by_cases h1071 : i < 1071
+        by_cases h336 : i < 336
         ·
-          by_cases h1038 : i < 1038
+          by_cases h280 : i < 280
           ·
-            by_cases h1000 : i < 1000
+            by_cases h256 : i < 256
             ·
-              by_cases h991 : i < 991
+              by_cases h240 : i < 240
               ·
-                exact each_spec stepOK 15 976 stepOKb976 _ (by omega) (by omega)
+                by_cases h232 : i < 232
+                ·
+                  exact each_spec stepOK 8 224 stepOKb224 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 232 stepOKb232 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 991 stepOKb991 _ (by omega) (by omega)
+                by_cases h248 : i < 248
+                ·
+                  exact each_spec stepOK 8 240 stepOKb240 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 248 stepOKb248 _ (by omega) (by omega)
             ·
-              by_cases h1018 : i < 1018
+              by_cases h272 : i < 272
               ·
-                exact each_spec stepOK 18 1000 stepOKb1000 _ (by omega) (by omega)
+                by_cases h264 : i < 264
+                ·
+                  exact each_spec stepOK 8 256 stepOKb256 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 264 stepOKb264 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 20 1018 stepOKb1018 _ (by omega) (by omega)
+                exact each_spec stepOK 8 272 stepOKb272 _ (by omega) (by omega)
           ·
-            by_cases h1057 : i < 1057
+            by_cases h312 : i < 312
             ·
-              by_cases h1047 : i < 1047
+              by_cases h296 : i < 296
               ·
-                exact each_spec stepOK 9 1038 stepOKb1038 _ (by omega) (by omega)
+                by_cases h288 : i < 288
+                ·
+                  exact each_spec stepOK 8 280 stepOKb280 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 288 stepOKb288 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 10 1047 stepOKb1047 _ (by omega) (by omega)
+                by_cases h304 : i < 304
+                ·
+                  exact each_spec stepOK 8 296 stepOKb296 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 304 stepOKb304 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 14 1057 stepOKb1057 _ (by omega) (by omega)
+              by_cases h328 : i < 328
+              ·
+                by_cases h320 : i < 320
+                ·
+                  exact each_spec stepOK 8 312 stepOKb312 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 320 stepOKb320 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 328 stepOKb328 _ (by omega) (by omega)
         ·
-          by_cases h1098 : i < 1098
+          by_cases h392 : i < 392
           ·
-            by_cases h1090 : i < 1090
+            by_cases h368 : i < 368
             ·
-              by_cases h1079 : i < 1079
+              by_cases h352 : i < 352
               ·
-                exact each_spec stepOK 8 1071 stepOKb1071 _ (by omega) (by omega)
+                by_cases h344 : i < 344
+                ·
+                  exact each_spec stepOK 8 336 stepOKb336 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 344 stepOKb344 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 11 1079 stepOKb1079 _ (by omega) (by omega)
+                by_cases h360 : i < 360
+                ·
+                  exact each_spec stepOK 8 352 stepOKb352 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 360 stepOKb360 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1090 stepOKb1090 _ (by omega) (by omega)
+              by_cases h384 : i < 384
+              ·
+                by_cases h376 : i < 376
+                ·
+                  exact each_spec stepOK 8 368 stepOKb368 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 376 stepOKb376 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 384 stepOKb384 _ (by omega) (by omega)
           ·
-            by_cases h1115 : i < 1115
+            by_cases h424 : i < 424
             ·
-              by_cases h1106 : i < 1106
+              by_cases h408 : i < 408
               ·
-                exact each_spec stepOK 8 1098 stepOKb1098 _ (by omega) (by omega)
+                by_cases h400 : i < 400
+                ·
+                  exact each_spec stepOK 8 392 stepOKb392 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 400 stepOKb400 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1106 stepOKb1106 _ (by omega) (by omega)
+                by_cases h416 : i < 416
+                ·
+                  exact each_spec stepOK 8 408 stepOKb408 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 416 stepOKb416 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 10 1115 stepOKb1115 _ (by omega) (by omega)
+              by_cases h440 : i < 440
+              ·
+                by_cases h432 : i < 432
+                ·
+                  exact each_spec stepOK 8 424 stepOKb424 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 432 stepOKb432 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 440 stepOKb440 _ (by omega) (by omega)
     ·
-      by_cases h1246 : i < 1246
+      by_cases h672 : i < 672
       ·
-        by_cases h1188 : i < 1188
+        by_cases h560 : i < 560
         ·
-          by_cases h1162 : i < 1162
+          by_cases h504 : i < 504
           ·
-            by_cases h1143 : i < 1143
+            by_cases h480 : i < 480
             ·
-              by_cases h1134 : i < 1134
+              by_cases h464 : i < 464
               ·
-                exact each_spec stepOK 9 1125 stepOKb1125 _ (by omega) (by omega)
+                by_cases h456 : i < 456
+                ·
+                  exact each_spec stepOK 8 448 stepOKb448 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 456 stepOKb456 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1134 stepOKb1134 _ (by omega) (by omega)
+                by_cases h472 : i < 472
+                ·
+                  exact each_spec stepOK 8 464 stepOKb464 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 472 stepOKb472 _ (by omega) (by omega)
             ·
-              by_cases h1154 : i < 1154
+              by_cases h496 : i < 496
               ·
-                exact each_spec stepOK 11 1143 stepOKb1143 _ (by omega) (by omega)
+                by_cases h488 : i < 488
+                ·
+                  exact each_spec stepOK 8 480 stepOKb480 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 488 stepOKb488 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1154 stepOKb1154 _ (by omega) (by omega)
+                exact each_spec stepOK 8 496 stepOKb496 _ (by omega) (by omega)
           ·
-            by_cases h1179 : i < 1179
+            by_cases h536 : i < 536
             ·
-              by_cases h1171 : i < 1171
+              by_cases h520 : i < 520
               ·
-                exact each_spec stepOK 9 1162 stepOKb1162 _ (by omega) (by omega)
+                by_cases h512 : i < 512
+                ·
+                  exact each_spec stepOK 8 504 stepOKb504 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 512 stepOKb512 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1171 stepOKb1171 _ (by omega) (by omega)
+                by_cases h528 : i < 528
+                ·
+                  exact each_spec stepOK 8 520 stepOKb520 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 528 stepOKb528 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 9 1179 stepOKb1179 _ (by omega) (by omega)
+              by_cases h552 : i < 552
+              ·
+                by_cases h544 : i < 544
+                ·
+                  exact each_spec stepOK 8 536 stepOKb536 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 544 stepOKb544 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 552 stepOKb552 _ (by omega) (by omega)
         ·
-          by_cases h1214 : i < 1214
+          by_cases h616 : i < 616
           ·
-            by_cases h1206 : i < 1206
+            by_cases h592 : i < 592
             ·
-              by_cases h1198 : i < 1198
+              by_cases h576 : i < 576
               ·
-                exact each_spec stepOK 10 1188 stepOKb1188 _ (by omega) (by omega)
+                by_cases h568 : i < 568
+                ·
+                  exact each_spec stepOK 8 560 stepOKb560 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 568 stepOKb568 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1198 stepOKb1198 _ (by omega) (by omega)
+                by_cases h584 : i < 584
+                ·
+                  exact each_spec stepOK 8 576 stepOKb576 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 584 stepOKb584 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1206 stepOKb1206 _ (by omega) (by omega)
+              by_cases h608 : i < 608
+              ·
+                by_cases h600 : i < 600
+                ·
+                  exact each_spec stepOK 8 592 stepOKb592 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 600 stepOKb600 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 608 stepOKb608 _ (by omega) (by omega)
           ·
-            by_cases h1238 : i < 1238
+            by_cases h648 : i < 648
             ·
-              by_cases h1225 : i < 1225
+              by_cases h632 : i < 632
               ·
-                exact each_spec stepOK 11 1214 stepOKb1214 _ (by omega) (by omega)
+                by_cases h624 : i < 624
+                ·
+                  exact each_spec stepOK 8 616 stepOKb616 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 624 stepOKb624 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 13 1225 stepOKb1225 _ (by omega) (by omega)
+                by_cases h640 : i < 640
+                ·
+                  exact each_spec stepOK 8 632 stepOKb632 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 640 stepOKb640 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1238 stepOKb1238 _ (by omega) (by omega)
+              by_cases h664 : i < 664
+              ·
+                by_cases h656 : i < 656
+                ·
+                  exact each_spec stepOK 8 648 stepOKb648 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 656 stepOKb656 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 664 stepOKb664 _ (by omega) (by omega)
       ·
-        by_cases h1303 : i < 1303
+        by_cases h784 : i < 784
         ·
-          by_cases h1279 : i < 1279
+          by_cases h728 : i < 728
           ·
-            by_cases h1263 : i < 1263
+            by_cases h704 : i < 704
             ·
-              by_cases h1254 : i < 1254
+              by_cases h688 : i < 688
               ·
-                exact each_spec stepOK 8 1246 stepOKb1246 _ (by omega) (by omega)
+                by_cases h680 : i < 680
+                ·
+                  exact each_spec stepOK 8 672 stepOKb672 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 680 stepOKb680 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1254 stepOKb1254 _ (by omega) (by omega)
+                by_cases h696 : i < 696
+                ·
+                  exact each_spec stepOK 8 688 stepOKb688 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 696 stepOKb696 _ (by omega) (by omega)
             ·
-              by_cases h1271 : i < 1271
+              by_cases h720 : i < 720
               ·
-                exact each_spec stepOK 8 1263 stepOKb1263 _ (by omega) (by omega)
+                by_cases h712 : i < 712
+                ·
+                  exact each_spec stepOK 8 704 stepOKb704 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 712 stepOKb712 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1271 stepOKb1271 _ (by omega) (by omega)
+                exact each_spec stepOK 8 720 stepOKb720 _ (by omega) (by omega)
           ·
-            by_cases h1295 : i < 1295
+            by_cases h760 : i < 760
             ·
-              by_cases h1287 : i < 1287
+              by_cases h744 : i < 744
               ·
-                exact each_spec stepOK 8 1279 stepOKb1279 _ (by omega) (by omega)
+                by_cases h736 : i < 736
+                ·
+                  exact each_spec stepOK 8 728 stepOKb728 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 736 stepOKb736 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1287 stepOKb1287 _ (by omega) (by omega)
+                by_cases h752 : i < 752
+                ·
+                  exact each_spec stepOK 8 744 stepOKb744 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 752 stepOKb752 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1295 stepOKb1295 _ (by omega) (by omega)
+              by_cases h776 : i < 776
+              ·
+                by_cases h768 : i < 768
+                ·
+                  exact each_spec stepOK 8 760 stepOKb760 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 768 stepOKb768 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 776 stepOKb776 _ (by omega) (by omega)
         ·
-          by_cases h1328 : i < 1328
+          by_cases h840 : i < 840
           ·
-            by_cases h1319 : i < 1319
+            by_cases h816 : i < 816
             ·
-              by_cases h1311 : i < 1311
+              by_cases h800 : i < 800
               ·
-                exact each_spec stepOK 8 1303 stepOKb1303 _ (by omega) (by omega)
+                by_cases h792 : i < 792
+                ·
+                  exact each_spec stepOK 8 784 stepOKb784 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 792 stepOKb792 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1311 stepOKb1311 _ (by omega) (by omega)
+                by_cases h808 : i < 808
+                ·
+                  exact each_spec stepOK 8 800 stepOKb800 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 808 stepOKb808 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 9 1319 stepOKb1319 _ (by omega) (by omega)
+              by_cases h832 : i < 832
+              ·
+                by_cases h824 : i < 824
+                ·
+                  exact each_spec stepOK 8 816 stepOKb816 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 824 stepOKb824 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 832 stepOKb832 _ (by omega) (by omega)
           ·
-            by_cases h1344 : i < 1344
+            by_cases h864 : i < 864
             ·
-              by_cases h1336 : i < 1336
+              by_cases h856 : i < 856
               ·
-                exact each_spec stepOK 8 1328 stepOKb1328 _ (by omega) (by omega)
+                by_cases h848 : i < 848
+                ·
+                  exact each_spec stepOK 8 840 stepOKb840 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 848 stepOKb848 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1336 stepOKb1336 _ (by omega) (by omega)
+                exact each_spec stepOK 8 856 stepOKb856 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1344 stepOKb1344 _ (by omega) (by omega)
+              by_cases h880 : i < 880
+              ·
+                by_cases h872 : i < 872
+                ·
+                  exact each_spec stepOK 8 864 stepOKb864 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 872 stepOKb872 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 880 stepOKb880 _ (by omega) (by omega)
   ·
-    by_cases h1564 : i < 1564
+    by_cases h1328 : i < 1328
     ·
-      by_cases h1458 : i < 1458
+      by_cases h1112 : i < 1112
       ·
-        by_cases h1409 : i < 1409
+        by_cases h1000 : i < 1000
         ·
-          by_cases h1385 : i < 1385
+          by_cases h944 : i < 944
           ·
-            by_cases h1368 : i < 1368
+            by_cases h920 : i < 920
             ·
-              by_cases h1360 : i < 1360
+              by_cases h904 : i < 904
               ·
-                exact each_spec stepOK 8 1352 stepOKb1352 _ (by omega) (by omega)
+                by_cases h896 : i < 896
+                ·
+                  exact each_spec stepOK 8 888 stepOKb888 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 896 stepOKb896 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1360 stepOKb1360 _ (by omega) (by omega)
+                by_cases h912 : i < 912
+                ·
+                  exact each_spec stepOK 8 904 stepOKb904 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 912 stepOKb912 _ (by omega) (by omega)
             ·
-              by_cases h1377 : i < 1377
+              by_cases h936 : i < 936
               ·
-                exact each_spec stepOK 9 1368 stepOKb1368 _ (by omega) (by omega)
+                by_cases h928 : i < 928
+                ·
+                  exact each_spec stepOK 8 920 stepOKb920 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 928 stepOKb928 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1377 stepOKb1377 _ (by omega) (by omega)
+                exact each_spec stepOK 8 936 stepOKb936 _ (by omega) (by omega)
           ·
-            by_cases h1401 : i < 1401
+            by_cases h976 : i < 976
             ·
-              by_cases h1393 : i < 1393
+              by_cases h960 : i < 960
               ·
-                exact each_spec stepOK 8 1385 stepOKb1385 _ (by omega) (by omega)
+                by_cases h952 : i < 952
+                ·
+                  exact each_spec stepOK 8 944 stepOKb944 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 952 stepOKb952 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1393 stepOKb1393 _ (by omega) (by omega)
+                by_cases h968 : i < 968
+                ·
+                  exact each_spec stepOK 8 960 stepOKb960 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 968 stepOKb968 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1401 stepOKb1401 _ (by omega) (by omega)
+              by_cases h992 : i < 992
+              ·
+                by_cases h984 : i < 984
+                ·
+                  exact each_spec stepOK 8 976 stepOKb976 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 984 stepOKb984 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 992 stepOKb992 _ (by omega) (by omega)
         ·
-          by_cases h1433 : i < 1433
+          by_cases h1056 : i < 1056
           ·
-            by_cases h1425 : i < 1425
+            by_cases h1032 : i < 1032
             ·
-              by_cases h1417 : i < 1417
+              by_cases h1016 : i < 1016
               ·
-                exact each_spec stepOK 8 1409 stepOKb1409 _ (by omega) (by omega)
+                by_cases h1008 : i < 1008
+                ·
+                  exact each_spec stepOK 8 1000 stepOKb1000 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1008 stepOKb1008 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1417 stepOKb1417 _ (by omega) (by omega)
+                by_cases h1024 : i < 1024
+                ·
+                  exact each_spec stepOK 8 1016 stepOKb1016 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1024 stepOKb1024 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1425 stepOKb1425 _ (by omega) (by omega)
+              by_cases h1048 : i < 1048
+              ·
+                by_cases h1040 : i < 1040
+                ·
+                  exact each_spec stepOK 8 1032 stepOKb1032 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1040 stepOKb1040 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1048 stepOKb1048 _ (by omega) (by omega)
           ·
-            by_cases h1450 : i < 1450
+            by_cases h1088 : i < 1088
             ·
-              by_cases h1441 : i < 1441
+              by_cases h1072 : i < 1072
               ·
-                exact each_spec stepOK 8 1433 stepOKb1433 _ (by omega) (by omega)
+                by_cases h1064 : i < 1064
+                ·
+                  exact each_spec stepOK 8 1056 stepOKb1056 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1064 stepOKb1064 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1441 stepOKb1441 _ (by omega) (by omega)
+                by_cases h1080 : i < 1080
+                ·
+                  exact each_spec stepOK 8 1072 stepOKb1072 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1080 stepOKb1080 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1450 stepOKb1450 _ (by omega) (by omega)
+              by_cases h1104 : i < 1104
+              ·
+                by_cases h1096 : i < 1096
+                ·
+                  exact each_spec stepOK 8 1088 stepOKb1088 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1096 stepOKb1096 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1104 stepOKb1104 _ (by omega) (by omega)
       ·
-        by_cases h1515 : i < 1515
+        by_cases h1224 : i < 1224
         ·
-          by_cases h1491 : i < 1491
+          by_cases h1168 : i < 1168
           ·
-            by_cases h1474 : i < 1474
+            by_cases h1144 : i < 1144
             ·
-              by_cases h1466 : i < 1466
+              by_cases h1128 : i < 1128
               ·
-                exact each_spec stepOK 8 1458 stepOKb1458 _ (by omega) (by omega)
+                by_cases h1120 : i < 1120
+                ·
+                  exact each_spec stepOK 8 1112 stepOKb1112 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1120 stepOKb1120 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1466 stepOKb1466 _ (by omega) (by omega)
+                by_cases h1136 : i < 1136
+                ·
+                  exact each_spec stepOK 8 1128 stepOKb1128 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1136 stepOKb1136 _ (by omega) (by omega)
             ·
-              by_cases h1482 : i < 1482
+              by_cases h1160 : i < 1160
               ·
-                exact each_spec stepOK 8 1474 stepOKb1474 _ (by omega) (by omega)
+                by_cases h1152 : i < 1152
+                ·
+                  exact each_spec stepOK 8 1144 stepOKb1144 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1152 stepOKb1152 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1482 stepOKb1482 _ (by omega) (by omega)
+                exact each_spec stepOK 8 1160 stepOKb1160 _ (by omega) (by omega)
           ·
-            by_cases h1507 : i < 1507
+            by_cases h1200 : i < 1200
             ·
-              by_cases h1499 : i < 1499
+              by_cases h1184 : i < 1184
               ·
-                exact each_spec stepOK 8 1491 stepOKb1491 _ (by omega) (by omega)
+                by_cases h1176 : i < 1176
+                ·
+                  exact each_spec stepOK 8 1168 stepOKb1168 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1176 stepOKb1176 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1499 stepOKb1499 _ (by omega) (by omega)
+                by_cases h1192 : i < 1192
+                ·
+                  exact each_spec stepOK 8 1184 stepOKb1184 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1192 stepOKb1192 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1507 stepOKb1507 _ (by omega) (by omega)
+              by_cases h1216 : i < 1216
+              ·
+                by_cases h1208 : i < 1208
+                ·
+                  exact each_spec stepOK 8 1200 stepOKb1200 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1208 stepOKb1208 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1216 stepOKb1216 _ (by omega) (by omega)
         ·
-          by_cases h1540 : i < 1540
+          by_cases h1280 : i < 1280
           ·
-            by_cases h1532 : i < 1532
+            by_cases h1256 : i < 1256
             ·
-              by_cases h1523 : i < 1523
+              by_cases h1240 : i < 1240
               ·
-                exact each_spec stepOK 8 1515 stepOKb1515 _ (by omega) (by omega)
+                by_cases h1232 : i < 1232
+                ·
+                  exact each_spec stepOK 8 1224 stepOKb1224 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1232 stepOKb1232 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 9 1523 stepOKb1523 _ (by omega) (by omega)
+                by_cases h1248 : i < 1248
+                ·
+                  exact each_spec stepOK 8 1240 stepOKb1240 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1248 stepOKb1248 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1532 stepOKb1532 _ (by omega) (by omega)
+              by_cases h1272 : i < 1272
+              ·
+                by_cases h1264 : i < 1264
+                ·
+                  exact each_spec stepOK 8 1256 stepOKb1256 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1264 stepOKb1264 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1272 stepOKb1272 _ (by omega) (by omega)
           ·
-            by_cases h1556 : i < 1556
+            by_cases h1304 : i < 1304
             ·
-              by_cases h1548 : i < 1548
+              by_cases h1296 : i < 1296
               ·
-                exact each_spec stepOK 8 1540 stepOKb1540 _ (by omega) (by omega)
+                by_cases h1288 : i < 1288
+                ·
+                  exact each_spec stepOK 8 1280 stepOKb1280 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1288 stepOKb1288 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1548 stepOKb1548 _ (by omega) (by omega)
+                exact each_spec stepOK 8 1296 stepOKb1296 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1556 stepOKb1556 _ (by omega) (by omega)
+              by_cases h1320 : i < 1320
+              ·
+                by_cases h1312 : i < 1312
+                ·
+                  exact each_spec stepOK 8 1304 stepOKb1304 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1312 stepOKb1312 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1320 stepOKb1320 _ (by omega) (by omega)
     ·
-      by_cases h1668 : i < 1668
+      by_cases h1552 : i < 1552
       ·
-        by_cases h1620 : i < 1620
+        by_cases h1440 : i < 1440
         ·
-          by_cases h1596 : i < 1596
+          by_cases h1384 : i < 1384
           ·
-            by_cases h1580 : i < 1580
+            by_cases h1360 : i < 1360
             ·
-              by_cases h1572 : i < 1572
+              by_cases h1344 : i < 1344
               ·
-                exact each_spec stepOK 8 1564 stepOKb1564 _ (by omega) (by omega)
+                by_cases h1336 : i < 1336
+                ·
+                  exact each_spec stepOK 8 1328 stepOKb1328 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1336 stepOKb1336 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1572 stepOKb1572 _ (by omega) (by omega)
+                by_cases h1352 : i < 1352
+                ·
+                  exact each_spec stepOK 8 1344 stepOKb1344 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1352 stepOKb1352 _ (by omega) (by omega)
             ·
-              by_cases h1588 : i < 1588
+              by_cases h1376 : i < 1376
               ·
-                exact each_spec stepOK 8 1580 stepOKb1580 _ (by omega) (by omega)
+                by_cases h1368 : i < 1368
+                ·
+                  exact each_spec stepOK 8 1360 stepOKb1360 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1368 stepOKb1368 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1588 stepOKb1588 _ (by omega) (by omega)
+                exact each_spec stepOK 8 1376 stepOKb1376 _ (by omega) (by omega)
           ·
-            by_cases h1612 : i < 1612
+            by_cases h1416 : i < 1416
             ·
-              by_cases h1604 : i < 1604
+              by_cases h1400 : i < 1400
               ·
-                exact each_spec stepOK 8 1596 stepOKb1596 _ (by omega) (by omega)
+                by_cases h1392 : i < 1392
+                ·
+                  exact each_spec stepOK 8 1384 stepOKb1384 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1392 stepOKb1392 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1604 stepOKb1604 _ (by omega) (by omega)
+                by_cases h1408 : i < 1408
+                ·
+                  exact each_spec stepOK 8 1400 stepOKb1400 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1408 stepOKb1408 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1612 stepOKb1612 _ (by omega) (by omega)
+              by_cases h1432 : i < 1432
+              ·
+                by_cases h1424 : i < 1424
+                ·
+                  exact each_spec stepOK 8 1416 stepOKb1416 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1424 stepOKb1424 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1432 stepOKb1432 _ (by omega) (by omega)
         ·
-          by_cases h1644 : i < 1644
+          by_cases h1496 : i < 1496
           ·
-            by_cases h1636 : i < 1636
+            by_cases h1472 : i < 1472
             ·
-              by_cases h1628 : i < 1628
+              by_cases h1456 : i < 1456
               ·
-                exact each_spec stepOK 8 1620 stepOKb1620 _ (by omega) (by omega)
+                by_cases h1448 : i < 1448
+                ·
+                  exact each_spec stepOK 8 1440 stepOKb1440 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1448 stepOKb1448 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1628 stepOKb1628 _ (by omega) (by omega)
+                by_cases h1464 : i < 1464
+                ·
+                  exact each_spec stepOK 8 1456 stepOKb1456 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1464 stepOKb1464 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1636 stepOKb1636 _ (by omega) (by omega)
+              by_cases h1488 : i < 1488
+              ·
+                by_cases h1480 : i < 1480
+                ·
+                  exact each_spec stepOK 8 1472 stepOKb1472 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1480 stepOKb1480 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1488 stepOKb1488 _ (by omega) (by omega)
           ·
-            by_cases h1660 : i < 1660
+            by_cases h1528 : i < 1528
             ·
-              by_cases h1652 : i < 1652
+              by_cases h1512 : i < 1512
               ·
-                exact each_spec stepOK 8 1644 stepOKb1644 _ (by omega) (by omega)
+                by_cases h1504 : i < 1504
+                ·
+                  exact each_spec stepOK 8 1496 stepOKb1496 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1504 stepOKb1504 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1652 stepOKb1652 _ (by omega) (by omega)
+                by_cases h1520 : i < 1520
+                ·
+                  exact each_spec stepOK 8 1512 stepOKb1512 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1520 stepOKb1520 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1660 stepOKb1660 _ (by omega) (by omega)
+              by_cases h1544 : i < 1544
+              ·
+                by_cases h1536 : i < 1536
+                ·
+                  exact each_spec stepOK 8 1528 stepOKb1528 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1536 stepOKb1536 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1544 stepOKb1544 _ (by omega) (by omega)
       ·
-        by_cases h1716 : i < 1716
+        by_cases h1664 : i < 1664
         ·
-          by_cases h1692 : i < 1692
+          by_cases h1608 : i < 1608
           ·
-            by_cases h1684 : i < 1684
+            by_cases h1584 : i < 1584
             ·
-              by_cases h1676 : i < 1676
+              by_cases h1568 : i < 1568
               ·
-                exact each_spec stepOK 8 1668 stepOKb1668 _ (by omega) (by omega)
+                by_cases h1560 : i < 1560
+                ·
+                  exact each_spec stepOK 8 1552 stepOKb1552 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1560 stepOKb1560 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1676 stepOKb1676 _ (by omega) (by omega)
+                by_cases h1576 : i < 1576
+                ·
+                  exact each_spec stepOK 8 1568 stepOKb1568 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1576 stepOKb1576 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1684 stepOKb1684 _ (by omega) (by omega)
+              by_cases h1600 : i < 1600
+              ·
+                by_cases h1592 : i < 1592
+                ·
+                  exact each_spec stepOK 8 1584 stepOKb1584 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1592 stepOKb1592 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1600 stepOKb1600 _ (by omega) (by omega)
           ·
-            by_cases h1708 : i < 1708
+            by_cases h1640 : i < 1640
             ·
-              by_cases h1700 : i < 1700
+              by_cases h1624 : i < 1624
               ·
-                exact each_spec stepOK 8 1692 stepOKb1692 _ (by omega) (by omega)
+                by_cases h1616 : i < 1616
+                ·
+                  exact each_spec stepOK 8 1608 stepOKb1608 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1616 stepOKb1616 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1700 stepOKb1700 _ (by omega) (by omega)
+                by_cases h1632 : i < 1632
+                ·
+                  exact each_spec stepOK 8 1624 stepOKb1624 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1632 stepOKb1632 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1708 stepOKb1708 _ (by omega) (by omega)
+              by_cases h1656 : i < 1656
+              ·
+                by_cases h1648 : i < 1648
+                ·
+                  exact each_spec stepOK 8 1640 stepOKb1640 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1648 stepOKb1648 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1656 stepOKb1656 _ (by omega) (by omega)
         ·
-          by_cases h1740 : i < 1740
+          by_cases h1720 : i < 1720
           ·
-            by_cases h1732 : i < 1732
+            by_cases h1696 : i < 1696
             ·
-              by_cases h1724 : i < 1724
+              by_cases h1680 : i < 1680
               ·
-                exact each_spec stepOK 8 1716 stepOKb1716 _ (by omega) (by omega)
+                by_cases h1672 : i < 1672
+                ·
+                  exact each_spec stepOK 8 1664 stepOKb1664 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1672 stepOKb1672 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1724 stepOKb1724 _ (by omega) (by omega)
+                by_cases h1688 : i < 1688
+                ·
+                  exact each_spec stepOK 8 1680 stepOKb1680 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1688 stepOKb1688 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 8 1732 stepOKb1732 _ (by omega) (by omega)
+              by_cases h1712 : i < 1712
+              ·
+                by_cases h1704 : i < 1704
+                ·
+                  exact each_spec stepOK 8 1696 stepOKb1696 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1704 stepOKb1704 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 8 1712 stepOKb1712 _ (by omega) (by omega)
           ·
-            by_cases h1756 : i < 1756
+            by_cases h1744 : i < 1744
             ·
-              by_cases h1748 : i < 1748
+              by_cases h1736 : i < 1736
               ·
-                exact each_spec stepOK 8 1740 stepOKb1740 _ (by omega) (by omega)
+                by_cases h1728 : i < 1728
+                ·
+                  exact each_spec stepOK 8 1720 stepOKb1720 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1728 stepOKb1728 _ (by omega) (by omega)
               ·
-                exact each_spec stepOK 8 1748 stepOKb1748 _ (by omega) (by omega)
+                exact each_spec stepOK 8 1736 stepOKb1736 _ (by omega) (by omega)
             ·
-              exact each_spec stepOK 5 1756 stepOKb1756 _ (by omega) (by omega)
+              by_cases h1760 : i < 1760
+              ·
+                by_cases h1752 : i < 1752
+                ·
+                  exact each_spec stepOK 8 1744 stepOKb1744 _ (by omega) (by omega)
+                ·
+                  exact each_spec stepOK 8 1752 stepOKb1752 _ (by omega) (by omega)
+              ·
+                exact each_spec stepOK 1 1760 stepOKb1760 _ (by omega) (by omega)
 private theorem known (i : Nat) (hi : i < 1762) : (pt i).primeCounting = ct i := by
   induction i with
   | zero => decide +kernel
