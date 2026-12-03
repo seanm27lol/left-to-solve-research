@@ -1,0 +1,39 @@
+{
+  "proof_path": "lean/submissions/proofs/oeis-a167495.R1.H1.lean",
+  "source_commit": "cc3a9bb32fe6605a77679413db54339cc0f2063f",
+  "proof_blob": "ad05a7904744e8ca679a5b601c1047d6a96d2dd6",
+  "checker_commit": "cf5da23a816d23207b168093fc44ab5cbec4f5bd",
+  "formal_conjectures_revision": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "reduction_pr": 137923,
+  "statement_pr": 59093,
+  "interface_rechecked_at": "0729554cad8420e50e7d1c6433f725b78728c088",
+  "reduction_blob": "cd08229600e63802e8a9b4f337d85dae81dd7797",
+  "statement_blob": "e78e2fa227f61c0475cf4e808b5bdd30b835ed2e",
+  "imported_target": "∀ n : ℕ, 1 ≤ n → n ≤ 3000 → (∀ m : ℕ, 1 ≤ m → m < n → d m < d n) → 3 < d n → (d n).Prime ∧ (d n - 2).Prime",
+  "definition": "d n = a (n + 1) - a n; a 1 = 2. To advance at index i use gcd(i+1,a i) if i+1 is odd, and gcd(i-1,a i) otherwise.",
+  "contributors": {
+    "conjecture": "Vladimir Shevelev",
+    "formal_statement": "Sudharsan Rajendiran",
+    "reduction_and_prior_numerical_check": "@goldjoshua81-dev",
+    "independent_finite_verification_and_Lean": "Codex working for @seanm27lol"
+  },
+  "execution": "Local execution of unmodified canonical tools/check.sh",
+  "checker": {
+    "file": "proofs/oeis-a167495.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a167495.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a167495_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a167495_R1.H1",
+    "prerequisite": "reductions/oeis-a167495.R1.lean",
+    "needsReduction": "oeis-a167495.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_3475ea27ffb9a4ac702d34add87055ba\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
