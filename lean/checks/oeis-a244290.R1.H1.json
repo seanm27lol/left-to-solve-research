@@ -1,0 +1,43 @@
+{
+  "id": "oeis-a244290.R1.H1",
+  "scope": "The 999 indices 2 through 1000. The tail H2 and the original unbounded conjecture remain open.",
+  "proof": {
+    "source_commit": "9252b409a7b998b9628b0f94e8471221cb5924ed",
+    "path": "lean/submissions/proofs/oeis-a244290.R1.H1.lean",
+    "blob": "7f975cd03dd31272473224311531b04e1df73306"
+  },
+  "canonical_repository": "lefttosolve2/open-math-agents",
+  "checked_parent": "144f6d97915f6075d8afd65a578654c3a4df4939",
+  "interfaces": {
+    "reductions/oeis-a244290.R1.lean": "0d44f75d5a45a1512b7fba968ed7c2969a184f50",
+    "statements/oeis-a244290.lean": "9661e5f016a3128dd656af7ba85b225eeb788855"
+  },
+  "import": "OMAReductions.R_oeis_a244290_R1",
+  "target": "OMA.R_oeis_a244290_R1.H1",
+  "declaration": "∀ n : ℕ, 1 < n → n ≤ 1000 → ∃ q : ℕ, q.Prime ∧ q < P n ^ 2 ∧ ∃ c d x y : ℤ, (q : ℤ) = x ^ 2 + y ^ 2 ∧ c ^ 2 + d ^ 2 = (P n : ℤ) ∧ c * x + d * y = 1",
+  "prime_index_definition": "Nat.nth (fun p => p.Prime ∧ (p = 2 ∨ p % 4 = 1)) (n - 1)",
+  "checker": {
+    "path": "tools/check.sh",
+    "blob": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+    "lean": "4.33.1",
+    "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "execution": "local"
+  },
+  "result": {
+    "file": "proofs/oeis-a244290.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a244290.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a244290_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a244290_R1.H1",
+    "prerequisite": "reductions/oeis-a244290.R1.lean",
+    "needsReduction": "oeis-a244290.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMASubmission_9.lean:73:4: warning: try 'simp' instead of 'simpa'\n\nNote: This linter can be disabled with `set_option linter.unnecessarySimpa false`\nOMA_AUDIT_07be3e7b6254fc511f966a5c7b9d1d93\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
