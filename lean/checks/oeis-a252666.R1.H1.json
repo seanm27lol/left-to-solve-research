@@ -1,0 +1,32 @@
+{
+  "source_commit": "b3c5ac5bc4394619caaf4f9a247a7cb92c2cfc12",
+  "proof_path": "lean/submissions/proofs/oeis-a252666.R1.H1.lean",
+  "proof_blob": "63062c50d1500103055a62b7426d6857f630062c",
+  "upstream_parent": "f2d2c301544a924ff26b152457327b0ca0293779",
+  "lean": "4.33.1",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "reduction": "reductions/oeis-a252666.R1.lean",
+  "reduction_blob": "3ba2373fcea5f481404f44d928c0434ec41c03ff",
+  "statement_blob": "f09b011eabb73b9c11cc4b697ee95412be1cbd6c",
+  "H1": "∀ n : ℕ, 3 ≤ n → n ≤ 800 → ∃ k : ℕ, pr n ∣ s k",
+  "pr": "Nat.nth Nat.Prime (n - 1)",
+  "s": "(Nat.digits 10 (2^k)).sum / 2^padicValNat 2 (Nat.digits 10 (2^k)).sum",
+  "checked_locally": {
+    "file": "proofs/oeis-a252666.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a252666.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a252666_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a252666_R1.H1",
+    "prerequisite": "reductions/oeis-a252666.R1.lean",
+    "needsReduction": "oeis-a252666.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_7ad2e690b732f76b77d5ef8301968d63\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
