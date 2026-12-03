@@ -337,15 +337,40 @@ private def summandBlock : ℕ → ℕ
   | _ => 0
 private def summand (i : ℕ) := (summandBlock (i/32) >>> (12*(i%32))) % 4096
 
+private def largeProduct : ℕ := 0x98e50e08013d7ca50f2e2752c7698012ceaee8fc6f6676bd5b5a0075f8f74a0aec896a64140531ed986fea4f4d542b7e29bc9e9dc030535dd6eaf476a355d24ded52be2aff421f680224a4b651c04d7bd4f47a35901f872d0a9692e90dce461223c8262be8d25653593f0c2b2f5fd5e11d1b5356072e06fa802975b52e4f438a28e1f6546eb1fce936cb0974880b41563503d1f53bac36896f67bf167f5bfc91b0e118e0fcaf3fa50a35ede4d67c4a4b9966f3e29e6cc250972401181379b8cd9547d28f284d93eb32ec592df172f048cb2821e5e0d0bef31d3d9d754ec8ba8448f928f5c9c87038168f03f4b0615fe592767f3db9fae6296275eb03397b08a0e9853c850fdf9ad32de97a74546459f3f971d7e607f86be444a99b44b993437e53ae0e8975159ec937fb6e1274e2c6a846c8fc2b31259b8ac19c4cde8d968ec5079043bb85deda8386a250587583d501abc67f79adc4045d01f817dfca185c9c67b263dd4f1789be948b5fe8dd42b32989da24df4bc10c9e543df5466fd790da56db057480a5c4f7d1c44fd7fef601c8f42bb5c16a9e2fc22c743956080c62f5ffe3400b43614b3f2de7fe16d74e4a5c91d33b37083710065f5b04d6be33d484ca7266497a5974b229f6f6dd579388db03dd8311bf140d90210a0a1753f95a368d3950524a974ba60fb550a911b7b8d3d351fa737ca88ea4bcada8e990b0603168b357ee00b19d668a053b9e7705e6d514c3c19999957cb065f3f5ea0d958465d2a1ca780a3dc022fc9eeec7ab2e9a5f88f26c226af33a4433ed9ee1084d6af9a8536ec73abb12226f47ccabe06ebc3fdc1f6f5bb617785e155c38b8b913a5d06ba59ff05b7d2ac15e04facb5145ba5d8cfc0dd6101a62a05dc86406d10ebd5bfed0b304d9435bc0ad4e8794715e0d07263fbbf5563fc4fd12cd1064073cfddc1d04aa98fdec805891fc5c5505c9b3335ed541e7896877278101456f2250a179c40e325ae75b35f9a25a708940c3fa9483c0c2effd438836a7d1b5a71c2ce6b040613209c6f53fd2f63e9b97a2c2c4f01a98ccbff5814a22ff91509b65a162d7b3ec4be591a61253ff304ce11cd5aebfb876714307a6083bb886542eaa2bec98876690f6fc7c58be72229d9f3a885c853028876d6710d98c9f010555e8706dd6f8d59e6ff63b4a64357a9911bd7534d4b252444a9a328a08ef7e991e605e18ad43bdf1f9bd1e9eeb276b16e01873f7ee25e1cb0f03a670261e923a71e6f4069af48a683a3a62919c1be1c1df4957f8d943a6241971a29509fac5b8105c612e449d6324b7694f0c8dd74f4c01ea452c0f0270e75e7cdc9a420140c153f239367e09cffa4a65846f9cde8a67fc7f5f87fac8a24cd265c15e4d22952914425b3aa7f568eb66592fc186337d26fa54a5793b41e9c2462ddab48e18c2eb4538a77a1d08339972a72fd5f493c7e9530ee90a920814d4ba4847603fb477475c733e5bdc6890382a6650aeeb32b7ce5929f6180282353cd3542bad47a1752784f2cfacb2d70867e9d1e282aeb12096f36b56b9b008248353068e385d7741e3e5e201903eb804890651dfb664db8c43e1985e0e893ba4adb9d593c0d486a984e3c2dbb0456fcbe99ef4fc113047f72a2c82e38345b5379a05a13e9e0ee0bffd4db4cb90ded680fe6eb1220450be92972cb8a10817b0d5d102fb81df9daedb0b42c9b145724a0a645366968ce2e33e40e5de90caadd75a74a0a2ab1fdb0a7e7ff338a17f324c39dc5a9f708f06860e982cc429df94d54b5c1a145cc4641b04c531abbb058ea388437c89dbf8650ca0497440625958c52ff4640b7536d1b1fd74745ad5981819ca75404e6aa58ecc735e078739a19a68677aaa1e066dd5da8ab26dda2347e453ea64898cb27a6c8b4402ab95c6d5b7179a755fba90f66d937f3dae9d24f34a3201e5a1f8e9f095a37919b66d2828075ae2b434bb08827ee0d8be1d3ea420896f4b4cff12d0553ae0919bb5d3effe462f4b0a47dae78988af2f4397e7b9d2cbb46e3277029de4cdc782b7f92b1df86dc23585d32a5b231613ee4a8cf932d0958e251680431dacc90a5d831284ccffa480b8e89cd75855fbf8f0a12ebdf2dfb40e3769dc56c89d6f5d17e7721d7014fe3f82457d4a3774bee7c9a8233bd7d524408f82e222424684574abcd88d7304c0fb16d3125cf515a95f2f07447b06f5560d01f848702532a25ef24c344f3f75ce1cfb11c0c62cddb721f88ca4a2d803011fe7e6a30d45c94d71ac21ed6741fbc73e3d94ce01954ff2e9fa40f36c7d9854679adf5b1424b734b449e9fb653167e139c0edc4d2776305873e7bfa95467cb5a377fae4f6f64ca11521def6cf6f011ce18927c1acb8f3273622c3088da5ac01981bc6e983f51a2a6fd62031b70aa3f2996f5dc49e7f6e25f65fb137afdbcefe30cd86ef357a2ee842cb1583786d82c60ee868a2b37c5d0dcb84894fec30f1ebde754c35c166a1ff871f02c19360094d1dbc325d00e88867c6163a5207b332c7d5df041275787c8fd2c01a6bb140585071d39fc0651708ec3561904603affcf5d51339a47c7d3eedf34ead4bb8cbae8855a5a469c311e5aaae02fc61bd967a12de465bceceae2878a9a03b59fa65afb3c85bd3b1b43da658b2c45756f5af399c1b30fb9e7c6f4ad68819c49f9422fbb7fd151b979e94804d180f46154cb9b2c968e6cb9e38d8d77bee7d0b38f6ffd79f93dd8bd40b3f153fe0e02566c4e43e2c5392cb28d1e1997bb1e7c909467d2554529217c8e306a2fe28e60620374f6f4ee3b10f3c845f395598963a85de5925cb4f58086691f68f13f835f4fa5455e8de2767f7f535aa45405d1d100c5ffbf22b02a6d9fb210c95ee53ad960c5f0abd520e07bf2c10af61384fead123ab319c8b8c518b5035a0aec92ecdd15775e269e05c97e33e9dad199790335214cae8e3d60883fec7e9540c2f1cb805d919a41fdb0b61bb85ad2df098d9726f5ff6c4008b3a3ffdffc59c9c53db5b28447b049fe91d5d147bdf36f6e387e276ae288096145cbe080415a9a340857ad432fdf4064e952fe2af648db3a3ce6371dd18773a5ee31c1743463753a65f68affe8000bcb1a3872e0fc26e6bc77161759d14334bd852bf24f9531c32628b4ec8269b9fbced8bfe7b7e5aeb5a2c69cefecc8f5bd507b36139af459d3df776ca7598fb49b531c3fec095a5cda1d65bc0acd5741b31829af6ef4ad74e01eefdffb78171eb0a0d3cfa1a2a6ef0f111ec9a7bfa67c6fd1effc9be60854fc64a20ce77e0bb234914ff3d890135b90711912ef742d870cdeaa636f7c1e74592488a952e897a78b4c1b75c8d0bbc9f34dfe8ee3b8f13e1bd223f404c151fb85461e4a7db3b97c6e7f341e77c44661bb584c99c448fc3fafcd4781a5d89f3663db91be4119b39b177679ae05b6de9d2926c6fb1cd1fcc9351923cbfa60ee8931a94033752639ff63ad29f742f516cabf642d91820ac333fc0b8c44324b667b13bb4de020452bd4636c3bb05f27a253283386f6cc5956a910db198cf11110aef152ab4aac319b91e62c2b8ef5a08a92fb4c96cedbc35b97fa414a9e2335fc538c0e15855eef03901dfdc45e9f0f90c6c9bc61d5f2eeca9e6a1174eaa0cfa734f30531ae5bf47cfd63fc90cac6ad583bc7084c439448c74db4b48cc111c18c948474aa281540a1d15c471265a2cda84d9017f676823d542687aa770a7c676161041bf88b04187f0aadf5349cbf03af961ae1a9d5aa13e4001cc1560a10e61564f4262815668c8c9e84504e8c07e8973ea29378c216ecffe916e8caa03da666e026d2bc538697d3797c5a4ff60ef91a6ceac77d5b85244d4ff8c36b08b1e5b2c5b9699db4648c0445c1e0b5f02d0247015a2269443d20b44256fc09c6e8c062be975b45fb5c7dff26a3c2413328fe07af673ff4e7efe3e39cb248e1cc9aa265ebceeb9cb7504175f85b5c66580213b4ca568d89d290cdd5c3ede19954fb59b252046b9f3797850e143da543871c344a9ef4e849986a597e60cc4c9f120b89ca08a42b8e5e3eb6bf0536ee18321607da984452bad3d4aa70d3a548e1c7e8f1ca965d13e4b1d8208b56f580716cae060412c0b6c97cbf468b2f6740d3eea5d56776ba7153e8cfe3a47b7a2b2b031fd034e25cd317bcd264813957cef0b2070ec43bf8eede2cd4fc383729c18cac9629f781f8f1d83f968bb775b5e37b94ab724e5a706b3c05523042a40ce87f3d90195e70a89a96ba912bbcb856ed29cd180bd604c4521cf5c06f2aa8cf954dda9195e7422ac1eadd0b112b85339d669a743d83ce02051d12a6639d15e95b415f45a8295e74125cb9ba04fddfb5fcbdf829d81a2b679d9843277be9b4344a3b09402a7b92fc54679f8b4e8ae76e794291b01c4662be2414ec11fffb5921250dc63ab67aeef4f044101a98e179eb1045c0692dd6085af76159fca0c9750a3deac1d52ae82d2ccb25d9b209a39c1f0da5b75cf5bd56afbfbaa08e31d3d6a6504b238f555e13dbe717a418030277d3b09f7a25cc65426634544d2d25b84c597171666bbf8fb019b5a9633835037301b7c5c45be355bf6811b609d2edc26a68c25bffc37d24eb9ab0201b970b47fa87916cc98d01f95e9247ff65d8c8ed1bf558b572a801a337d7df63e048f11eca8e3f8c7ddc882ed47fd7278ab121f24f8123fae2ed9498df9eea32997ecc46fb5b785721d398e59a44bd11e0cee67e84f6e3b3e71e168dda53b168193dcbd8fabfd0da0fb0b0eef83fa11f6b8b0a32e68739f7ff7f29f58b351c50ef2cafb49197dc78454c1659aa13bdac560000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+
+set_option maxRecDepth 12000 in
+private theorem largeProduct_eq : largeProduct = Nat.factorial 3000 := by decide +kernel
+
+private def largePrime (n : ℕ) : Bool :=
+  if 3000 < n ∧ n < 9000000 then decide (Nat.gcd n largeProduct = 1) else isPrime n
+
+private theorem largePrime_spec (n : ℕ) : largePrime n = true ↔ n.Prime := by
+  unfold largePrime
+  split
+  · rename_i bounds
+    rw [decide_eq_true_eq, largeProduct_eq]
+    change n.Coprime (Nat.factorial 3000) ↔ n.Prime
+    constructor
+    · intro hc
+      by_contra hn
+      have hlarge := (Nat.coprime_factorial_iff (by omega : n ≠ 1)).mp hc
+      have hs := Nat.minFac_sq_le_self (by omega : 0 < n) hn
+      have hsq := Nat.mul_le_mul (show 3001 ≤ n.minFac by omega) (show 3001 ≤ n.minFac by omega)
+      rw [pow_two] at hs
+      omega
+    · exact fun hp => hp.coprime_factorial_of_lt bounds.1
+  · exact isPrime_spec n
+
 private def good (k : ℕ) : Bool :=
   let q := tablePrime k
   let t := q-1
   decide (0 < k ∧ 0 < q ∧ t/64 ≤ 430) && isPrime q &&
     decide (checkpoint (t/64) + countGap (t/64*64) (t%64) = k-1) &&
-    isPrime (k*(k+1)-q)
+    largePrime (k*(k+1)-q)
 
 private theorem good_spec {k : ℕ} (h : good k = true) : T k := by
-  simp only [good, Bool.and_eq_true, decide_eq_true_eq, isPrime_spec] at h
+  simp only [good, Bool.and_eq_true, decide_eq_true_eq, isPrime_spec, largePrime_spec] at h
   obtain ⟨⟨⟨⟨hk,hq,hb⟩,hp⟩,hc⟩,ht⟩ := h
   let t := tablePrime k - 1
   have he : t/64*64 + t%64 = t := by omega
@@ -363,276 +388,641 @@ private theorem good_spec {k : ℕ} (h : good k = true) : T k := by
   rw [main]
   exact ht
 
+-- A bit is set only for an index whose primality and prime rank were checked below.
+private def flagBlock : ℕ → ℕ
+  | 0 => 0x626132742c3ccb7c
+  | 1 => 0xa5024c06e000e0
+  | 2 => 0x28918c04326a23c8
+  | 3 => 0x8010225026a48340
+  | 4 => 0xc00082a8240c880
+  | 5 => 0x4040b0822a0a05
+  | 6 => 0x86a01281e000e4
+  | 7 => 0x5219c28330860300
+  | 8 => 0xbc20c88400c0310a
+  | 9 => 0x1a106c310241010
+  | 10 => 0x6d1082002808c800
+  | 11 => 0xe2189008c22014c0
+  | 12 => 0x8202020003040084
+  | 13 => 0x8000200d0c410122
+  | 14 => 0x4402098044289c40
+  | 15 => 0x180a400108048004
+  | 16 => 0xa8100200b0420a80
+  | 17 => 0x89140000599062
+  | 18 => 0xc42d000300041300
+  | 19 => 0xc00080000990012
+  | 20 => 0x20040200e340080
+  | 21 => 0x1068061004000000
+  | 22 => 0x10006902832900
+  | 23 => 0x8020425d2488000
+  | 24 => 0x200008000004800
+  | 25 => 0x101104411800000
+  | 26 => 0x1228c8000411
+  | 27 => 0x4680820104200914
+  | 28 => 0xc02018209c83203e
+  | 29 => 0x8403050840401220
+  | 30 => 0x800450c060028804
+  | 31 => 0x20c00e02a0014410
+  | 32 => 0x280100407a01050
+  | 33 => 0xa004410080c0401
+  | 34 => 0x3085081015030c12
+  | 35 => 0x80430824c0440
+  | 36 => 0x208003000050800
+  | 37 => 0x8010404000006800
+  | 38 => 0x44414008b0b0
+  | 39 => 0x4148021008801000
+  | 40 => 0x4480010082018084
+  | 41 => 0x800c21028860c440
+  | 42 => 0x985800008084882
+  | 43 => 0x100230882100004
+  | 44 => 0x30523b8085002010
+  | 45 => 0x21008001100283
+  | 46 => 0x20500480020010
+  | _ => 0
+private def flag (k : ℕ) : Bool := (flagBlock (k / 64)).testBit (k % 64)
+private def soundAt (k : ℕ) : Bool := !flag k || good k
+private theorem flagSoundBlock0 : each soundAt 32 0 = true := by decide +kernel
+private theorem flagSoundBlock32 : each soundAt 32 32 = true := by decide +kernel
+private theorem flagSoundBlock64 : each soundAt 32 64 = true := by decide +kernel
+private theorem flagSoundBlock96 : each soundAt 32 96 = true := by decide +kernel
+private theorem flagSoundBlock128 : each soundAt 32 128 = true := by decide +kernel
+private theorem flagSoundBlock160 : each soundAt 32 160 = true := by decide +kernel
+private theorem flagSoundBlock192 : each soundAt 32 192 = true := by decide +kernel
+private theorem flagSoundBlock224 : each soundAt 32 224 = true := by decide +kernel
+private theorem flagSoundBlock256 : each soundAt 32 256 = true := by decide +kernel
+private theorem flagSoundBlock288 : each soundAt 32 288 = true := by decide +kernel
+private theorem flagSoundBlock320 : each soundAt 32 320 = true := by decide +kernel
+private theorem flagSoundBlock352 : each soundAt 32 352 = true := by decide +kernel
+private theorem flagSoundBlock384 : each soundAt 32 384 = true := by decide +kernel
+private theorem flagSoundBlock416 : each soundAt 32 416 = true := by decide +kernel
+private theorem flagSoundBlock448 : each soundAt 32 448 = true := by decide +kernel
+private theorem flagSoundBlock480 : each soundAt 32 480 = true := by decide +kernel
+private theorem flagSoundBlock512 : each soundAt 32 512 = true := by decide +kernel
+private theorem flagSoundBlock544 : each soundAt 32 544 = true := by decide +kernel
+private theorem flagSoundBlock576 : each soundAt 32 576 = true := by decide +kernel
+private theorem flagSoundBlock608 : each soundAt 32 608 = true := by decide +kernel
+private theorem flagSoundBlock640 : each soundAt 32 640 = true := by decide +kernel
+private theorem flagSoundBlock672 : each soundAt 32 672 = true := by decide +kernel
+private theorem flagSoundBlock704 : each soundAt 32 704 = true := by decide +kernel
+private theorem flagSoundBlock736 : each soundAt 32 736 = true := by decide +kernel
+private theorem flagSoundBlock768 : each soundAt 32 768 = true := by decide +kernel
+private theorem flagSoundBlock800 : each soundAt 32 800 = true := by decide +kernel
+private theorem flagSoundBlock832 : each soundAt 32 832 = true := by decide +kernel
+private theorem flagSoundBlock864 : each soundAt 32 864 = true := by decide +kernel
+private theorem flagSoundBlock896 : each soundAt 32 896 = true := by decide +kernel
+private theorem flagSoundBlock928 : each soundAt 32 928 = true := by decide +kernel
+private theorem flagSoundBlock960 : each soundAt 32 960 = true := by decide +kernel
+private theorem flagSoundBlock992 : each soundAt 32 992 = true := by decide +kernel
+private theorem flagSoundBlock1024 : each soundAt 32 1024 = true := by decide +kernel
+private theorem flagSoundBlock1056 : each soundAt 32 1056 = true := by decide +kernel
+private theorem flagSoundBlock1088 : each soundAt 32 1088 = true := by decide +kernel
+private theorem flagSoundBlock1120 : each soundAt 32 1120 = true := by decide +kernel
+private theorem flagSoundBlock1152 : each soundAt 32 1152 = true := by decide +kernel
+private theorem flagSoundBlock1184 : each soundAt 32 1184 = true := by decide +kernel
+private theorem flagSoundBlock1216 : each soundAt 32 1216 = true := by decide +kernel
+private theorem flagSoundBlock1248 : each soundAt 32 1248 = true := by decide +kernel
+private theorem flagSoundBlock1280 : each soundAt 32 1280 = true := by decide +kernel
+private theorem flagSoundBlock1312 : each soundAt 32 1312 = true := by decide +kernel
+private theorem flagSoundBlock1344 : each soundAt 32 1344 = true := by decide +kernel
+private theorem flagSoundBlock1376 : each soundAt 32 1376 = true := by decide +kernel
+private theorem flagSoundBlock1408 : each soundAt 32 1408 = true := by decide +kernel
+private theorem flagSoundBlock1440 : each soundAt 32 1440 = true := by decide +kernel
+private theorem flagSoundBlock1472 : each soundAt 32 1472 = true := by decide +kernel
+private theorem flagSoundBlock1504 : each soundAt 32 1504 = true := by decide +kernel
+private theorem flagSoundBlock1536 : each soundAt 32 1536 = true := by decide +kernel
+private theorem flagSoundBlock1568 : each soundAt 32 1568 = true := by decide +kernel
+private theorem flagSoundBlock1600 : each soundAt 32 1600 = true := by decide +kernel
+private theorem flagSoundBlock1632 : each soundAt 32 1632 = true := by decide +kernel
+private theorem flagSoundBlock1664 : each soundAt 32 1664 = true := by decide +kernel
+private theorem flagSoundBlock1696 : each soundAt 32 1696 = true := by decide +kernel
+private theorem flagSoundBlock1728 : each soundAt 32 1728 = true := by decide +kernel
+private theorem flagSoundBlock1760 : each soundAt 32 1760 = true := by decide +kernel
+private theorem flagSoundBlock1792 : each soundAt 32 1792 = true := by decide +kernel
+private theorem flagSoundBlock1824 : each soundAt 32 1824 = true := by decide +kernel
+private theorem flagSoundBlock1856 : each soundAt 32 1856 = true := by decide +kernel
+private theorem flagSoundBlock1888 : each soundAt 32 1888 = true := by decide +kernel
+private theorem flagSoundBlock1920 : each soundAt 32 1920 = true := by decide +kernel
+private theorem flagSoundBlock1952 : each soundAt 32 1952 = true := by decide +kernel
+private theorem flagSoundBlock1984 : each soundAt 32 1984 = true := by decide +kernel
+private theorem flagSoundBlock2016 : each soundAt 32 2016 = true := by decide +kernel
+private theorem flagSoundBlock2048 : each soundAt 32 2048 = true := by decide +kernel
+private theorem flagSoundBlock2080 : each soundAt 32 2080 = true := by decide +kernel
+private theorem flagSoundBlock2112 : each soundAt 32 2112 = true := by decide +kernel
+private theorem flagSoundBlock2144 : each soundAt 32 2144 = true := by decide +kernel
+private theorem flagSoundBlock2176 : each soundAt 32 2176 = true := by decide +kernel
+private theorem flagSoundBlock2208 : each soundAt 32 2208 = true := by decide +kernel
+private theorem flagSoundBlock2240 : each soundAt 32 2240 = true := by decide +kernel
+private theorem flagSoundBlock2272 : each soundAt 32 2272 = true := by decide +kernel
+private theorem flagSoundBlock2304 : each soundAt 32 2304 = true := by decide +kernel
+private theorem flagSoundBlock2336 : each soundAt 32 2336 = true := by decide +kernel
+private theorem flagSoundBlock2368 : each soundAt 32 2368 = true := by decide +kernel
+private theorem flagSoundBlock2400 : each soundAt 32 2400 = true := by decide +kernel
+private theorem flagSoundBlock2432 : each soundAt 32 2432 = true := by decide +kernel
+private theorem flagSoundBlock2464 : each soundAt 32 2464 = true := by decide +kernel
+private theorem flagSoundBlock2496 : each soundAt 32 2496 = true := by decide +kernel
+private theorem flagSoundBlock2528 : each soundAt 32 2528 = true := by decide +kernel
+private theorem flagSoundBlock2560 : each soundAt 32 2560 = true := by decide +kernel
+private theorem flagSoundBlock2592 : each soundAt 32 2592 = true := by decide +kernel
+private theorem flagSoundBlock2624 : each soundAt 32 2624 = true := by decide +kernel
+private theorem flagSoundBlock2656 : each soundAt 32 2656 = true := by decide +kernel
+private theorem flagSoundBlock2688 : each soundAt 32 2688 = true := by decide +kernel
+private theorem flagSoundBlock2720 : each soundAt 32 2720 = true := by decide +kernel
+private theorem flagSoundBlock2752 : each soundAt 32 2752 = true := by decide +kernel
+private theorem flagSoundBlock2784 : each soundAt 32 2784 = true := by decide +kernel
+private theorem flagSoundBlock2816 : each soundAt 32 2816 = true := by decide +kernel
+private theorem flagSoundBlock2848 : each soundAt 32 2848 = true := by decide +kernel
+private theorem flagSoundBlock2880 : each soundAt 32 2880 = true := by decide +kernel
+private theorem flagSoundBlock2912 : each soundAt 32 2912 = true := by decide +kernel
+private theorem flagSoundBlock2944 : each soundAt 32 2944 = true := by decide +kernel
+private theorem flagSoundBlock2976 : each soundAt 25 2976 = true := by decide +kernel
+private theorem flagSound (k : ℕ) (lo : 0 ≤ k) (hi : k < 3001) : soundAt k = true := by
+  by_cases h1504 : k < 1504
+  · by_cases h736 : k < 736
+    · by_cases h352 : k < 352
+      · by_cases h160 : k < 160
+        · by_cases h64 : k < 64
+          · by_cases h32 : k < 32
+            · exact each_spec soundAt 32 0 flagSoundBlock0 k (by omega) (by omega)
+            · exact each_spec soundAt 32 32 flagSoundBlock32 k (by omega) (by omega)
+          · by_cases h96 : k < 96
+            · exact each_spec soundAt 32 64 flagSoundBlock64 k (by omega) (by omega)
+            · by_cases h128 : k < 128
+              · exact each_spec soundAt 32 96 flagSoundBlock96 k (by omega) (by omega)
+              · exact each_spec soundAt 32 128 flagSoundBlock128 k (by omega) (by omega)
+        · by_cases h256 : k < 256
+          · by_cases h192 : k < 192
+            · exact each_spec soundAt 32 160 flagSoundBlock160 k (by omega) (by omega)
+            · by_cases h224 : k < 224
+              · exact each_spec soundAt 32 192 flagSoundBlock192 k (by omega) (by omega)
+              · exact each_spec soundAt 32 224 flagSoundBlock224 k (by omega) (by omega)
+          · by_cases h288 : k < 288
+            · exact each_spec soundAt 32 256 flagSoundBlock256 k (by omega) (by omega)
+            · by_cases h320 : k < 320
+              · exact each_spec soundAt 32 288 flagSoundBlock288 k (by omega) (by omega)
+              · exact each_spec soundAt 32 320 flagSoundBlock320 k (by omega) (by omega)
+      · by_cases h544 : k < 544
+        · by_cases h448 : k < 448
+          · by_cases h384 : k < 384
+            · exact each_spec soundAt 32 352 flagSoundBlock352 k (by omega) (by omega)
+            · by_cases h416 : k < 416
+              · exact each_spec soundAt 32 384 flagSoundBlock384 k (by omega) (by omega)
+              · exact each_spec soundAt 32 416 flagSoundBlock416 k (by omega) (by omega)
+          · by_cases h480 : k < 480
+            · exact each_spec soundAt 32 448 flagSoundBlock448 k (by omega) (by omega)
+            · by_cases h512 : k < 512
+              · exact each_spec soundAt 32 480 flagSoundBlock480 k (by omega) (by omega)
+              · exact each_spec soundAt 32 512 flagSoundBlock512 k (by omega) (by omega)
+        · by_cases h640 : k < 640
+          · by_cases h576 : k < 576
+            · exact each_spec soundAt 32 544 flagSoundBlock544 k (by omega) (by omega)
+            · by_cases h608 : k < 608
+              · exact each_spec soundAt 32 576 flagSoundBlock576 k (by omega) (by omega)
+              · exact each_spec soundAt 32 608 flagSoundBlock608 k (by omega) (by omega)
+          · by_cases h672 : k < 672
+            · exact each_spec soundAt 32 640 flagSoundBlock640 k (by omega) (by omega)
+            · by_cases h704 : k < 704
+              · exact each_spec soundAt 32 672 flagSoundBlock672 k (by omega) (by omega)
+              · exact each_spec soundAt 32 704 flagSoundBlock704 k (by omega) (by omega)
+    · by_cases h1120 : k < 1120
+      · by_cases h928 : k < 928
+        · by_cases h832 : k < 832
+          · by_cases h768 : k < 768
+            · exact each_spec soundAt 32 736 flagSoundBlock736 k (by omega) (by omega)
+            · by_cases h800 : k < 800
+              · exact each_spec soundAt 32 768 flagSoundBlock768 k (by omega) (by omega)
+              · exact each_spec soundAt 32 800 flagSoundBlock800 k (by omega) (by omega)
+          · by_cases h864 : k < 864
+            · exact each_spec soundAt 32 832 flagSoundBlock832 k (by omega) (by omega)
+            · by_cases h896 : k < 896
+              · exact each_spec soundAt 32 864 flagSoundBlock864 k (by omega) (by omega)
+              · exact each_spec soundAt 32 896 flagSoundBlock896 k (by omega) (by omega)
+        · by_cases h1024 : k < 1024
+          · by_cases h960 : k < 960
+            · exact each_spec soundAt 32 928 flagSoundBlock928 k (by omega) (by omega)
+            · by_cases h992 : k < 992
+              · exact each_spec soundAt 32 960 flagSoundBlock960 k (by omega) (by omega)
+              · exact each_spec soundAt 32 992 flagSoundBlock992 k (by omega) (by omega)
+          · by_cases h1056 : k < 1056
+            · exact each_spec soundAt 32 1024 flagSoundBlock1024 k (by omega) (by omega)
+            · by_cases h1088 : k < 1088
+              · exact each_spec soundAt 32 1056 flagSoundBlock1056 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1088 flagSoundBlock1088 k (by omega) (by omega)
+      · by_cases h1312 : k < 1312
+        · by_cases h1216 : k < 1216
+          · by_cases h1152 : k < 1152
+            · exact each_spec soundAt 32 1120 flagSoundBlock1120 k (by omega) (by omega)
+            · by_cases h1184 : k < 1184
+              · exact each_spec soundAt 32 1152 flagSoundBlock1152 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1184 flagSoundBlock1184 k (by omega) (by omega)
+          · by_cases h1248 : k < 1248
+            · exact each_spec soundAt 32 1216 flagSoundBlock1216 k (by omega) (by omega)
+            · by_cases h1280 : k < 1280
+              · exact each_spec soundAt 32 1248 flagSoundBlock1248 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1280 flagSoundBlock1280 k (by omega) (by omega)
+        · by_cases h1408 : k < 1408
+          · by_cases h1344 : k < 1344
+            · exact each_spec soundAt 32 1312 flagSoundBlock1312 k (by omega) (by omega)
+            · by_cases h1376 : k < 1376
+              · exact each_spec soundAt 32 1344 flagSoundBlock1344 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1376 flagSoundBlock1376 k (by omega) (by omega)
+          · by_cases h1440 : k < 1440
+            · exact each_spec soundAt 32 1408 flagSoundBlock1408 k (by omega) (by omega)
+            · by_cases h1472 : k < 1472
+              · exact each_spec soundAt 32 1440 flagSoundBlock1440 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1472 flagSoundBlock1472 k (by omega) (by omega)
+  · by_cases h2240 : k < 2240
+    · by_cases h1856 : k < 1856
+      · by_cases h1664 : k < 1664
+        · by_cases h1568 : k < 1568
+          · by_cases h1536 : k < 1536
+            · exact each_spec soundAt 32 1504 flagSoundBlock1504 k (by omega) (by omega)
+            · exact each_spec soundAt 32 1536 flagSoundBlock1536 k (by omega) (by omega)
+          · by_cases h1600 : k < 1600
+            · exact each_spec soundAt 32 1568 flagSoundBlock1568 k (by omega) (by omega)
+            · by_cases h1632 : k < 1632
+              · exact each_spec soundAt 32 1600 flagSoundBlock1600 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1632 flagSoundBlock1632 k (by omega) (by omega)
+        · by_cases h1760 : k < 1760
+          · by_cases h1696 : k < 1696
+            · exact each_spec soundAt 32 1664 flagSoundBlock1664 k (by omega) (by omega)
+            · by_cases h1728 : k < 1728
+              · exact each_spec soundAt 32 1696 flagSoundBlock1696 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1728 flagSoundBlock1728 k (by omega) (by omega)
+          · by_cases h1792 : k < 1792
+            · exact each_spec soundAt 32 1760 flagSoundBlock1760 k (by omega) (by omega)
+            · by_cases h1824 : k < 1824
+              · exact each_spec soundAt 32 1792 flagSoundBlock1792 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1824 flagSoundBlock1824 k (by omega) (by omega)
+      · by_cases h2048 : k < 2048
+        · by_cases h1952 : k < 1952
+          · by_cases h1888 : k < 1888
+            · exact each_spec soundAt 32 1856 flagSoundBlock1856 k (by omega) (by omega)
+            · by_cases h1920 : k < 1920
+              · exact each_spec soundAt 32 1888 flagSoundBlock1888 k (by omega) (by omega)
+              · exact each_spec soundAt 32 1920 flagSoundBlock1920 k (by omega) (by omega)
+          · by_cases h1984 : k < 1984
+            · exact each_spec soundAt 32 1952 flagSoundBlock1952 k (by omega) (by omega)
+            · by_cases h2016 : k < 2016
+              · exact each_spec soundAt 32 1984 flagSoundBlock1984 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2016 flagSoundBlock2016 k (by omega) (by omega)
+        · by_cases h2144 : k < 2144
+          · by_cases h2080 : k < 2080
+            · exact each_spec soundAt 32 2048 flagSoundBlock2048 k (by omega) (by omega)
+            · by_cases h2112 : k < 2112
+              · exact each_spec soundAt 32 2080 flagSoundBlock2080 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2112 flagSoundBlock2112 k (by omega) (by omega)
+          · by_cases h2176 : k < 2176
+            · exact each_spec soundAt 32 2144 flagSoundBlock2144 k (by omega) (by omega)
+            · by_cases h2208 : k < 2208
+              · exact each_spec soundAt 32 2176 flagSoundBlock2176 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2208 flagSoundBlock2208 k (by omega) (by omega)
+    · by_cases h2624 : k < 2624
+      · by_cases h2432 : k < 2432
+        · by_cases h2336 : k < 2336
+          · by_cases h2272 : k < 2272
+            · exact each_spec soundAt 32 2240 flagSoundBlock2240 k (by omega) (by omega)
+            · by_cases h2304 : k < 2304
+              · exact each_spec soundAt 32 2272 flagSoundBlock2272 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2304 flagSoundBlock2304 k (by omega) (by omega)
+          · by_cases h2368 : k < 2368
+            · exact each_spec soundAt 32 2336 flagSoundBlock2336 k (by omega) (by omega)
+            · by_cases h2400 : k < 2400
+              · exact each_spec soundAt 32 2368 flagSoundBlock2368 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2400 flagSoundBlock2400 k (by omega) (by omega)
+        · by_cases h2528 : k < 2528
+          · by_cases h2464 : k < 2464
+            · exact each_spec soundAt 32 2432 flagSoundBlock2432 k (by omega) (by omega)
+            · by_cases h2496 : k < 2496
+              · exact each_spec soundAt 32 2464 flagSoundBlock2464 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2496 flagSoundBlock2496 k (by omega) (by omega)
+          · by_cases h2560 : k < 2560
+            · exact each_spec soundAt 32 2528 flagSoundBlock2528 k (by omega) (by omega)
+            · by_cases h2592 : k < 2592
+              · exact each_spec soundAt 32 2560 flagSoundBlock2560 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2592 flagSoundBlock2592 k (by omega) (by omega)
+      · by_cases h2816 : k < 2816
+        · by_cases h2720 : k < 2720
+          · by_cases h2656 : k < 2656
+            · exact each_spec soundAt 32 2624 flagSoundBlock2624 k (by omega) (by omega)
+            · by_cases h2688 : k < 2688
+              · exact each_spec soundAt 32 2656 flagSoundBlock2656 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2688 flagSoundBlock2688 k (by omega) (by omega)
+          · by_cases h2752 : k < 2752
+            · exact each_spec soundAt 32 2720 flagSoundBlock2720 k (by omega) (by omega)
+            · by_cases h2784 : k < 2784
+              · exact each_spec soundAt 32 2752 flagSoundBlock2752 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2784 flagSoundBlock2784 k (by omega) (by omega)
+        · by_cases h2912 : k < 2912
+          · by_cases h2848 : k < 2848
+            · exact each_spec soundAt 32 2816 flagSoundBlock2816 k (by omega) (by omega)
+            · by_cases h2880 : k < 2880
+              · exact each_spec soundAt 32 2848 flagSoundBlock2848 k (by omega) (by omega)
+              · exact each_spec soundAt 32 2880 flagSoundBlock2880 k (by omega) (by omega)
+          · by_cases h2944 : k < 2944
+            · exact each_spec soundAt 32 2912 flagSoundBlock2912 k (by omega) (by omega)
+            · by_cases h2976 : k < 2976
+              · exact each_spec soundAt 32 2944 flagSoundBlock2944 k (by omega) (by omega)
+              · exact each_spec soundAt 25 2976 flagSoundBlock2976 k (by omega) (by omega)
+
+private theorem ofFlag {k : ℕ} (hk : k < 3001) (h : flag k = true) : T k := by
+  apply good_spec
+  have hc := flagSound k (Nat.zero_le _) hk
+  simpa [soundAt, h] using hc
+
 private def valid (n : ℕ) : Bool :=
   let k := summand n
-  decide (k ≤ n-k) && good k && good (n-k)
+  decide (k ≤ n-k) && flag k && flag (n-k)
 
-set_option maxHeartbeats 8000000 in
-private theorem allRows (n : ℕ) (lo : 4 ≤ n) (hi : n < 3001) : valid n = true := by
-  by_cases hn1502 : n < 1502
-  · by_cases hn753 : n < 753
-    · by_cases hn378 : n < 378
-      · by_cases hn191 : n < 191
-        · by_cases hn97 : n < 97
-          · by_cases hn50 : n < 50
-            · by_cases hn27 : n < 27
-              · exact each_spec valid 23 4 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 27 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn73 : n < 73
-              · exact each_spec valid 23 50 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 73 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn144 : n < 144
-            · by_cases hn120 : n < 120
-              · exact each_spec valid 23 97 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 120 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn167 : n < 167
-              · exact each_spec valid 23 144 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 167 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn284 : n < 284
-          · by_cases hn237 : n < 237
-            · by_cases hn214 : n < 214
-              · exact each_spec valid 23 191 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 214 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn260 : n < 260
-              · exact each_spec valid 23 237 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 260 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn331 : n < 331
-            · by_cases hn307 : n < 307
-              · exact each_spec valid 23 284 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 307 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn354 : n < 354
-              · exact each_spec valid 23 331 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 354 (by decide +kernel) n (by omega) (by omega)
-      · by_cases hn565 : n < 565
-        · by_cases hn471 : n < 471
-          · by_cases hn424 : n < 424
-            · by_cases hn401 : n < 401
-              · exact each_spec valid 23 378 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 401 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn447 : n < 447
-              · exact each_spec valid 23 424 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 447 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn518 : n < 518
-            · by_cases hn494 : n < 494
-              · exact each_spec valid 23 471 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 494 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn541 : n < 541
-              · exact each_spec valid 23 518 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 541 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn659 : n < 659
-          · by_cases hn612 : n < 612
-            · by_cases hn588 : n < 588
-              · exact each_spec valid 23 565 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 588 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn635 : n < 635
-              · exact each_spec valid 23 612 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 635 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn706 : n < 706
-            · by_cases hn682 : n < 682
-              · exact each_spec valid 23 659 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 682 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn729 : n < 729
-              · exact each_spec valid 23 706 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 729 (by decide +kernel) n (by omega) (by omega)
-    · by_cases hn1127 : n < 1127
-      · by_cases hn940 : n < 940
-        · by_cases hn846 : n < 846
-          · by_cases hn799 : n < 799
-            · by_cases hn776 : n < 776
-              · exact each_spec valid 23 753 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 776 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn822 : n < 822
-              · exact each_spec valid 23 799 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 822 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn893 : n < 893
-            · by_cases hn869 : n < 869
-              · exact each_spec valid 23 846 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 869 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn916 : n < 916
-              · exact each_spec valid 23 893 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 916 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn1033 : n < 1033
-          · by_cases hn986 : n < 986
-            · by_cases hn963 : n < 963
-              · exact each_spec valid 23 940 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 963 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1009 : n < 1009
-              · exact each_spec valid 23 986 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1009 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn1080 : n < 1080
-            · by_cases hn1056 : n < 1056
-              · exact each_spec valid 23 1033 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1056 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1103 : n < 1103
-              · exact each_spec valid 23 1080 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1103 (by decide +kernel) n (by omega) (by omega)
-      · by_cases hn1314 : n < 1314
-        · by_cases hn1220 : n < 1220
-          · by_cases hn1173 : n < 1173
-            · by_cases hn1150 : n < 1150
-              · exact each_spec valid 23 1127 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 1150 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1196 : n < 1196
-              · exact each_spec valid 23 1173 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1196 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn1267 : n < 1267
-            · by_cases hn1243 : n < 1243
-              · exact each_spec valid 23 1220 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1243 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1290 : n < 1290
-              · exact each_spec valid 23 1267 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1290 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn1408 : n < 1408
-          · by_cases hn1361 : n < 1361
-            · by_cases hn1337 : n < 1337
-              · exact each_spec valid 23 1314 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1337 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1384 : n < 1384
-              · exact each_spec valid 23 1361 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1384 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn1455 : n < 1455
-            · by_cases hn1431 : n < 1431
-              · exact each_spec valid 23 1408 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1431 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1478 : n < 1478
-              · exact each_spec valid 23 1455 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1478 (by decide +kernel) n (by omega) (by omega)
-  · by_cases hn2251 : n < 2251
-    · by_cases hn1876 : n < 1876
-      · by_cases hn1689 : n < 1689
-        · by_cases hn1595 : n < 1595
-          · by_cases hn1548 : n < 1548
-            · by_cases hn1525 : n < 1525
-              · exact each_spec valid 23 1502 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 1525 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1571 : n < 1571
-              · exact each_spec valid 23 1548 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1571 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn1642 : n < 1642
-            · by_cases hn1618 : n < 1618
-              · exact each_spec valid 23 1595 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1618 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1665 : n < 1665
-              · exact each_spec valid 23 1642 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1665 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn1782 : n < 1782
-          · by_cases hn1735 : n < 1735
-            · by_cases hn1712 : n < 1712
-              · exact each_spec valid 23 1689 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 1712 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1758 : n < 1758
-              · exact each_spec valid 23 1735 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1758 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn1829 : n < 1829
-            · by_cases hn1805 : n < 1805
-              · exact each_spec valid 23 1782 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1805 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1852 : n < 1852
-              · exact each_spec valid 23 1829 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1852 (by decide +kernel) n (by omega) (by omega)
-      · by_cases hn2063 : n < 2063
-        · by_cases hn1969 : n < 1969
-          · by_cases hn1922 : n < 1922
-            · by_cases hn1899 : n < 1899
-              · exact each_spec valid 23 1876 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 1899 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn1945 : n < 1945
-              · exact each_spec valid 23 1922 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1945 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2016 : n < 2016
-            · by_cases hn1992 : n < 1992
-              · exact each_spec valid 23 1969 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 1992 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2039 : n < 2039
-              · exact each_spec valid 23 2016 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2039 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn2157 : n < 2157
-          · by_cases hn2110 : n < 2110
-            · by_cases hn2086 : n < 2086
-              · exact each_spec valid 23 2063 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2086 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2133 : n < 2133
-              · exact each_spec valid 23 2110 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2133 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2204 : n < 2204
-            · by_cases hn2180 : n < 2180
-              · exact each_spec valid 23 2157 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2180 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2227 : n < 2227
-              · exact each_spec valid 23 2204 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2227 (by decide +kernel) n (by omega) (by omega)
-    · by_cases hn2626 : n < 2626
-      · by_cases hn2438 : n < 2438
-        · by_cases hn2344 : n < 2344
-          · by_cases hn2297 : n < 2297
-            · by_cases hn2274 : n < 2274
-              · exact each_spec valid 23 2251 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 2274 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2320 : n < 2320
-              · exact each_spec valid 23 2297 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2320 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2391 : n < 2391
-            · by_cases hn2367 : n < 2367
-              · exact each_spec valid 23 2344 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2367 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2414 : n < 2414
-              · exact each_spec valid 23 2391 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2414 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn2532 : n < 2532
-          · by_cases hn2485 : n < 2485
-            · by_cases hn2461 : n < 2461
-              · exact each_spec valid 23 2438 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2461 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2508 : n < 2508
-              · exact each_spec valid 23 2485 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2508 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2579 : n < 2579
-            · by_cases hn2555 : n < 2555
-              · exact each_spec valid 23 2532 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2555 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2602 : n < 2602
-              · exact each_spec valid 23 2579 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2602 (by decide +kernel) n (by omega) (by omega)
-      · by_cases hn2813 : n < 2813
-        · by_cases hn2719 : n < 2719
-          · by_cases hn2672 : n < 2672
-            · by_cases hn2649 : n < 2649
-              · exact each_spec valid 23 2626 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 23 2649 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2695 : n < 2695
-              · exact each_spec valid 23 2672 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2695 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2766 : n < 2766
-            · by_cases hn2742 : n < 2742
-              · exact each_spec valid 23 2719 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2742 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2789 : n < 2789
-              · exact each_spec valid 23 2766 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2789 (by decide +kernel) n (by omega) (by omega)
-        · by_cases hn2907 : n < 2907
-          · by_cases hn2860 : n < 2860
-            · by_cases hn2836 : n < 2836
-              · exact each_spec valid 23 2813 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2836 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2883 : n < 2883
-              · exact each_spec valid 23 2860 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2883 (by decide +kernel) n (by omega) (by omega)
-          · by_cases hn2954 : n < 2954
-            · by_cases hn2930 : n < 2930
-              · exact each_spec valid 23 2907 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2930 (by decide +kernel) n (by omega) (by omega)
-            · by_cases hn2977 : n < 2977
-              · exact each_spec valid 23 2954 (by decide +kernel) n (by omega) (by omega)
-              · exact each_spec valid 24 2977 (by decide +kernel) n (by omega) (by omega)
+private theorem allRowsBlock4 : each valid 32 4 = true := by decide +kernel
+private theorem allRowsBlock36 : each valid 32 36 = true := by decide +kernel
+private theorem allRowsBlock68 : each valid 32 68 = true := by decide +kernel
+private theorem allRowsBlock100 : each valid 32 100 = true := by decide +kernel
+private theorem allRowsBlock132 : each valid 32 132 = true := by decide +kernel
+private theorem allRowsBlock164 : each valid 32 164 = true := by decide +kernel
+private theorem allRowsBlock196 : each valid 32 196 = true := by decide +kernel
+private theorem allRowsBlock228 : each valid 32 228 = true := by decide +kernel
+private theorem allRowsBlock260 : each valid 32 260 = true := by decide +kernel
+private theorem allRowsBlock292 : each valid 32 292 = true := by decide +kernel
+private theorem allRowsBlock324 : each valid 32 324 = true := by decide +kernel
+private theorem allRowsBlock356 : each valid 32 356 = true := by decide +kernel
+private theorem allRowsBlock388 : each valid 32 388 = true := by decide +kernel
+private theorem allRowsBlock420 : each valid 32 420 = true := by decide +kernel
+private theorem allRowsBlock452 : each valid 32 452 = true := by decide +kernel
+private theorem allRowsBlock484 : each valid 32 484 = true := by decide +kernel
+private theorem allRowsBlock516 : each valid 32 516 = true := by decide +kernel
+private theorem allRowsBlock548 : each valid 32 548 = true := by decide +kernel
+private theorem allRowsBlock580 : each valid 32 580 = true := by decide +kernel
+private theorem allRowsBlock612 : each valid 32 612 = true := by decide +kernel
+private theorem allRowsBlock644 : each valid 32 644 = true := by decide +kernel
+private theorem allRowsBlock676 : each valid 32 676 = true := by decide +kernel
+private theorem allRowsBlock708 : each valid 32 708 = true := by decide +kernel
+private theorem allRowsBlock740 : each valid 32 740 = true := by decide +kernel
+private theorem allRowsBlock772 : each valid 32 772 = true := by decide +kernel
+private theorem allRowsBlock804 : each valid 32 804 = true := by decide +kernel
+private theorem allRowsBlock836 : each valid 32 836 = true := by decide +kernel
+private theorem allRowsBlock868 : each valid 32 868 = true := by decide +kernel
+private theorem allRowsBlock900 : each valid 32 900 = true := by decide +kernel
+private theorem allRowsBlock932 : each valid 32 932 = true := by decide +kernel
+private theorem allRowsBlock964 : each valid 32 964 = true := by decide +kernel
+private theorem allRowsBlock996 : each valid 32 996 = true := by decide +kernel
+private theorem allRowsBlock1028 : each valid 32 1028 = true := by decide +kernel
+private theorem allRowsBlock1060 : each valid 32 1060 = true := by decide +kernel
+private theorem allRowsBlock1092 : each valid 32 1092 = true := by decide +kernel
+private theorem allRowsBlock1124 : each valid 32 1124 = true := by decide +kernel
+private theorem allRowsBlock1156 : each valid 32 1156 = true := by decide +kernel
+private theorem allRowsBlock1188 : each valid 32 1188 = true := by decide +kernel
+private theorem allRowsBlock1220 : each valid 32 1220 = true := by decide +kernel
+private theorem allRowsBlock1252 : each valid 32 1252 = true := by decide +kernel
+private theorem allRowsBlock1284 : each valid 32 1284 = true := by decide +kernel
+private theorem allRowsBlock1316 : each valid 32 1316 = true := by decide +kernel
+private theorem allRowsBlock1348 : each valid 32 1348 = true := by decide +kernel
+private theorem allRowsBlock1380 : each valid 32 1380 = true := by decide +kernel
+private theorem allRowsBlock1412 : each valid 32 1412 = true := by decide +kernel
+private theorem allRowsBlock1444 : each valid 32 1444 = true := by decide +kernel
+private theorem allRowsBlock1476 : each valid 32 1476 = true := by decide +kernel
+private theorem allRowsBlock1508 : each valid 32 1508 = true := by decide +kernel
+private theorem allRowsBlock1540 : each valid 32 1540 = true := by decide +kernel
+private theorem allRowsBlock1572 : each valid 32 1572 = true := by decide +kernel
+private theorem allRowsBlock1604 : each valid 32 1604 = true := by decide +kernel
+private theorem allRowsBlock1636 : each valid 32 1636 = true := by decide +kernel
+private theorem allRowsBlock1668 : each valid 32 1668 = true := by decide +kernel
+private theorem allRowsBlock1700 : each valid 32 1700 = true := by decide +kernel
+private theorem allRowsBlock1732 : each valid 32 1732 = true := by decide +kernel
+private theorem allRowsBlock1764 : each valid 32 1764 = true := by decide +kernel
+private theorem allRowsBlock1796 : each valid 32 1796 = true := by decide +kernel
+private theorem allRowsBlock1828 : each valid 32 1828 = true := by decide +kernel
+private theorem allRowsBlock1860 : each valid 32 1860 = true := by decide +kernel
+private theorem allRowsBlock1892 : each valid 32 1892 = true := by decide +kernel
+private theorem allRowsBlock1924 : each valid 32 1924 = true := by decide +kernel
+private theorem allRowsBlock1956 : each valid 32 1956 = true := by decide +kernel
+private theorem allRowsBlock1988 : each valid 32 1988 = true := by decide +kernel
+private theorem allRowsBlock2020 : each valid 32 2020 = true := by decide +kernel
+private theorem allRowsBlock2052 : each valid 32 2052 = true := by decide +kernel
+private theorem allRowsBlock2084 : each valid 32 2084 = true := by decide +kernel
+private theorem allRowsBlock2116 : each valid 32 2116 = true := by decide +kernel
+private theorem allRowsBlock2148 : each valid 32 2148 = true := by decide +kernel
+private theorem allRowsBlock2180 : each valid 32 2180 = true := by decide +kernel
+private theorem allRowsBlock2212 : each valid 32 2212 = true := by decide +kernel
+private theorem allRowsBlock2244 : each valid 32 2244 = true := by decide +kernel
+private theorem allRowsBlock2276 : each valid 32 2276 = true := by decide +kernel
+private theorem allRowsBlock2308 : each valid 32 2308 = true := by decide +kernel
+private theorem allRowsBlock2340 : each valid 32 2340 = true := by decide +kernel
+private theorem allRowsBlock2372 : each valid 32 2372 = true := by decide +kernel
+private theorem allRowsBlock2404 : each valid 32 2404 = true := by decide +kernel
+private theorem allRowsBlock2436 : each valid 32 2436 = true := by decide +kernel
+private theorem allRowsBlock2468 : each valid 32 2468 = true := by decide +kernel
+private theorem allRowsBlock2500 : each valid 32 2500 = true := by decide +kernel
+private theorem allRowsBlock2532 : each valid 32 2532 = true := by decide +kernel
+private theorem allRowsBlock2564 : each valid 32 2564 = true := by decide +kernel
+private theorem allRowsBlock2596 : each valid 32 2596 = true := by decide +kernel
+private theorem allRowsBlock2628 : each valid 32 2628 = true := by decide +kernel
+private theorem allRowsBlock2660 : each valid 32 2660 = true := by decide +kernel
+private theorem allRowsBlock2692 : each valid 32 2692 = true := by decide +kernel
+private theorem allRowsBlock2724 : each valid 32 2724 = true := by decide +kernel
+private theorem allRowsBlock2756 : each valid 32 2756 = true := by decide +kernel
+private theorem allRowsBlock2788 : each valid 32 2788 = true := by decide +kernel
+private theorem allRowsBlock2820 : each valid 32 2820 = true := by decide +kernel
+private theorem allRowsBlock2852 : each valid 32 2852 = true := by decide +kernel
+private theorem allRowsBlock2884 : each valid 32 2884 = true := by decide +kernel
+private theorem allRowsBlock2916 : each valid 32 2916 = true := by decide +kernel
+private theorem allRowsBlock2948 : each valid 32 2948 = true := by decide +kernel
+private theorem allRowsBlock2980 : each valid 21 2980 = true := by decide +kernel
+private theorem allRows (k : ℕ) (lo : 4 ≤ k) (hi : k < 3001) : valid k = true := by
+  by_cases h1508 : k < 1508
+  · by_cases h740 : k < 740
+    · by_cases h356 : k < 356
+      · by_cases h164 : k < 164
+        · by_cases h68 : k < 68
+          · by_cases h36 : k < 36
+            · exact each_spec valid 32 4 allRowsBlock4 k (by omega) (by omega)
+            · exact each_spec valid 32 36 allRowsBlock36 k (by omega) (by omega)
+          · by_cases h100 : k < 100
+            · exact each_spec valid 32 68 allRowsBlock68 k (by omega) (by omega)
+            · by_cases h132 : k < 132
+              · exact each_spec valid 32 100 allRowsBlock100 k (by omega) (by omega)
+              · exact each_spec valid 32 132 allRowsBlock132 k (by omega) (by omega)
+        · by_cases h260 : k < 260
+          · by_cases h196 : k < 196
+            · exact each_spec valid 32 164 allRowsBlock164 k (by omega) (by omega)
+            · by_cases h228 : k < 228
+              · exact each_spec valid 32 196 allRowsBlock196 k (by omega) (by omega)
+              · exact each_spec valid 32 228 allRowsBlock228 k (by omega) (by omega)
+          · by_cases h292 : k < 292
+            · exact each_spec valid 32 260 allRowsBlock260 k (by omega) (by omega)
+            · by_cases h324 : k < 324
+              · exact each_spec valid 32 292 allRowsBlock292 k (by omega) (by omega)
+              · exact each_spec valid 32 324 allRowsBlock324 k (by omega) (by omega)
+      · by_cases h548 : k < 548
+        · by_cases h452 : k < 452
+          · by_cases h388 : k < 388
+            · exact each_spec valid 32 356 allRowsBlock356 k (by omega) (by omega)
+            · by_cases h420 : k < 420
+              · exact each_spec valid 32 388 allRowsBlock388 k (by omega) (by omega)
+              · exact each_spec valid 32 420 allRowsBlock420 k (by omega) (by omega)
+          · by_cases h484 : k < 484
+            · exact each_spec valid 32 452 allRowsBlock452 k (by omega) (by omega)
+            · by_cases h516 : k < 516
+              · exact each_spec valid 32 484 allRowsBlock484 k (by omega) (by omega)
+              · exact each_spec valid 32 516 allRowsBlock516 k (by omega) (by omega)
+        · by_cases h644 : k < 644
+          · by_cases h580 : k < 580
+            · exact each_spec valid 32 548 allRowsBlock548 k (by omega) (by omega)
+            · by_cases h612 : k < 612
+              · exact each_spec valid 32 580 allRowsBlock580 k (by omega) (by omega)
+              · exact each_spec valid 32 612 allRowsBlock612 k (by omega) (by omega)
+          · by_cases h676 : k < 676
+            · exact each_spec valid 32 644 allRowsBlock644 k (by omega) (by omega)
+            · by_cases h708 : k < 708
+              · exact each_spec valid 32 676 allRowsBlock676 k (by omega) (by omega)
+              · exact each_spec valid 32 708 allRowsBlock708 k (by omega) (by omega)
+    · by_cases h1124 : k < 1124
+      · by_cases h932 : k < 932
+        · by_cases h836 : k < 836
+          · by_cases h772 : k < 772
+            · exact each_spec valid 32 740 allRowsBlock740 k (by omega) (by omega)
+            · by_cases h804 : k < 804
+              · exact each_spec valid 32 772 allRowsBlock772 k (by omega) (by omega)
+              · exact each_spec valid 32 804 allRowsBlock804 k (by omega) (by omega)
+          · by_cases h868 : k < 868
+            · exact each_spec valid 32 836 allRowsBlock836 k (by omega) (by omega)
+            · by_cases h900 : k < 900
+              · exact each_spec valid 32 868 allRowsBlock868 k (by omega) (by omega)
+              · exact each_spec valid 32 900 allRowsBlock900 k (by omega) (by omega)
+        · by_cases h1028 : k < 1028
+          · by_cases h964 : k < 964
+            · exact each_spec valid 32 932 allRowsBlock932 k (by omega) (by omega)
+            · by_cases h996 : k < 996
+              · exact each_spec valid 32 964 allRowsBlock964 k (by omega) (by omega)
+              · exact each_spec valid 32 996 allRowsBlock996 k (by omega) (by omega)
+          · by_cases h1060 : k < 1060
+            · exact each_spec valid 32 1028 allRowsBlock1028 k (by omega) (by omega)
+            · by_cases h1092 : k < 1092
+              · exact each_spec valid 32 1060 allRowsBlock1060 k (by omega) (by omega)
+              · exact each_spec valid 32 1092 allRowsBlock1092 k (by omega) (by omega)
+      · by_cases h1316 : k < 1316
+        · by_cases h1220 : k < 1220
+          · by_cases h1156 : k < 1156
+            · exact each_spec valid 32 1124 allRowsBlock1124 k (by omega) (by omega)
+            · by_cases h1188 : k < 1188
+              · exact each_spec valid 32 1156 allRowsBlock1156 k (by omega) (by omega)
+              · exact each_spec valid 32 1188 allRowsBlock1188 k (by omega) (by omega)
+          · by_cases h1252 : k < 1252
+            · exact each_spec valid 32 1220 allRowsBlock1220 k (by omega) (by omega)
+            · by_cases h1284 : k < 1284
+              · exact each_spec valid 32 1252 allRowsBlock1252 k (by omega) (by omega)
+              · exact each_spec valid 32 1284 allRowsBlock1284 k (by omega) (by omega)
+        · by_cases h1412 : k < 1412
+          · by_cases h1348 : k < 1348
+            · exact each_spec valid 32 1316 allRowsBlock1316 k (by omega) (by omega)
+            · by_cases h1380 : k < 1380
+              · exact each_spec valid 32 1348 allRowsBlock1348 k (by omega) (by omega)
+              · exact each_spec valid 32 1380 allRowsBlock1380 k (by omega) (by omega)
+          · by_cases h1444 : k < 1444
+            · exact each_spec valid 32 1412 allRowsBlock1412 k (by omega) (by omega)
+            · by_cases h1476 : k < 1476
+              · exact each_spec valid 32 1444 allRowsBlock1444 k (by omega) (by omega)
+              · exact each_spec valid 32 1476 allRowsBlock1476 k (by omega) (by omega)
+  · by_cases h2244 : k < 2244
+    · by_cases h1860 : k < 1860
+      · by_cases h1668 : k < 1668
+        · by_cases h1572 : k < 1572
+          · by_cases h1540 : k < 1540
+            · exact each_spec valid 32 1508 allRowsBlock1508 k (by omega) (by omega)
+            · exact each_spec valid 32 1540 allRowsBlock1540 k (by omega) (by omega)
+          · by_cases h1604 : k < 1604
+            · exact each_spec valid 32 1572 allRowsBlock1572 k (by omega) (by omega)
+            · by_cases h1636 : k < 1636
+              · exact each_spec valid 32 1604 allRowsBlock1604 k (by omega) (by omega)
+              · exact each_spec valid 32 1636 allRowsBlock1636 k (by omega) (by omega)
+        · by_cases h1764 : k < 1764
+          · by_cases h1700 : k < 1700
+            · exact each_spec valid 32 1668 allRowsBlock1668 k (by omega) (by omega)
+            · by_cases h1732 : k < 1732
+              · exact each_spec valid 32 1700 allRowsBlock1700 k (by omega) (by omega)
+              · exact each_spec valid 32 1732 allRowsBlock1732 k (by omega) (by omega)
+          · by_cases h1796 : k < 1796
+            · exact each_spec valid 32 1764 allRowsBlock1764 k (by omega) (by omega)
+            · by_cases h1828 : k < 1828
+              · exact each_spec valid 32 1796 allRowsBlock1796 k (by omega) (by omega)
+              · exact each_spec valid 32 1828 allRowsBlock1828 k (by omega) (by omega)
+      · by_cases h2052 : k < 2052
+        · by_cases h1956 : k < 1956
+          · by_cases h1892 : k < 1892
+            · exact each_spec valid 32 1860 allRowsBlock1860 k (by omega) (by omega)
+            · by_cases h1924 : k < 1924
+              · exact each_spec valid 32 1892 allRowsBlock1892 k (by omega) (by omega)
+              · exact each_spec valid 32 1924 allRowsBlock1924 k (by omega) (by omega)
+          · by_cases h1988 : k < 1988
+            · exact each_spec valid 32 1956 allRowsBlock1956 k (by omega) (by omega)
+            · by_cases h2020 : k < 2020
+              · exact each_spec valid 32 1988 allRowsBlock1988 k (by omega) (by omega)
+              · exact each_spec valid 32 2020 allRowsBlock2020 k (by omega) (by omega)
+        · by_cases h2148 : k < 2148
+          · by_cases h2084 : k < 2084
+            · exact each_spec valid 32 2052 allRowsBlock2052 k (by omega) (by omega)
+            · by_cases h2116 : k < 2116
+              · exact each_spec valid 32 2084 allRowsBlock2084 k (by omega) (by omega)
+              · exact each_spec valid 32 2116 allRowsBlock2116 k (by omega) (by omega)
+          · by_cases h2180 : k < 2180
+            · exact each_spec valid 32 2148 allRowsBlock2148 k (by omega) (by omega)
+            · by_cases h2212 : k < 2212
+              · exact each_spec valid 32 2180 allRowsBlock2180 k (by omega) (by omega)
+              · exact each_spec valid 32 2212 allRowsBlock2212 k (by omega) (by omega)
+    · by_cases h2628 : k < 2628
+      · by_cases h2436 : k < 2436
+        · by_cases h2340 : k < 2340
+          · by_cases h2276 : k < 2276
+            · exact each_spec valid 32 2244 allRowsBlock2244 k (by omega) (by omega)
+            · by_cases h2308 : k < 2308
+              · exact each_spec valid 32 2276 allRowsBlock2276 k (by omega) (by omega)
+              · exact each_spec valid 32 2308 allRowsBlock2308 k (by omega) (by omega)
+          · by_cases h2372 : k < 2372
+            · exact each_spec valid 32 2340 allRowsBlock2340 k (by omega) (by omega)
+            · by_cases h2404 : k < 2404
+              · exact each_spec valid 32 2372 allRowsBlock2372 k (by omega) (by omega)
+              · exact each_spec valid 32 2404 allRowsBlock2404 k (by omega) (by omega)
+        · by_cases h2532 : k < 2532
+          · by_cases h2468 : k < 2468
+            · exact each_spec valid 32 2436 allRowsBlock2436 k (by omega) (by omega)
+            · by_cases h2500 : k < 2500
+              · exact each_spec valid 32 2468 allRowsBlock2468 k (by omega) (by omega)
+              · exact each_spec valid 32 2500 allRowsBlock2500 k (by omega) (by omega)
+          · by_cases h2564 : k < 2564
+            · exact each_spec valid 32 2532 allRowsBlock2532 k (by omega) (by omega)
+            · by_cases h2596 : k < 2596
+              · exact each_spec valid 32 2564 allRowsBlock2564 k (by omega) (by omega)
+              · exact each_spec valid 32 2596 allRowsBlock2596 k (by omega) (by omega)
+      · by_cases h2820 : k < 2820
+        · by_cases h2724 : k < 2724
+          · by_cases h2660 : k < 2660
+            · exact each_spec valid 32 2628 allRowsBlock2628 k (by omega) (by omega)
+            · by_cases h2692 : k < 2692
+              · exact each_spec valid 32 2660 allRowsBlock2660 k (by omega) (by omega)
+              · exact each_spec valid 32 2692 allRowsBlock2692 k (by omega) (by omega)
+          · by_cases h2756 : k < 2756
+            · exact each_spec valid 32 2724 allRowsBlock2724 k (by omega) (by omega)
+            · by_cases h2788 : k < 2788
+              · exact each_spec valid 32 2756 allRowsBlock2756 k (by omega) (by omega)
+              · exact each_spec valid 32 2788 allRowsBlock2788 k (by omega) (by omega)
+        · by_cases h2916 : k < 2916
+          · by_cases h2852 : k < 2852
+            · exact each_spec valid 32 2820 allRowsBlock2820 k (by omega) (by omega)
+            · by_cases h2884 : k < 2884
+              · exact each_spec valid 32 2852 allRowsBlock2852 k (by omega) (by omega)
+              · exact each_spec valid 32 2884 allRowsBlock2884 k (by omega) (by omega)
+          · by_cases h2948 : k < 2948
+            · exact each_spec valid 32 2916 allRowsBlock2916 k (by omega) (by omega)
+            · by_cases h2980 : k < 2980
+              · exact each_spec valid 32 2948 allRowsBlock2948 k (by omega) (by omega)
+              · exact each_spec valid 21 2980 allRowsBlock2980 k (by omega) (by omega)
 
 theorem OMA.solution : OMA.R_oeis_a235613_R1.H1 := by
   intro n lo hi
   have h := allRows n (by omega) (by omega)
   simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hkm,hk⟩,hm⟩ := h
-  have tk := good_spec hk
-  have tm := good_spec hm
   have hle : summand n ≤ n := by omega
+  have tk := ofFlag (k := summand n) (by omega) hk
+  have tm := ofFlag (k := n - summand n) (by omega) hm
   unfold a
   apply (Set.ncard_pos ?_).mpr
   · exact ⟨(summand n,n-summand n), tk.1, hkm, by omega, tk, tm⟩
