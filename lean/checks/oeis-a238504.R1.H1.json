@@ -1,6 +1,6 @@
 {
-  "source": "8750857d1dc94b857300d245c18bbcb3f842c5ff",
-  "blob": "5df3bf9f97a795842a754ab19517dd10a5366dd0",
+  "source": "f0ad7163491a2150f2663986fa5978c118f247a7",
+  "blob": "8d6d454033fdeedffe12c1da74f17f8715039fec",
   "upstream": "a36a3a5d54ba48479e176bf4c03ebdc322f96e70",
   "reduction_blob": "743bddc98973ba8ef32e22885341d0f587e16148",
   "statement_blob": "8e271d9d49c8d6ccc8ce962c0c35eea1bb51e405",
@@ -21,8 +21,8 @@
     "target": "OMA.R_oeis_a238504_R1.H1",
     "prerequisite": "reductions/oeis-a238504.R1.lean",
     "needsReduction": "oeis-a238504.R1",
-    "verdict": "rejected",
-    "reason": "does not compile",
-    "log": ""
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMASubmission_8.lean:139:10: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMA_AUDIT_ed3ff95ae2baaa883875dcacaa1f4e91\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
   }
 }
