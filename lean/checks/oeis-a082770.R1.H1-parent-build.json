@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04",
+  "canonical_parent": "8e1df9023223e612affa584f5cc51ad141995e02",
+  "candidate": "6e3bff83832d724a53bcf2f9ab0244a2aa174d7b",
+  "checker": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+  "result": {
+    "file": "proofs/oeis-a082770.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a082770.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a082770_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a082770_R1.H1",
+    "prerequisite": "reductions/oeis-a082770.R1.lean",
+    "needsReduction": "oeis-a082770.R1",
+    "verdict": "fault",
+    "reason": "could not build imported module OMAReductions.R_oeis_a082770_R1",
+    "log": "⚠ [8706/8707] Built OMAStatements.S_oeis_a082770 (780s)\nwarning: OMAStatements/S_oeis_a082770.lean:56:8: declaration uses `sorry`"
+  },
+  "notes": "The checker reached its 20-minute imported-module build limit after building the original statement. It did not compile the submitted proof. The corrected candidate 679d917c40996d26bdf0d8a51eea17a3a3966f93 is being run against the cached statement."
+}
