@@ -1,0 +1,26 @@
+{
+  "target": "mse-1595838.R1.H2.R1.H2.R1.H1",
+  "theorem": "OMA.solution : OMA.R_mse_1595838_R1_H2_R1_H2_R1.H1",
+  "canonical_parent": "ba9f8ee3aab070784f98225e822db472d80e6d86",
+  "reduction_pr": 143791,
+  "source_commit": "461dd201edcdfc2dae0fbb5f3953268d1f81cae2",
+  "source_file": "lean/submissions/proofs/mse-1595838.R1.H2.R1.H2.R1.H1.lean",
+  "proof_blob": "75a2e7851bb3f339a0585866f481b1268414235a",
+  "imports": {
+    "statements/mse-1595838.lean": "ae020b3126d8ccbffaaf6bcecad5fd3d08cb0d1a",
+    "reductions/mse-1595838.R1.H2.R1.H2.R1.lean": "d2f4808f8e76b06ddeef52d45a9dad597037473a",
+    "reductions/mse-1595838.R1.H2.R1.lean": "90d3dbed63e99a3ad3fdce847acbb066b919a4f6",
+    "reductions/mse-1595838.R1.lean": "8dc2f3415af054307d909b4e1b0b2b9e2ae633c8"
+  },
+  "proposition": "(∀ n k : ℕ, 8 < n → 1 ≤ k → k < n →\n    (Nat.fib n).totient ≠ (Nat.fib (n + k)).totient) →\n  (∀ n m : ℕ, 8 < n → n < m → m ≤ 2 * n → ¬ n ∣ m →\n    (Nat.fib n).totient ≠ (Nat.fib m).totient)",
+  "verification": "Direct local Lean 4.33.1 run. Concatenated the pinned statement and the three ancestor reductions in dependency order, then the unchanged proof body, omitting local OMA import lines. Ran Lean on the resulting file with #print axioms OMA.solution.",
+  "exit_code": 0,
+  "combined_source_blob": "761672f2675ce90e44641879b7ddacdf5bc35ff9",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "catalog_statement_warning": "The original statement includes its catalog placeholder. The axiom audit of OMA.solution did not mention sorryAx.",
+  "scope": "Offset substitution only. The offset totient inequality is assumed. H2 and the original question remain open."
+}
