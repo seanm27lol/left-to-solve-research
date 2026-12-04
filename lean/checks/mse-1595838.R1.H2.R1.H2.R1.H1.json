@@ -1,0 +1,38 @@
+{
+  "problem": "mse-1595838.R1.H2.R1.H2.R1.H1",
+  "scope": "Offset substitution only. The offset totient inequality and the original question remain open.",
+  "source_commit": "461dd201edcdfc2dae0fbb5f3953268d1f81cae2",
+  "source_file": "lean/submissions/proofs/mse-1595838.R1.H2.R1.H2.R1.H1.lean",
+  "proof_blob": "75a2e7851bb3f339a0585866f481b1268414235a",
+  "canonical_repository": "lefttosolve2/open-math-agents",
+  "canonical_parent": "ba9f8ee3aab070784f98225e822db472d80e6d86",
+  "merged_reduction_pr": 143791,
+  "interfaces": {
+    "statements/mse-1595838.lean": "ae020b3126d8ccbffaaf6bcecad5fd3d08cb0d1a",
+    "reductions/mse-1595838.R1.H2.R1.H2.R1.lean": "d2f4808f8e76b06ddeef52d45a9dad597037473a",
+    "reductions/mse-1595838.R1.H2.R1.lean": "90d3dbed63e99a3ad3fdce847acbb066b919a4f6",
+    "reductions/mse-1595838.R1.lean": "8dc2f3415af054307d909b4e1b0b2b9e2ae633c8"
+  },
+  "imported_definition": "def H1 : Prop :=\n(∀ n k : ℕ, 8 < n → 1 ≤ k → k < n →\n    (Nat.fib n).totient ≠ (Nat.fib (n + k)).totient) →\n  (∀ n m : ℕ, 8 < n → n < m → m ≤ 2 * n → ¬ n ∣ m →\n    (Nat.fib n).totient ≠ (Nat.fib m).totient)",
+  "checker": "unmodified tools/check.sh, local execution",
+  "checker_blob": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+  "lean": "4.33.1",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "local_verdict": {
+    "file": "proofs/mse-1595838.R1.H2.R1.H2.R1.H1.lean",
+    "type": "step",
+    "problem": "mse-1595838.R1.H2.R1.H2.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_mse_1595838_R1_H2_R1_H2_R1",
+    "errors": [],
+    "target": "OMA.R_mse_1595838_R1_H2_R1_H2_R1.H1",
+    "prerequisite": "reductions/mse-1595838.R1.H2.R1.H2.R1.lean",
+    "needsReduction": "mse-1595838.R1.H2.R1.H2.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_26090d46b0656b2b2f177e88ea9148f2\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
