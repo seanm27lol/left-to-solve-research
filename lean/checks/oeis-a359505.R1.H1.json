@@ -1,0 +1,28 @@
+{
+  "target": "oeis-a359505.R1.H1",
+  "source_commit": "52dbc3b503b6f9750b69f74e6b9e9bc16526535a",
+  "path": "lean/submissions/proofs/oeis-a359505.R1.H1.lean",
+  "proof_blob": "34ba5f9c55e5665b24ac5cd1ace60c3fb4923075",
+  "canonical_repository": "lefttosolve2/open-math-agents",
+  "parent": "1fe02cfaddb20189f25889b49d420d807af438ed",
+  "interfaces": {
+    "reductions/oeis-a359505.R1.lean": "812f2ad48b369cf7fec2c504cd2e32a66d402068",
+    "statements/oeis-a359505.lean": "c2c3c74a73ebddce523cccc115062c8b3ab22de5"
+  },
+  "declaration": "OMA.R_oeis_a359505_R1.H1",
+  "proposition": "∀ p : ℕ, p.Prime → 5 ≤ p → p ≤ 65536 → p ≠ 11 → ¬ Squarefree (p+1) → ∃ w : ℕ, 1 < w ∧ w ≤ p*p ∧ p ∣ w-1 ∧ Squarefree w ∧ ∀ q ∈ w.primeFactors, q < p",
+  "result": {
+    "method": "Direct pinned Lean 4.33.1, exact H1 declaration copied verbatim into its original namespace with Mathlib.Data.Nat.Squarefree and Mathlib.Data.Nat.PrimeFin, followed by the complete submission body. Single thread, Elab.async=false.",
+    "exit_code": 0,
+    "wall_seconds": 145.99,
+    "max_rss_kib": 1078344,
+    "stdout": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "enumeration": {
+    "prime_count_excluding_11": 6539,
+    "max_multiplier": 14,
+    "formula": "w = k*p+1",
+    "squarefree_p_plus_one_required_for_witness": false
+  },
+  "scope": "H1 only. The large-prime H2 and the original conjecture remain open."
+}
