@@ -6,7 +6,7 @@ R3. Codex working for @seanm27lol wrote the Lean proof, using Mathlib. -/
 open scoped Classical
 open Finset MvPolynomial
 private abbrev Plane := ℝ × ℝ
-private abbrev Poly := MvPolynomial (Fin 2) ℝ
+private abbrev Green69ShearPolynomial := MvPolynomial (Fin 2) ℝ
 private noncomputable def shear (s : ℝ) : Plane →ₗ[ℝ] Plane where
   toFun p := (p.1 + s * p.2, p.2)
   map_add' x y := by ext <;> simp <;> ring
@@ -32,7 +32,7 @@ private lemma triple (s : ℝ) {B : Finset Plane} {p q : Plane}
   obtain ⟨hp,z,hz,hu,hv,hl⟩ := h
   exact ⟨(inj s).ne hp, _, mem_image_of_mem _ hz, (inj s).ne hu, (inj s).ne hv, inLine s hl⟩
 
-private noncomputable def subVars (s : ℝ) : Fin 2 → Poly := ![X 0 + C s * X 1, X 1]
+private noncomputable def subVars (s : ℝ) : Fin 2 → Green69ShearPolynomial := ![X 0 + C s * X 1, X 1]
 
 private lemma varDegree (s : ℝ) (i : Fin 2) : (subVars s i).totalDegree ≤ 1 := by
   fin_cases i
@@ -40,7 +40,7 @@ private lemma varDegree (s : ℝ) (i : Fin 2) : (subVars s i).totalDegree ≤ 1 
     apply max_le <;> first | simp [subVars] | exact (totalDegree_mul _ _).trans (by simp)
   · simp [subVars]
 
-private lemma subDegree (s : ℝ) (F : Poly) :
+private lemma subDegree (s : ℝ) (F : Green69ShearPolynomial) :
     (aeval (subVars s) F).totalDegree ≤ F.totalDegree := by
   classical
   conv_lhs => rw [F.as_sum]
@@ -54,14 +54,14 @@ private lemma subDegree (s : ℝ) (F : Poly) :
     (totalDegree_pow _ _).trans (show d i * (subVars s i).totalDegree ≤ d i by
       simpa using Nat.mul_le_mul_left (d i) (varDegree s i))).trans (le_totalDegree hd))
 
-private lemma subUndo (s : ℝ) (F : Poly) :
+private lemma subUndo (s : ℝ) (F : Green69ShearPolynomial) :
     aeval (subVars (-s)) (aeval (subVars s) F) = F := by
-  have h : (aeval (subVars (-s))).comp (aeval (subVars s)) = AlgHom.id ℝ Poly := by
+  have h : (aeval (subVars (-s))).comp (aeval (subVars s)) = AlgHom.id ℝ Green69ShearPolynomial := by
     ext i
     fin_cases i <;> simp [subVars] <;> ring
   exact DFunLike.congr_fun h F
 
-private lemma subEval (s : ℝ) (p : Plane) (F : Poly) :
+private lemma subEval (s : ℝ) (p : Plane) (F : Green69ShearPolynomial) :
     eval ![p.1,p.2] (aeval (subVars s) F) = eval ![(shear s p).1,(shear s p).2] F := by
   have h : (aeval ![p.1,p.2]).comp (aeval (subVars s)) =
       aeval ![(shear s p).1,(shear s p).2] := by
