@@ -1,0 +1,34 @@
+{
+  "check": "Local unmodified upstream tools/check.sh",
+  "checked_utc": "2026-12-05T07:26:44.250232+00:00",
+  "source_commit": "ac1e7bf02b31b1955bceac266bbc77f921a2afa3",
+  "research_path": "lean/submissions/proofs/oeis-a099143.R1.H2.R1.H2.lean",
+  "proof_blob": "df224fc7067d36611b1bad42a4871f4787a61aa0",
+  "checker_revision": "2e7dd376adb668bd891573270a6b17487a2887ce",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "declaration": "OMA.R_oeis_a099143_R1_H2_R1.H2",
+  "proposition": "∀ k : ℕ, 1 ≤ k → Odd k → ¬ k.Prime → ¬ (k + 6).Prime →\n    Squarefree k → ¬ Squarefree (k + 6) → kempner k ≠ kempner (k + 6)",
+  "parents": {
+    "statements/oeis-a099143.lean": "0ee4dd0178e212d4f506f7f9ecbac9bab2e80bac",
+    "reductions/oeis-a099143.R1.lean": "ce0d88029ea8b729600eb9967fed4e09b937615f",
+    "reductions/oeis-a099143.R1.H2.R1.lean": "c890c761c9d8eed3e77f4ab94d96f0b22e2ec488"
+  },
+  "checker": {
+    "file": "proofs/oeis-a099143.R1.H2.R1.H2.lean",
+    "type": "step",
+    "problem": "oeis-a099143.R1.H2.R1.H2",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a099143_R1_H2_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a099143_R1_H2_R1.H2",
+    "prerequisite": "reductions/oeis-a099143.R1.H2.R1.lean",
+    "needsReduction": "oeis-a099143.R1.H2.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_b29141075bf2e3fdef2fa32542b37c1b\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
