@@ -1,0 +1,29 @@
+{
+  "source_commit": "25aa486eca126c401b89e481c2b22cace2c4d5ea",
+  "source_path": "lean/submissions/proofs/Green69.green_69.R3.H3.lean",
+  "proof_blob": "3ae09b14784189cf3da15a5da9216b729b03137b",
+  "checker_repository": "lefttosolve2/open-math-agents",
+  "checker_revision": "0fc25ebec133404b0ba28ea80a6abadb7f1953ee",
+  "reduction_path": "reductions/Green69.green_69.R3.lean",
+  "reduction_blob": "d873866ed25d5bec5d85f37946265da88ace40d8",
+  "formal_conjectures_revision": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "formal_conjectures_path": "FormalConjectures/GreensOpenProblems/69.lean",
+  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "target": "OMA.R_Green69_green_69_R3.H3",
+  "proposition": "∀ B : Finset (ℝ × ℝ), ∃ s : ℝ,\n    let f : ℝ × ℝ → ℝ × ℝ := fun p => (p.1 + s * p.2, p.2)\n    Set.InjOn (fun p => (f p).1) (B : Set (ℝ × ℝ)) ∧\n    (∀ k : ℕ, Green69.AtMostOnLine k B → Green69.AtMostOnLine k (B.image f)) ∧\n    Green69.numPairsWithThird B ≤ Green69.numPairsWithThird (B.image f) ∧\n    (∀ p ∈ B,\n      (B.filter (fun q => p ≠ q ∧ ∃ z ∈ B, z ≠ p ∧ z ≠ q ∧ z ∈ line[ℝ, p, q])).card ≤\n      ((B.image f).filter (fun q =>\n        f p ≠ q ∧ ∃ z ∈ B.image f, z ≠ f p ∧ z ≠ q ∧ z ∈ line[ℝ, f p, q])).card) ∧\n    (∀ T ⊆ B.image f, Green69.OnCubic T →\n      ∃ S ⊆ B, T.card ≤ S.card ∧ Green69.OnCubic S)",
+  "direct_verification": {
+    "method": "Pinned Lean on the original three Green69 definitions and the verbatim H3 proposition followed by the submitted proof. The direct test used focused Mathlib imports and replaced only the candidate import.",
+    "imports": [
+      "import Mathlib.Algebra.MvPolynomial.Degrees",
+      "import Mathlib.Algebra.MvPolynomial.Eval",
+      "import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional",
+      "import Mathlib.Data.Real.Basic",
+      "import Mathlib.Tactic.FinCases",
+      "import Mathlib.Tactic.Linarith",
+      "import Mathlib.Tactic.LinearCombination",
+      "import Mathlib.Tactic.Ring"
+    ],
+    "verification_source_sha256": "f39f761d7a9dbb7599653494a3a1bb9cb0bcadfb353cf256c5c1288494f3fb8c",
+    "result": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
