@@ -1,0 +1,21 @@
+{
+  "source_commit": "25aa486eca126c401b89e481c2b22cace2c4d5ea",
+  "checker_revision": "0fc25ebec133404b0ba28ea80a6abadb7f1953ee",
+  "local_upstream_checker": {
+    "file": "proofs/Green69.green_69.R3.H3.lean",
+    "type": "step",
+    "problem": "Green69.green_69.R3.H3",
+    "ok": true,
+    "kind": "open",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_Green69_green_69_R3",
+    "errors": [],
+    "target": "OMA.R_Green69_green_69_R3.H3",
+    "prerequisite": "reductions/Green69.green_69.R3.lean",
+    "needsReduction": "Green69.green_69.R3",
+    "verdict": "rejected",
+    "reason": "does not compile",
+    "log": "OMASubmission_8.lean:9:15: error: a non-private declaration `Poly` has already been declared\nOMASubmission_8.lean:9:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.\n\nNote: This linter can be disabled with `set_option linter.style.moduleDocstring false`\nOMASubmission_8.lean:12:34: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_8.lean:13:35: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_8.lean:16:27: warning: this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`\nOMASubmission_8.lean:16:27: warning: Unused tactic linter: `ring` does nothing\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\nOMASubmission_8.lean:35:52: error: type expected, got\n  (Poly : Type ?u.6 → Type ?u.6)\nOMASubmission_8.lean:41:2: error: unsolved goals\ncase «1»\ns : ℝ\n⊢ sorry () ≤ 1\nOMASubmission_8.lean:41:10: warning: declaration uses `sorry`\nOMASubmission_8.lean:41:10: warning: This simp argument is unused:\n  subVars\n\nHint: Omit it from the simp argument list.\n  [apply] simp\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nOMASubmission_8.lean:43:37: error: type expected, got\n  (Poly : Type ?u.3 → Type ?u.3)\nOMASubmission_8.lean:57:35: error: type expected, got\n  (Poly : Type ?u.3 → Type ?u.3)\nOMASubmission_8.lean:64:47: error: type expected, got\n  (Poly : Type ?u.4 → Type ?u.4)\nOMASubmission_8.lean:75:2: warning: Try this: \n  letI̵\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\nOMASubmission_8.lean:126:9: error: Unknown identifier `subDegree`\nOMASubmission_8.lean:125:68: error: Unknown identifier `subUndo`\nOMA_AUDIT_97e16a8cf892a5b324dcb519908b53c9\n'OMA.solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+  }
+}
