@@ -4,7 +4,6 @@ import OMAReductions.R_Green69_green_69_R3
 statement. @julianibarz supplied the horizontal shear and five conclusions in reduction
 R3. Codex working for @seanm27lol wrote the Lean proof, using Mathlib. -/
 open scoped Classical
-namespace OMA
 open Finset MvPolynomial
 private abbrev Plane := ℝ × ℝ
 private abbrev Poly := MvPolynomial (Fin 2) ℝ
@@ -16,7 +15,8 @@ private noncomputable def shear (s : ℝ) : Plane →ₗ[ℝ] Plane where
 private lemma undo (s : ℝ) (p : Plane) : shear (-s) (shear s p) = p := by
   ext <;> simp [shear] <;> ring
 
-private lemma inj (s : ℝ) : Function.Injective (shear s) := (undo s).injective
+private lemma inj (s : ℝ) : Function.Injective (shear s) :=
+  Function.LeftInverse.injective (f := shear s) (g := shear (-s)) (undo s)
 
 private lemma inLine (s : ℝ) {p q z : Plane} (h : z ∈ line[ℝ, p, q]) :
     shear s z ∈ line[ℝ, shear s p, shear s q] := by
@@ -69,9 +69,10 @@ private lemma subEval (s : ℝ) (p : Plane) (F : Poly) :
     fin_cases i <;> simp [subVars,shear]
   exact DFunLike.congr_fun h F
 
-theorem solution : OMA.R_Green69_green_69_R3.H3 := by
+theorem OMA.solution : OMA.R_Green69_green_69_R3.H3 := by
   classical
   intro B
+  letI : Infinite ℝ := Infinite.of_injective (fun n : ℕ => (n : ℝ)) Nat.cast_injective
   let bad := (B ×ˢ B).image (fun t : Plane × Plane => (t.2.1-t.1.1)/(t.1.2-t.2.2))
   obtain ⟨s, hs⟩ := Infinite.exists_notMem_finset bad
   refine ⟨s, ?_, ?_, ?_, ?_, ?_⟩
@@ -90,7 +91,8 @@ theorem solution : OMA.R_Green69_green_69_R3.H3 := by
       intro x hx
       obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
       obtain ⟨z,hz,rfl⟩ := mem_image.mp (hT hy)
-      simpa [undo] using hz
+      change shear (-s) (shear s z) ∈ B
+      rwa [undo]
     have hc : Collinear ℝ (S : Set Plane) := by
       rw [collinear_iff_exists_forall_eq_smul_vadd] at hcol ⊢
       obtain ⟨a,v,h⟩ := hcol
@@ -117,7 +119,8 @@ theorem solution : OMA.R_Green69_green_69_R3.H3 := by
     · intro x hx
       obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
       obtain ⟨z,hz,rfl⟩ := mem_image.mp (hT hy)
-      simpa [undo] using hz
+      change shear (-s) (shear s z) ∈ B
+      rwa [undo]
     · obtain ⟨F,hF,hd,hvan⟩ := hC
       refine ⟨aeval (subVars s) F, fun h => hF (by simpa [h] using (subUndo s F).symm),
         (subDegree s F).trans hd, ?_⟩
@@ -127,4 +130,3 @@ theorem solution : OMA.R_Green69_green_69_R3.H3 := by
       have h : shear s (shear (-s) y) = y := by simpa using undo (-s) y
       rw [h]
       exact hvan y hy
-end OMA
