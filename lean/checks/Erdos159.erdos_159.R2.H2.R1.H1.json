@@ -1,0 +1,12 @@
+{
+  "source_commit": "0cadd6997690748b4bd497837bb2ae1c4b0b36db",
+  "proof_path": "lean/submissions/proofs/Erdos159.erdos_159.R2.H2.R1.H1.lean",
+  "proof_blob": "854e3ece284371d57f6a436768a07ae0adba2109",
+  "upstream": "51b25afa70471967d5c10edede109a560e88eb27",
+  "reduction_path": "reductions/Erdos159.erdos_159.R2.H2.R1.lean",
+  "reduction_blob": "c9c74bcc955eb610e991f07a14bfded77bfee48c",
+  "declaration": "OMA.R_Erdos159_erdos_159_R2_H2_R1.H1",
+  "proposition": "∀ (n m d : ℕ) (G : SimpleGraph (Fin m)), 1 ≤ n →\n    ¬ (cycleGraph 4).IsContained G → G.CliqueFree 3 →\n    ¬ (completeGraph (Fin n)).IsContained Gᶜ →\n    ∃ (k : ℕ) (H : SimpleGraph (Fin k)),\n      m ≤ k + n * d ∧\n      (¬ (cycleGraph 4).IsContained H) ∧ H.CliqueFree 3 ∧\n      (¬ (completeGraph (Fin n)).IsContained Hᶜ) ∧\n      (∀ v : Fin k, d ≤ (Finset.univ.filter (H.Adj v)).card)",
+  "method": "Direct pinned Lean 4.33.1 with the exact H1 definition extracted from canonical main and proof text unchanged after the imports. Full upstream module build and official verdict pending.",
+  "output": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
