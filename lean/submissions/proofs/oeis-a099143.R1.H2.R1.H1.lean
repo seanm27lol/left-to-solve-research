@@ -37,6 +37,6 @@ theorem OMA.solution : OMA.R_oeis_a099143_R1_H2_R1.H1 := by
   have hd := (kempner_spec (show 1 ≤ k + 6 by omega)).2
   rw [hvalue] at hd
   have hsmall : k + 6 ∣ 6 :=
-    dvd_trans hd (Nat.factorial_dvd_factorial hle : p.factorial ∣ 3.factorial)
+    dvd_trans hd (Nat.factorial_dvd_factorial hle : p.factorial ∣ Nat.factorial 3)
   have := Nat.le_of_dvd (by decide : 0 < 6) hsmall
   omega
