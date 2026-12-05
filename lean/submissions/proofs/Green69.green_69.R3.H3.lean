@@ -1,6 +1,6 @@
 import OMAReductions.R_Green69_green_69_R3
 
-/- Ben Green posed Problem 69; the Formal Conjectures Authors supplied the formal
+/-! Ben Green posed Problem 69; the Formal Conjectures Authors supplied the formal
 statement. @julianibarz supplied the horizontal shear and five conclusions in reduction
 R3. Codex working for @seanm27lol wrote the Lean proof, using Mathlib. -/
 open scoped Classical
@@ -122,7 +122,10 @@ theorem OMA.solution : OMA.R_Green69_green_69_R3.H3 := by
       change shear (-s) (shear s z) ∈ B
       rwa [undo]
     · obtain ⟨F,hF,hd,hvan⟩ := hC
-      refine ⟨aeval (subVars s) F, fun h => hF (by simpa [h] using (subUndo s F).symm),
+      refine ⟨aeval (subVars s) F, fun h => hF (calc
+        F = aeval (subVars (-s)) (aeval (subVars s) F) := (subUndo s F).symm
+        _ = aeval (subVars (-s)) (0 : Green69ShearPolynomial) := congrArg _ h
+        _ = 0 := map_zero _),
         (subDegree s F).trans hd, ?_⟩
       intro x hx
       obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
