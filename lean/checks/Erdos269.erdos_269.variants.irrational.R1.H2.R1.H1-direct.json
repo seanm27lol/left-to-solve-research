@@ -1,0 +1,32 @@
+{
+  "target": "Erdos269.erdos_269.variants.irrational.R1.H2.R1.H1",
+  "scope": "Quadratic growth of partial LCMs, C=36",
+  "checked_utc": "2026-12-06T02:31Z",
+  "upstream": "lefttosolve2/open-math-agents",
+  "parent": "6fd250e97f5954ef566fe3d2ca17633da8b3038f",
+  "source_commit": "e783eccde75cf4f9288a8b0d0fbff677f14e2869",
+  "file": "proofs/Erdos269.erdos_269.variants.irrational.R1.H2.R1.H1.lean",
+  "research_file": "lean/submissions/proofs/Erdos269.erdos_269.variants.irrational.R1.H2.R1.H1.lean",
+  "blob": "16d77d51d8d7cb6f20a8cba9a33b0a058e3d1631",
+  "fork_head": "b31c8902a390e7119433981c3eac0f694bc502c4",
+  "reduction_blob": "ddd49829ce378dedd11f8d262e9566fe5700444e",
+  "ancestor_reduction_blob": "1d6265a54cca7c74fb61a075d13f1dbd87226ca9",
+  "imports_rechecked_on": "0c0c863a1520f7a0110a212b3285ecce70b0f372",
+  "verdict": "Direct pinned Lean, exit 0. Exact definitions concatenated with narrowed imports, submitted proof body unchanged. Official checker verdict pending.",
+  "compiler": "Lean 4.33.1 (819816b2e0a3bf405af45ae5c7af2491d8f5bee6)",
+  "output": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "harness_sha256": "5ee24ea886ffe2d48f6d49257d631c85368e43f7c1e3c0e8d0afeaf2405e20bd",
+  "harness": "import Mathlib.Algebra.BigOperators.Group.Finset.Basic\nimport Mathlib.Data.Nat.Nth\nimport Mathlib.Data.Nat.Prime.Basic\nimport Mathlib.Data.Nat.Sqrt\nimport Mathlib.Algebra.GCDMonoid.Finset\nimport Mathlib.Tactic.Ring\nnamespace Erdos269\n/--\nA positive integer $n$ has all its prime factors in the set $P$.\nBy convention, $1$ satisfies this for any $P$ as it has no prime divisors.\n-/\ndef HasPrimeFactorsIn (P : Set ℕ) (n : ℕ) : Prop :=\n  n > 0 ∧ ∀ p, p.Prime → p ∣ n → p ∈ P\n\n/--\nThe infinite, strictly increasing sequence $\\{a_0, a_1, \\dots\\}$ of integers\nwhose prime factors all belong to $P$.\n-/\nnoncomputable def a (P : Set ℕ) : ℕ → ℕ := Nat.nth <| HasPrimeFactorsIn P\n\n/--\nThe $n$-th partial least common multiple, $[a_0, \\dots, a_{n-1}]$, which is\nthe LCM of the first $n$ integers in the sequence.\n-/\nnoncomputable def partialLcm (P : Set ℕ) (n : ℕ) : ℕ :=\n  -- We take the LCM of `{a P 0, ..., a P n}`.\n  (Finset.range n).lcm (a P)\n\n\nend Erdos269\nnamespace OMA.R_Erdos269_erdos_269_variants_irrational_R1_H2_R1\n\nopen scoped BigOperators\n\nprivate noncomputable abbrev D (P : Finset ℕ) (n : ℕ) : ℕ :=\n  Erdos269.partialLcm (P : Set ℕ) n\n\n/-- Quadratic growth of the successive least common multiples. -/\ndef H1 : Prop :=\n  ∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) → 3 ≤ P.card →\n    ∃ C : ℕ, ∀ n : ℕ, (n + 1) * (n + 2) ≤ C * D P n\n\n\nend OMA.R_Erdos269_erdos_269_variants_irrational_R1_H2_R1\n\n/- Erdős posed the irrationality question. The Formal Conjectures Authors\ndefined the smooth sequence and its partial LCM. @timlantin split off the\ntwo-prime case, and @Alewawa isolated the quadratic growth step.\nCodex working for Sean Mahdavian supplied the complementary-divisor argument\nand its Lean implementation. This proves only that growth estimate. -/\n\nopen Erdos269 Finset\n\ntheorem OMA.solution : OMA.R_Erdos269_erdos_269_variants_irrational_R1_H2_R1.H1 := by\n  classical\n  intro P hP hcard\n  obtain ⟨p, hp⟩ := Finset.card_pos.mp (show 0 < P.card by omega)\n  have hprime := hP p hp\n  have hinf : (Set.ofPred (HasPrimeFactorsIn (P : Set ℕ))).Infinite := by\n    apply (Set.infinite_range_of_injective (Nat.pow_right_injective hprime.two_le)).mono\n    rintro _ ⟨k, rfl⟩\n    refine ⟨pow_pos hprime.pos _, ?_⟩\n    intro q hq hd\n    rwa [(Nat.prime_dvd_prime_iff_eq hq hprime).mp (hq.dvd_of_dvd_pow hd)]\n  refine ⟨36, ?_⟩\n  intro n\n  let D := partialLcm (P : Set ℕ) n\n  have hD : D ≠ 0 := by\n    apply Finset.lcm_ne_zero_iff.mpr\n    intro i _\n    exact (Nat.nth_mem_of_infinite hinf i).1.ne'\n  let small := Finset.range (D.sqrt + 1)\n  have cover : Set.MapsTo (a (P : Set ℕ)) (Finset.range n)\n      (small ∪ small.image (fun d => D / d) : Finset ℕ) := by\n    intro i hi\n    let x := a (P : Set ℕ) i\n    have hd : x ∣ D := Finset.dvd_lcm hi\n    rcases Nat.le_sqrt_of_eq_mul (Nat.mul_div_cancel' hd).symm with hx | hy\n    · exact Finset.mem_union_left _ (Finset.mem_range.mpr (Nat.lt_succ_of_le hx))\n    · apply Finset.mem_union_right\n      exact Finset.mem_image.mpr ⟨D / x, Finset.mem_range.mpr (Nat.lt_succ_of_le hy),\n        Nat.div_div_self hd hD⟩\n  have hc := Finset.card_le_card_of_injOn _ cover (Nat.nth_injective hinf).injOn\n  have hcount : n ≤ (D.sqrt + 1) + (D.sqrt + 1) := by\n    calc\n      n = (Finset.range n).card := (Finset.card_range n).symm\n      _ ≤ _ := hc\n      _ ≤ _ := Finset.card_union_le _ _\n      _ ≤ _ := Nat.add_le_add_left Finset.card_image_le _\n      _ = _ := by simp [small]\n  have hs : 1 ≤ D.sqrt := Nat.le_sqrt.mpr (by omega)\n  have hbound : n + 1 ≤ 6 * D.sqrt ∧ n + 2 ≤ 6 * D.sqrt := by omega\n  change (n + 1) * (n + 2) ≤ 36 * D\n  calc\n    _ ≤ (6 * D.sqrt) * (6 * D.sqrt) := Nat.mul_le_mul hbound.1 hbound.2\n    _ = 36 * (D.sqrt * D.sqrt) := by ring\n    _ ≤ _ := Nat.mul_le_mul_left 36 (Nat.sqrt_le D)\n\n#print axioms OMA.solution\n",
+  "competition": {
+    "pr": 202523,
+    "head": "b5653ea7b822ac08a5aa7075d7b4dff2bdac415a",
+    "author": "leandromusser",
+    "note": "Exact file and declaration. Open at handoff. Sean's lease released; no duplicate canonical PR."
+  },
+  "team_notes": [
+    1518876,
+    1518914,
+    1519143,
+    1519207
+  ]
+}
