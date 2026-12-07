@@ -1,0 +1,25 @@
+{
+  "target": "Erdos107.erdos_107.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.H1",
+  "date_utc": "2026-12-07T08:24:50.739038+00:00",
+  "checker": "Direct local Lean 4.33.1 kernel with exact verbatim target definition and narrowed parent imports",
+  "formal_conjectures_pin": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "upstream_pin": "58a3e5af2162b586173ffc7b095b917fddc84821",
+  "parent_path": "reductions/Erdos107.erdos_107.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.lean",
+  "parent_blob": "7e4acf22f97a03f97d61909fb2be77d3c2dfa2ee",
+  "proof_blob": "4218cf6f6adffcf58031f80f8776c07089041c65",
+  "research_source": "0cfe5dafd2429831380416d4565128d232aac70d",
+  "submitting_commit": "fb31894bc5c40670fc9cc1b62cc6dc6403058890",
+  "local_output": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "resource": {
+    "exit_code": 0,
+    "wall_sec": 83.70612527799676,
+    "peak_kib": 7040488
+  },
+  "reproduction": "Extract the namespace line and definition of H1 from the pinned parent through the line preceding the Part 2 docstring. Import Lean, paste those lines, close the namespace, and compile as the module named on the proof’s import line. With that module in LEAN_PATH, append #print axioms OMA.solution to the byte-identical proof and run lean -j1. No assumptions or substitute theorems are added to the parent.",
+  "independent_checks": {
+    "original_clauses": 146338,
+    "drat_trim_report": "VERIFIED",
+    "serialized_lean_evaluation": true
+  },
+  "limitation": "Upstream tools/check.sh, the full parent import closure, and production credit were not verified. An earlier concurrent local run was killed before the successful single-threaded audit."
+}
