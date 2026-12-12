@@ -1,0 +1,22 @@
+b=3  73 <= p <= 1000000000  p = 1 mod 24
+candidate primes 6354932
+period new_tests cumulative_tests primes_left classes_left
+60 8 8 3117360 17208992
+360 6 14 1538521 8842297
+2520 12 26 288988 591068
+27720 18 44 4697 5674
+55440 9 53 250 279
+720720 44 97 0 0
+4324320 53 150 0 0
+No survivors.
+b=5  73 <= p <= 1000000000  p = 1 mod 240
+candidate primes 794070
+period new_tests cumulative_tests primes_left classes_left
+60 8 8 390894 2627760
+360 6 14 176410 874955
+2520 12 26 22810 41243
+27720 18 44 169 191
+55440 9 53 2 2
+720720 44 97 0 0
+4324320 53 150 0 0
+No survivors.

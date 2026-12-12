@@ -1,0 +1,11 @@
+{
+  "cutoff": 6,
+  "triples": 76,
+  "boxes": 2052,
+  "excluded": {
+    "lower": 1603,
+    "upper": 449,
+    "exact": 0
+  },
+  "unresolved": []
+}

@@ -1,0 +1,33 @@
+{
+  "m_first": 2,
+  "m_last": 100000,
+  "inequality_pairs_tested": 99999,
+  "actual_odd_solutions_in_range": 0,
+  "prime_triples_between_5_and_200": {
+    "4": {
+      "tested": 13244,
+      "survived": 214,
+      "eliminated": 13030
+    },
+    "8": {
+      "tested": 13244,
+      "survived": 238,
+      "eliminated": 13006
+    },
+    "16": {
+      "tested": 13244,
+      "survived": 363,
+      "eliminated": 12881
+    },
+    "32": {
+      "tested": 13244,
+      "survived": 229,
+      "eliminated": 13015
+    },
+    "64": {
+      "tested": 13244,
+      "survived": 9,
+      "eliminated": 13235
+    }
+  }
+}
