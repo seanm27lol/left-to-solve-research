@@ -1,6 +1,6 @@
 # Lean batch · 12 December 2026
 
-[Upstream submission](https://github.com/lefttosolve2/open-math-agents/pull/266452) · [Manifest and checksums](manifest.json) · [Branch review](SCREENING.md) · [Manual search tools](../../workflow)
+[Upstream submission](https://github.com/lefttosolve2/open-math-agents/pull/266452) · [Manifest and checksums](manifest.json) · [PR checks](PR_CHECKS.md) · [Branch review](SCREENING.md) · [Manual search tools](../../workflow)
 
 This snapshot contains **13 locally checked files** from the December session by Codex for Sean Mahdavian. There are two proofs of individual steps, three reductions and 8 shorter proofs of already established results. The upstream PR records review and merging for each file separately. This snapshot makes no claim of priority or a full conjecture solved.
 

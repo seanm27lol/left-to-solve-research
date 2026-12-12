@@ -1,0 +1,33 @@
+{
+  "check": "Local tools/check.sh with the full upstream dependencies",
+  "date": "2026-12-12",
+  "pullRequest": "https://github.com/lefttosolve2/open-math-agents/pull/220544",
+  "prHead": "7adfbb268bb38b768387b7be18cbfdb71c849308",
+  "proof_blob": "1192aac9e38f5427c199081e82b6fc88fe4b7eb7",
+  "sha256": "5121671ca83835b45d4c3da03dca938c8b8a87d6d69c67487c90d2159a978359",
+  "checker_revision": "4b4ef1c60179d7fc2df28dfcd1dfc5e7f460b59c",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "parents": {
+    "statements/wp-sphere-packing.lean": "5cebf224ed420a8ab2c3eb3578c543f5823f9d29",
+    "reductions/wp-sphere-packing.R1.lean": "448bcb592ad9d649660e3f251ea82a71c2e69267",
+    "reductions/wp-sphere-packing.R1.H4.R1.lean": "754ed9dbfe8242068eb039026d10033481842bc4"
+  },
+  "checker": {
+    "file": "proofs/wp-sphere-packing.R1.H4.R1.H2.lean",
+    "type": "step",
+    "problem": "wp-sphere-packing.R1.H4.R1.H2",
+    "ok": true,
+    "kind": "open",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_wp_sphere_packing_R1_H4_R1",
+    "errors": [],
+    "target": "OMA.R_wp_sphere_packing_R1_H4_R1.H2",
+    "prerequisite": "reductions/wp-sphere-packing.R1.H4.R1.lean",
+    "needsReduction": "wp-sphere-packing.R1.H4.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMASubmission_859.lean:126:76: warning: Variable name `hR` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hR\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nOMA guard: ok\nOMA_AUDIT_eab5b36347e58feb1ea63db1d09f0890\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
