@@ -1,0 +1,19 @@
+{
+  "problem": "mo-378207",
+  "catalogCommit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "reviewHead": "f254ad7eb17f4cbb1bbb0fec021b20064e2d8fe1",
+  "statementPath": "statements/mo-378207.lean",
+  "statementBlob": "be50e87e62fa14f9c8edb56a81ff9cbffa0e9b89",
+  "proofPath": "proofs/mo-378207.lean",
+  "proofBlob": "1730d0aae0ccabf073a4105dc3104b43a2d9037d",
+  "importedDeclaration": "OMAStatements.S_mo_378207 / OMA.S_mo_378207.main",
+  "target": "type_of% @OMA.S_mo_378207.main",
+  "sourceProofCommit": "2d3bb9d335013690b90d5a3f4247e7e58192f178",
+  "localAxioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "localCheck": "Both files passed lint. Lean compiled the proof against the proposed statement. The only sorry is the reviewed statement body. The proof does not use that body."
+}
