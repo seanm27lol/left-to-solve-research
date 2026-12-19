@@ -1,0 +1,34 @@
+{
+  "checked_utc": "2026-12-05T07:20:57.727354+00:00",
+  "check": "Local unmodified upstream tools/check.sh",
+  "upstream_commit": "2e7dd376adb668bd891573270a6b17487a2887ce",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "source_commit": "23d00f2e95f6898ab18863db1e7272261876919d",
+  "research_path": "lean/submissions/proofs/oeis-a099143.R1.H2.R1.H1.lean",
+  "proof_blob": "1faabe67b4b673ef686eb85fc6ef0eba4fd0f6a7",
+  "declaration": "OMA.R_oeis_a099143_R1_H2_R1.H1",
+  "proposition": "∀ k : ℕ, 1 ≤ k → Odd k → ¬ k.Prime → ¬ (k + 6).Prime →\n    ¬ Squarefree k → Squarefree (k + 6) → kempner k ≠ kempner (k + 6)",
+  "parents": {
+    "statements/oeis-a099143.lean": "0ee4dd0178e212d4f506f7f9ecbac9bab2e80bac",
+    "reductions/oeis-a099143.R1.lean": "ce0d88029ea8b729600eb9967fed4e09b937615f",
+    "reductions/oeis-a099143.R1.H2.R1.lean": "c890c761c9d8eed3e77f4ab94d96f0b22e2ec488"
+  },
+  "checker": {
+    "file": "proofs/oeis-a099143.R1.H2.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a099143.R1.H2.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a099143_R1_H2_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a099143_R1_H2_R1.H1",
+    "prerequisite": "reductions/oeis-a099143.R1.H2.R1.lean",
+    "needsReduction": "oeis-a099143.R1.H2.R1",
+    "verdict": "rejected",
+    "reason": "does not compile",
+    "log": "OMASubmission_31.lean:40:66: error: unexpected identifier after decimal point; consider parenthesizing the number\nOMASubmission_31.lean:13:57: error: unsolved goals\nk : ℕ\nhk : 1 ≤ k\na✝³ : Odd k\na✝² : ¬Nat.Prime k\na✝¹ : ¬Nat.Prime (k + 6)\na✝ : ¬Squarefree k\nhsq : Squarefree (k + 6)\nheq : kempner k = kempner (k + 6)\nhn : 1 < k + 6\nhne : (k + 6).primeFactors.Nonempty\np : ℕ := (k + 6).primeFactors.max' hne\nhmem : p ∈ (k + 6).primeFactors\nhp : Nat.Prime p\nhright : p ∣ k + 6\nright✝ : k + 6 ≠ 0\nhvalue : kempner (k + 6) = p\nhleft : p ∣ k\nhsix : p ∣ 6\nhle : p ≤ 3\nhd : k + 6 ∣ p.factorial\nhsmall : k + 6 ∣ 6\n⊢ False\nOMA_AUDIT_4167dac419950eb00f0c831548ec864b\n'OMA.solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+  }
+}
