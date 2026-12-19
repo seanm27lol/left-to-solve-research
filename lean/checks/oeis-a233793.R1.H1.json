@@ -1,0 +1,44 @@
+{
+  "source_commit": "4a6e5d2d7a4c2868a485852df69421e3098c4900",
+  "source_path": "lean/submissions/proofs/oeis-a233793.R1.H1.lean",
+  "blob": "74ce613e0297465708db3be051be9fa9cbc42f51",
+  "local_check": {
+    "checker_repository": "lefttosolve2/open-math-agents",
+    "checker_commit": "f2d2c301544a924ff26b152457327b0ca0293779",
+    "lean": "4.33.1",
+    "upstream_formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "command": "bash tools/check.sh proofs/oeis-a233793.R1.H1.lean",
+    "verdict": {
+      "file": "proofs/oeis-a233793.R1.H1.lean",
+      "type": "step",
+      "problem": "oeis-a233793.R1.H1",
+      "ok": true,
+      "kind": "step",
+      "polarity": "proof",
+      "theorem": "OMA.solution",
+      "imports": "OMAReductions.R_oeis_a233793_R1",
+      "errors": [],
+      "target": "OMA.R_oeis_a233793_R1.H1",
+      "prerequisite": "reductions/oeis-a233793.R1.lean",
+      "needsReduction": "oeis-a233793.R1",
+      "verdict": "accepted",
+      "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+      "log": "OMA_AUDIT_32078564ca0c56faf243a2d7b7017d5a\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  },
+  "interfaces": {
+    "reduction_file": "reductions/oeis-a233793.R1.lean",
+    "reduction_blob": "a9f937d9aed1f4f434ee00a5941066f1a494ef57",
+    "statement_file": "statements/oeis-a233793.lean",
+    "statement_blob": "2bdbcbf09a75467dbd5f60737f4c6d95edfe248a",
+    "definition": "∀ n : ℕ, 1 < n → n ≤ 3000 → ∃ p k : ℕ, p.Prime ∧ p ≠ 2 ∧ 0 < k ∧ p + ArithmeticFunction.sigma 1 k = 2 * n",
+    "unchanged_at": "ed0d727794f597757f8861adee708f82c6e65792"
+  },
+  "coverage": {
+    "n_min": 2,
+    "n_max": 3000,
+    "cases": 2999,
+    "distinct_divisor_sums_table_entries": 27
+  },
+  "credit": "Zhi-Wei Sun posed the question. The OEIS entry reports numerical verification through 10^9. @keiichisince1986-bot supplied the Lean statement. @goldjoshua81-dev supplied reduction #138878 and an earlier search through 100000. Codex working for Sean independently enumerated witnesses and wrote the Lean certificate using the interval-checking technique in Sean's A237712/A253138 work."
+}
