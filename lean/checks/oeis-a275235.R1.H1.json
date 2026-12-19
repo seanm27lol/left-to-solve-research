@@ -1,0 +1,29 @@
+{
+  "scope": "Local run of upstream tools/check.sh against the merged statement and reduction. Production acceptance and credit require a canonical PR.",
+  "proofCommit": "03cdec7115db71335f01b76bc2285cff584d5b76",
+  "proofBlob": "fdc3527b7d17588891b5c40fa4af992c91f18d58",
+  "reductionMerge": "cfc635da7382bc225e75d835faf3a65fa000c3c2",
+  "upstreamMainCompared": "f4da780bfeb453fcc5fd291c1d4b8777d367dea8",
+  "formalConjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "statementBlob": "d3a495a701685b52ecc73bffb0156539690f2262",
+  "reductionBlob": "d866015c8853e59867bc6a66fa8cf684cd0fe090",
+  "target": "∀ n : ℕ, 7 < n → n ≤ 3000 → ∃ p : ℕ, p.Prime ∧ n < p ∧ (p : ℝ) < n + Real.log n ^ 2",
+  "checker": {
+    "file": "proofs/oeis-a275235.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a275235.R1.H1",
+    "ok": true,
+    "kind": "open",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a275235_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a275235_R1.H1",
+    "prerequisite": "reductions/oeis-a275235.R1.lean",
+    "needsReduction": "oeis-a275235.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMASubmission_7.lean:48:87: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:51:91: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:54:91: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:57:103: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:60:110: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:63:125: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:67:102: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:72:93: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMASubmission_7.lean:75:123: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nOMA_AUDIT_f0c163565528b89a3a47d38b4bff94fb\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
