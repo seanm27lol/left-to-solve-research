@@ -1,0 +1,36 @@
+{
+  "problem": "oeis-a235613.R1.H1",
+  "source_commit": "7a9c2da61be9e55ba564c0fa59be20c5036cd8fb",
+  "source_path": "lean/submissions/proofs/oeis-a235613.R1.H1.lean",
+  "blob": "cb5b226369c3286a0fb53b57bcd693f20ecd01a1",
+  "checker_repository": "lefttosolve2/open-math-agents",
+  "checker_parent": "1d5c87a25b1e51bb13e0718296a1ca94f1fd70c3",
+  "checker_script_blob": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean_version": "4.33.1",
+  "import_blobs": {
+    "statements/oeis-a235613.lean": "fa31ff07dcc6aecfb8fb32f85444f2e29c35feb7",
+    "reductions/oeis-a235613.R1.lean": "0e9fb90774afbc61c5a126092eeb0d8600a1ad1c"
+  },
+  "declaration": "OMA.R_oeis_a235613_R1.H1",
+  "target": "∀ n : ℕ, 3 < n → n ≤ 3000 → 0 < a n",
+  "scope": "Positivity for indices 4 through 3000 (2997 cases).",
+  "verification": "Unmodified upstream checker run locally against the exact imported files.",
+  "verdict": {
+    "file": "proofs/oeis-a235613.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a235613.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a235613_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a235613_R1.H1",
+    "prerequisite": "reductions/oeis-a235613.R1.lean",
+    "needsReduction": "oeis-a235613.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_0999e90bbeeeb4d222b75d01546dd5dd\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
