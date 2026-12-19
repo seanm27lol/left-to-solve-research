@@ -1,0 +1,26 @@
+{
+  "source": "9d0fa91a7f9e55868992f99059fab3a1a24ac3ac",
+  "research_path": "lean/submissions/proofs/oeis-a097588.R1.H1.lean",
+  "proof_blob": "f471b676444b5e059e5e038f5bfccc370f8a73d2",
+  "fork_head": "d0bf7bd5e096bde0135fbf2b015bbd45fd722204",
+  "target": "OMA.R_oeis_a097588_R1.H1",
+  "interfaces_checked_on_main": "f3aa729dc1c752dbb6d3c6118f31ec33da91a12c",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "inputs": [
+    "statements/oeis-a097588.lean @ 94b4ef91cd320fd21007ab371baf612b0a2ff64e",
+    "reductions/oeis-a097588.R1.lean @ 897ea35ce11d7c22c61914b11dc72c19470d8d33"
+  ],
+  "local_direct_check": {
+    "date_utc": "2026-12-05",
+    "lean": "4.33.1",
+    "method": "Concatenate the exact statement, reduction and proof in dependency order, omitting the two imports of the concatenated modules. Append #print axioms OMA.solution. Run lake env lean using the pinned project.",
+    "exit": 0,
+    "output": "/tmp/rc0144/direct30.lean:21:8: warning: declaration uses `sorry`\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "normalized_lengths": {
+    "candidate": 1633,
+    "current_main": 1976,
+    "current_proof_blob": "821f2fe8a963fce951e42031d2a2e147a5bf4b6e",
+    "prooflen_blob": "989a33b2cd9cbda33b76a0ce6d33d7b39129a264"
+  }
+}

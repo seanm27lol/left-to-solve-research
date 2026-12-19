@@ -1,0 +1,33 @@
+{
+  "checked_utc": "2026-12-05T07:32:24.570866+00:00",
+  "check": "Local unmodified upstream tools/check.sh",
+  "upstream_commit": "2e7dd376adb668bd891573270a6b17487a2887ce",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "source_commit": "9d0fa91a7f9e55868992f99059fab3a1a24ac3ac",
+  "research_path": "lean/submissions/proofs/oeis-a097588.R1.H1.lean",
+  "proof_blob": "f471b676444b5e059e5e038f5bfccc370f8a73d2",
+  "declaration": "OMA.R_oeis_a097588_R1.H1",
+  "proposition": "∀ p : ℕ, p.Prime → 7 ≤ p → ∀ q : ℕ, 1 < q → q < 8*p →\n  ((primorial p - q).Prime ↔ (q.Prime ∧ p < q ∧ ∀ r : ℕ, r.Prime → p < r →\n    r ^ 2 ≤ primorial p - q → ¬ r ∣ primorial p - q))",
+  "parents": {
+    "statements/oeis-a097588.lean": "94b4ef91cd320fd21007ab371baf612b0a2ff64e",
+    "reductions/oeis-a097588.R1.lean": "897ea35ce11d7c22c61914b11dc72c19470d8d33"
+  },
+  "checker": {
+    "file": "proofs/oeis-a097588.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a097588.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a097588_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a097588_R1.H1",
+    "prerequisite": "reductions/oeis-a097588.R1.lean",
+    "needsReduction": "oeis-a097588.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_af4497e519abbf74484f9ba050bfd14d\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
