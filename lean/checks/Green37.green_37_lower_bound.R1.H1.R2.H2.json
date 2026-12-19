@@ -1,0 +1,18 @@
+{
+  "target": "Green37.green_37_lower_bound.R1.H1.R2.H2",
+  "path": "proofs/Green37.green_37_lower_bound.R1.H1.R2.H2.lean",
+  "source_commit": "09afe1262bb59a668c04189e7103cb28daf893be",
+  "proof_blob": "7e65cba1f7f9a753f2c05059f0260613285fe8d3",
+  "upstream_parent": "677d088b11d892dcfd478cfebc5d2b45885d9328",
+  "reduction_blobs": {
+    "Green37.green_37_lower_bound.R1.H1.R2": "fac046245cdf0874c3b07c364c8c0c0be5756f41",
+    "Green37.green_37_lower_bound.R1": "5d596d95a4a8537e4ef31872206e7539878c3931"
+  },
+  "formal_conjectures_revision": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "declaration": "OMA.R_Green37_green_37_lower_bound_R1_H1_R2.H2",
+  "proposition": "∀ N q k : ℕ, 2 ≤ q → q ≤ N + 1 →\n    ∃ S : Finset (ZMod q), S.card ≤ Green37.m N k ∧\n      ∀ d : ZMod q, d ≠ 0 → ∃ a : ZMod q, ∀ j : ℕ, j < k → a + j • d ∈ S",
+  "method": "Direct pinned Lean 4.33.1, with the definitions of IsAPOfLengthWith, ContainsAP, IsAPCover, m and the merged H2 in dependency order, followed by the proof body and #print axioms OMA.solution.",
+  "test_blob": "867efb50d0d23573f24fc62044b89d29876f8e6c",
+  "exit": 0,
+  "log": "/tmp/dis1121/directgreen.lean:50:2: warning: Try this: \n  letI̵\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/dis1121/directgreen.lean:63:22: warning: This simp argument is unused:\n  ZMod.natCast_zmod_val\n\nHint: Omit it from the simp argument list.\n  [apply] simp [nsmul_eq_mul]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}
