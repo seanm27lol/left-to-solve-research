@@ -1,0 +1,37 @@
+{
+  "problem": "oeis-a036937.R1.H2.R1.H2",
+  "source_commit": "8b31376131e685774a7282d11be473b85cc03aee",
+  "source_path": "lean/submissions/proofs/oeis-a036937.R1.H2.R1.H2.lean",
+  "blob": "399dd3a9aaa2e1f830f13bfd0b3c5b34f11b6f64",
+  "checker_repository": "lefttosolve2/open-math-agents",
+  "checker_parent": "04b4677497b191d7cfd2b54cb1ce71ffec2ff750",
+  "checker_script_blob": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean_version": "4.33.1",
+  "import_blobs": {
+    "statements/oeis-a036937.lean": "5c2c7342a7e5e105c69937bd493252580a69e71e",
+    "reductions/oeis-a036937.R1.lean": "5a8383c0edb61c41d3ecfb13968f6e30342ceebf",
+    "reductions/oeis-a036937.R1.H2.R1.lean": "3178ca2a0c11fd147332dc44822b953fe10d5ae9"
+  },
+  "declaration": "OMA.R_oeis_a036937_R1_H2_R1.H2",
+  "target": "∀ n : ℕ, 100 < n →\n  let A := (Finset.range (10 ^ n)).filter fun m =>\n    (Nat.digits 10 m).length = n ∧ ∀ d ∈ Nat.digits 10 m, d = 2 ∨ d = 3\n  (A.filter fun m => ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ p ^ k = m).card ≤\n    2 ^ ((n + 2) / 3) + 4 * n * 10 ^ ((n + 4) / 5)",
+  "scope": "Upper bound on the number of proper prime powers among the n-digit decimal words on 2 and 3, for n > 100.",
+  "verification": "Unmodified upstream checker run locally against the exact imported files.",
+  "verdict": {
+    "file": "proofs/oeis-a036937.R1.H2.R1.H2.lean",
+    "type": "step",
+    "problem": "oeis-a036937.R1.H2.R1.H2",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a036937_R1_H2_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a036937_R1_H2_R1.H2",
+    "prerequisite": "reductions/oeis-a036937.R1.H2.R1.lean",
+    "needsReduction": "oeis-a036937.R1.H2.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMASubmission_142.lean:96:54: warning: Variable name `hn` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hn\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nOMA_AUDIT_914f2c8c2c84174cbe110da343a66e51\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
