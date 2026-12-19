@@ -8,6 +8,8 @@ Does a positive integer other than a power of two satisfy 1+σ(n)=2n, with σ th
 
 The first remaining case has three distinct odd primes. Writing $n=2^a b$ with $b$ odd and $t=2^{a+1}-1$, the governing equation is $t(\sigma(b)-b)=b-1$. Shnoudi’s overview describes a finite decision procedure for each fixed level in the three-prime case and gives computational bounds. The full catalog question allows arbitrarily many odd primes. [Shnoudi, §4.2](https://www.academia.edu/179631267/On_the_Almost_Perfect_Number_Conjecture_Overview_of_the_Project).
 
+Follow-up bounds constrain the spacing of the odd prime factors at arbitrary exponents and give local conditions on a three-prime square. [Prime spacing](almost-perfect-prime-spacing.md) · [Congruences](almost-perfect-prime-congruences.md).
+
 <details>
 <summary>Earlier fixed-valuation argument and sieve through a = 11</summary>
 
