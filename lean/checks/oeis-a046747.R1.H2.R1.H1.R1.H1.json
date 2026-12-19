@@ -1,0 +1,38 @@
+{
+  "problem": "oeis-a046747.R1.H2.R1.H1.R1.H1",
+  "scope": "First hypothesis of the cited reduction. The counting estimate and the parent asymptotic remain open.",
+  "source_commit": "dd7c08572a368267253102a46017207d822f6ea8",
+  "source_file": "lean/submissions/proofs/oeis-a046747.R1.H2.R1.H1.R1.H1.lean",
+  "proof_blob": "c24e6a4dc20038f8d0a59326992ebc0739d455aa",
+  "canonical_repository": "lefttosolve2/open-math-agents",
+  "canonical_parent": "ba9f8ee3aab070784f98225e822db472d80e6d86",
+  "merged_reduction_pr": 144030,
+  "interfaces": {
+    "statements/oeis-a046747.lean": "d561340d7ecee12027e832a616c456f4239bc135",
+    "reductions/oeis-a046747.R1.H2.R1.H1.R1.lean": "fd8e02a83e28df26ccefdcf0042bdf3e5f0af51f",
+    "reductions/oeis-a046747.R1.H2.R1.lean": "f4882f238cb918c5e58db314ca7debcf2b447e61",
+    "reductions/oeis-a046747.R1.lean": "05f5e798fe11968b308e59315102b57629e69957"
+  },
+  "imported_definition": "def H1 : Prop :=\n(∀ k : ℕ, 1 ≤ k → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let Row := Fin (n+1) → Bool\n    let embed (r : Row) : Fin (n+1) → ℝ := fun j => if r j then 1 else 0\n    let dependent := univ.filter fun B : Fin n → Row =>\n      (Function.Injective B ∧ ∀ i, B i ≠ fun _ => false) ∧\n        ¬ LinearIndependent ℝ (fun i => embed (B i))\n    k * (dependent.card * 2^(n+1)) ≤ 2 * (n+2).choose 2 * 2^((n+1)*n)) →\n  (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n    let Row := Fin (n+1) → Bool\n    let embed (r : Row) : Fin (n+1) → ℝ := fun j => if r j then 1 else 0\n    let dependent := univ.filter fun B : Fin n → Row =>\n      (Function.Injective B ∧ ∀ i, B i ≠ fun _ => false) ∧\n        ¬ LinearIndependent ℝ (fun i => embed (B i))\n    ((dependent.card * 2^(n+1) : ℕ) : ℝ) ≤ ε * (2 * (n+2).choose 2 * 2^((n+1)*n) : ℕ))",
+  "checker": "unmodified tools/check.sh, local execution",
+  "checker_blob": "86418813a1ec40ac6f59c89920c7201c5788af1a",
+  "lean": "4.33.1",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "local_verdict": {
+    "file": "proofs/oeis-a046747.R1.H2.R1.H1.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a046747.R1.H2.R1.H1.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a046747_R1_H2_R1_H1_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a046747_R1_H2_R1_H1_R1.H1",
+    "prerequisite": "reductions/oeis-a046747.R1.H2.R1.H1.R1.lean",
+    "needsReduction": "oeis-a046747.R1.H2.R1.H1.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_33f759b7340776b4f00e0ea00ae434e7\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
