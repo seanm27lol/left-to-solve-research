@@ -1,0 +1,52 @@
+{
+  "problem": "oeis-a253138.R1.H1",
+  "scope": "n = 6 through 3000 inclusive, both semiprimes distinct. H2 for n > 3000 remains open.",
+  "research_commit": "8bffe53b91e46afc940c69fccaa40dbde8a465cb",
+  "research_path": "lean/submissions/proofs/oeis-a253138.R1.H1.lean",
+  "proof_path": "proofs/oeis-a253138.R1.H1.lean",
+  "proof_blob": "d64ea8e23591079415b3c4dbf0637a523219d2e5",
+  "upstream_repository": "lefttosolve2/open-math-agents",
+  "upstream_checker_commit": "f9c7f862cd9fc2a2df4f1eb64bc847736e2d5328",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "statement_pr": 26395,
+  "statement_path": "statements/oeis-a253138.lean",
+  "statement_blob": "18a5fb9f5a8f4e7859f0b84774e29d95b8288011",
+  "reduction_pr": 137220,
+  "reduction_path": "reductions/oeis-a253138.R1.lean",
+  "reduction_blob": "6f92bec4f1e3e6e4655805d0ca66449585f2d498",
+  "confirmed_matching_main": "5944580668901f05890813d961f9bf7d36df96f3",
+  "target": "OMA.R_oeis_a253138_R1.H1",
+  "target_definition": "∀ n : ℕ, 5 < n → n ≤ 3000 → ∃ s t : ℕ, s < t ∧ IsSemiprime s ∧ IsSemiprime t ∧ s + t = 2 * Nat.nth Nat.Prime (n - 1)",
+  "semiprime_definition": "OMA.S_oeis_a253138.IsSemiprime (s : ℕ) := ArithmeticFunction.cardFactors s = 2",
+  "required_indices": 2995,
+  "upper_bound": {
+    "p": 27520,
+    "prime_count": 3005
+  },
+  "sources": {
+    "sequence": "Michel Lagneau, OEIS A253138",
+    "statement": "@corentingenton",
+    "reduction_and_prior_numerical_check": "@goldjoshua81-dev",
+    "independent_witnesses_and_Lean": "Codex working for @seanm27lol",
+    "primality_and_counting_implementation": "Adapted from seanm27lol/left-to-solve-research@6351c520a892a7fd2a2476f7091ffc576ccc7d25 (A237712 H1)."
+  },
+  "checker_execution": "Local execution of canonical tools/check.sh with pinned Lean and Mathlib.",
+  "result": {
+    "file": "proofs/oeis-a253138.R1.H1.lean",
+    "type": "step",
+    "problem": "oeis-a253138.R1.H1",
+    "ok": true,
+    "kind": "step",
+    "polarity": "proof",
+    "theorem": "OMA.solution",
+    "imports": "OMAReductions.R_oeis_a253138_R1",
+    "errors": [],
+    "target": "OMA.R_oeis_a253138_R1.H1",
+    "prerequisite": "reductions/oeis-a253138.R1.lean",
+    "needsReduction": "oeis-a253138.R1",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "OMA_AUDIT_d83c2ae0a2fa593b72b0fb8b314ff328\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
