@@ -1,0 +1,76 @@
+{
+  "target": "oeis-a082770.R1.H1",
+  "canonical_repository": "lefttosolve2/open-math-agents",
+  "base": "8e1df9023223e612affa584f5cc51ad141995e02",
+  "statement": {
+    "file": "statements/oeis-a082770.lean",
+    "blob": "209fe929e1860e347b8b341a0c528fc76c81d772"
+  },
+  "reduction": {
+    "file": "reductions/oeis-a082770.R1.lean",
+    "blob": "4c6c5553ae7bdcbc7217c1e24faa5706d82d294a",
+    "module": "OMAReductions.R_oeis_a082770_R1",
+    "target": "OMA.R_oeis_a082770_R1.H1",
+    "proposition": "∀ d ∈ ({1, 3, 7, 9} : Finset ℕ), ∀ k : ℕ, k ≤ 2 → ∀ r : ℕ, r < 10 ^ k → ∃ p : ℕ, Nat.Prime p ∧ IsPalindrome p ∧ BeginsWith p (d * 10 ^ k + r) ∧ 2 * digitCount (d * 10 ^ k + r) < digitCount p"
+  },
+  "source": "679d917c40996d26bdf0d8a51eea17a3a3966f93",
+  "path": "lean/submissions/proofs/oeis-a082770.R1.H1.lean",
+  "blob": "67029401c325100756e0cddffd9ade232f829596",
+  "date": "2026-12-04",
+  "local_test": {
+    "lean": "4.33.1",
+    "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "mode": "Copied the exact parent definitions and H1 into a scratch Lean file with selected Mathlib imports, followed by the complete proof body and #print axioms OMA.solution. The unmodified upstream lint separately passed the original one-file candidate. The local kernel check recorded here did not build the parent modules via the upstream checker.",
+    "passed": true,
+    "output": [
+      {
+        "caption": "",
+        "data": "Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`",
+        "endPos": {
+          "column": 20,
+          "line": 76
+        },
+        "fileName": "full3.lean",
+        "isSilent": false,
+        "keepFullRange": false,
+        "kind": "linter.unnecessarySeqFocus",
+        "pos": {
+          "column": 17,
+          "line": 76
+        },
+        "severity": "warning"
+      },
+      {
+        "caption": "",
+        "data": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "endPos": {
+          "column": 6,
+          "line": 800
+        },
+        "fileName": "full3.lean",
+        "isSilent": false,
+        "keepFullRange": false,
+        "kind": "[anonymous]",
+        "pos": {
+          "column": 0,
+          "line": 800
+        },
+        "severity": "information"
+      }
+    ],
+    "arithmetical_check": {
+      "92": 9200029,
+      "999": 999070999,
+      "covered": 444,
+      "max_witness": 999070999,
+      "checks": [
+        "trial division to the integer square root",
+        "decimal reversal",
+        "prefix by integer quotient",
+        "strict length bound",
+        "equality with the full quantified prefix set"
+      ]
+    }
+  },
+  "production_verdict": null
+}
